@@ -1,0 +1,2325 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Simplified proofs for Large sumsets from small subsets}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{15pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\theoremstyle{plain}
+\newcommand{\paperthmname}{}
+\newtheorem*{paperthm*}{\paperthmname}
+\newenvironment{paperthm}[1]{\renewcommand{\paperthmname}{#1}\begin{paperthm*}}{\end{paperthm*}}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Zp}{\mathbb Z_p}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\comp}{^{\mathrm c}}
+\newcommand{\ee}{\mathrm e_p}
+\newcommand{\twr}{\operatorname{twr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\BLT}{\cite{BLT}}
+% Expected size of A + {b_1, ..., b_c} for b_1, ..., b_c independent and uniform in B.
+\newcommand{\Es}[4]{\E_{#4_1,\ldots,#4_{#1}\in #3}\,\abs{#2+\{#4_1,\ldots,#4_{#1}\}}}
+
+\title{Simplified proofs for\\ \emph{Large sumsets from small subsets}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+Bollob\'as, Leader and Tiba proved that a bounded number of translates of a
+set $A$ by elements of $B$ often suffices to reach the Cauchy--Davenport bound
+$\abs A+\abs B-1$, in $\Z$, in $\Zp$ and in the continuous setting. We give
+shorter proofs of the theorems of their introduction, with explicit constants.
+The few-translates theorem in abelian groups (their Theorems~8 and~$8'$) is
+proved with one application of the almost-all Balog--Szemer\'edi--Gowers
+theorem, which we prove with an explicit modulus from an arithmetic removal
+lemma in a set of small doubling. Their stability result for the
+Cauchy--Davenport theorem (Corollary~24) is proved without the $3k-4$
+theorems. The general stability theorem in $\Zp$ (Theorem~27) is proved with
+one application of Theorem~$8'$ and an elementary treatment of sets close to
+intervals, so that Lemmas~28 and~29 and Appendix~2 of the paper are not
+needed. For the three-translate theorems in $\Zp$, a lemma on a sparse window
+replaces Theorem~26, a counting lemma and an averaging argument replace
+Theorem~25, and the bound $\abs A\le 2^{-20}p$ of Theorem~6 improves to
+$\abs A\le p/72$. The continuous results are proved with one
+limiting step, and Corollary~10 holds for every bounded measurable $A$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+Throughout, $p$ is a prime and $\Zp$ is the cyclic group of order $p$. For
+finite sets $A,B$ in an abelian group, the paper~\BLT{} studies how large
+$\abs{A+\{b_1,\ldots,b_c\}}$ can be made with a bounded number $c$ of elements
+$b_i\in B$. This write-up gives new proofs of the results stated in the
+introduction of~\BLT{}. It is meant to be read alongside the paper. We use the
+notation of the paper and refer to its results as ``Theorem~27 of~\BLT{}'' or
+``\cite[Theorem~27]{BLT}''; results of this write-up are numbered by section.
+A Lean formalization of these proofs is developed in the same repository;
+where several routes were available, we give the one that is formalized.
+
+\subsection{The results of the paper}
+
+We recall the statements, numbered as in~\BLT{}. As in the paper, the elements
+$b_1,\ldots,b_c$ need not be distinct.
+
+\begin{paperthm}{Theorem 1 of \cite{BLT}}
+Let $A$ and $B$ be finite non-empty subsets of $\Z$ with $\abs A\ge\abs B$.
+Then there exist elements $b_1,b_2,b_3\in B$ such that
+$\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 2 of \cite{BLT}}
+For every $\alpha>0$ there exists $c$ such that, whenever $A$ and $B$ are finite
+non-empty subsets of $\Z$ with $\abs A\ge\alpha\abs B$, there exist elements
+$b_1,\ldots,b_c\in B$ such that $\abs{A+\{b_1,\ldots,b_c\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 3 of \cite{BLT}}
+There exists a universal constant $c$ such that the following holds. Whenever
+$A$ and $B$ are subsets of $\Zp$ with $\abs A=\abs B\le p/3$, there exist
+$b_1,\ldots,b_c\in B$ such that $\abs{A+\{b_1,\ldots,b_c\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 4 of \cite{BLT}}
+For all $\alpha,\beta>0$ there exists a constant $c$ such that the following
+holds. Whenever $A$ and $B$ are subsets of $\Zp$ with
+$\alpha\abs B\le\abs A\le\alpha^{-1}\abs B$ and $\abs A+\abs B\le(1-\beta)p$,
+there exist $b_1,\ldots,b_c\in B$ such that
+$\abs{A+\{b_1,\ldots,b_c\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 5 of \cite{BLT}}
+For every $\beta>0$ there exists $\alpha>0$ such that the following holds.
+Whenever $A$ and $B$ are non-empty subsets of $\Zp$ with $\abs B\le\alpha\abs A$
+and $\abs A+\abs B\le(1-\beta)p$, there exist elements $b_1,b_2,b_3\in B$ such
+that $\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 6 of \cite{BLT}}
+Let $A$ and $B$ be non-empty subsets of $\Zp$ with
+$\abs B\le\abs A\le 2^{-20}p$ and $B$ an interval. Then there exist elements
+$b_1,b_2,b_3\in B$ such that $\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 7 of \cite{BLT}}
+For all $\alpha,\beta>0$ there exist constants $c$ and $\varepsilon>0$ such that
+the following holds. Let $A$ and $B$ be subsets of $\Zp$ of size at least $2$,
+with $\alpha\abs B\le\abs A\le\alpha^{-1}\abs B$ and $\abs A+\abs B\le(1-\beta)p$.
+Suppose that for any $c$ elements $b_1,\ldots,b_c\in B$ we have
+$\abs{A+\{b_1,\ldots,b_c\}}\le\abs A+\abs B-1+r$, where $r\le\varepsilon\abs B$.
+Then $B$ is contained in an arithmetic progression of size $\abs B+r$.
+\end{paperthm}
+
+\begin{paperthm}{Theorem 8 of \cite{BLT}}
+For all $K$ and $\varepsilon>0$ there is an integer $c$ such that the following
+holds. Let $A$ and $B$ be finite subsets of an abelian group. Then there are
+subsets $A^*\subseteq A$ and $B^*\subseteq B$, with $\abs{A^*}\ge(1-\varepsilon)\abs A$
+and $\abs{B^*}\ge(1-\varepsilon)\abs B$, such that if we select points
+$b_1,\ldots,b_c$ uniformly at random from $B$ then
+\[
+ \Es cABb\ge\min\bigl((1-\varepsilon)\abs{A^*+B^*},\ K\abs A,\ K\abs B\bigr).
+\]
+\end{paperthm}
+
+\begin{paperthm}{Theorem $8'$ of \cite{BLT}}
+For all $K$ and $\varepsilon>0$ there is an integer $c$ such that the following
+holds. Let $A$ and $B$ be finite subsets of an abelian group. Then there are
+subsets $A^*\subseteq A$ and $B^*\subseteq B$, with $\abs{A^*}\ge(1-\varepsilon)\abs A$
+and $\abs{B^*}\ge(1-\varepsilon)\abs B$, such that if we select points
+$b_1,\ldots,b_c$ uniformly at random from $B^*$ then
+\[
+ \Es c{A^*}{B^*}b\ge\min\bigl((1-\varepsilon)\abs{A^*+B^*},\ K\abs{A^*},\ K\abs{B^*}\bigr).
+\]
+\end{paperthm}
+
+\begin{paperthm}{Theorem 9 of \cite{BLT}}
+For each $\beta>0$ and integer $d$ there is an $n_0$ such that the following
+holds. Let $A$ be a subset of $\Zp$ with $n_0\le\abs A=n<(1-\beta)p/2$, and
+suppose that we form all sums $a+b$, where $a,b\in A$, except that for each
+$a\in A$ there is a set of $d$ values in $A$ that we are not allowed to take as
+$b$. Then the resulting restricted sumset has size at least $2n-1-2d$.
+\end{paperthm}
+
+In the continuous statements $\abs\cdot$ denotes Lebesgue measure on $\R$ and
+Haar probability measure on the circle $\T=\R/\Z$.
+
+\begin{paperthm}{Corollary 10 of \cite{BLT}}
+Let $A$ and $B$ be non-empty compact subsets of $\R$ with $\abs A\ge\abs B$.
+Then there are elements $b_1,b_2,b_3\in B$ such that
+$\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B$.
+\end{paperthm}
+
+\begin{paperthm}{Corollary 11 of \cite{BLT}}
+For all $\alpha,\beta>0$ there exists a constant $c$ such that the following
+holds. Whenever $A$ and $B$ are non-empty compact subsets of $\T$ with
+$\alpha\abs B\le\abs A$ and $\abs A+\abs B\le1-\beta$, there are
+$b_1,\ldots,b_c\in B$ such that $\abs{A+\{b_1,\ldots,b_c\}}\ge\abs A+\abs B$.
+\end{paperthm}
+
+\subsection{Overview}
+
+Table~\ref{tab:overview} compares the routes. The main changes are the
+following.
+
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \emph{Theorems 8 and $8'$} (Section~\ref{sec:sampling}). The paper
+applies the almost-all Balog--Szemer\'edi--Gowers theorem~\cite[Theorem~12]{BLT}
+up to $\lfloor50K/\varepsilon\rfloor$ times. We apply it once, to the set of
+popular sums. For Theorem~$8'$ the sets $A^*,B^*$ are chosen first, by
+minimizing a capped sumset size plus a penalty for deleted elements. The number
+of translates is explicit.
+\item \emph{Theorem 12} (Section~\ref{sec:bsg}). We prove the unequal-size
+almost-all Balog--Szemer\'edi--Gowers theorem with an explicit modulus, from the
+triangle removal lemma, through an arithmetic removal lemma in a set of small
+doubling (Shao~\cite[Corollary~2.5]{Shao}, with the graph of Kr\'al', Serra and
+Vena~\cite{KSV}) and a cleanup lemma (a variant of~\cite[Theorem~1.1]{Shao}).
+\item \emph{Corollary 24} (Section~\ref{sec:stability}). The paper derives it
+from the $3k-4$ theorem in $\Zp$~\cite[Theorem~14]{BLT}. We prove it with the
+isoperimetric method, two weak integer inverse lemmas and an elementary Fourier
+argument, with $\varepsilon=\min\{10^{-6},\beta/1000,\gamma/63\}$.
+\item \emph{Theorem 27} (Section~\ref{sec:27}). One application of
+Theorem~$8'$ and Corollary~24 puts $A$ close to a progression and $B$ inside a
+progression with few holes. Sets close to intervals are then handled by three
+blocks, a lemma on residue classes and a greedy choice of points for the
+elements of $A$ outside the interval. This replaces Theorems~30 and~31,
+Lemmas~28, 29 and~32--34 and Appendix~2 of~\BLT{}. We take
+$\varepsilon=\beta/10^7$, and the number of translates is explicit.
+\item \emph{Theorems 5 and 6} (Section~\ref{sec:three}). A lemma on a sparse
+window (Lemma~\ref{lem:window}) replaces Theorem~26 of~\BLT{} and, with it,
+Theorem~19 and Lemmas~20 and~21. A counting lemma with one case
+(Lemma~\ref{lem:doubling-diff}) and a sparse-interval lemma (Lemma~\ref{lem:gap})
+replace Theorem~25. Theorem~6 holds for $\abs A\le p/72$.
+\item \emph{Corollaries 10 and 11} (Section~\ref{sec:cont}). Corollary~10 is
+proved directly in measure, for bounded measurable $A$. Corollary~11 uses one
+discretization and one limit.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{1.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Result & Route in \BLT{} & Route here\\
+\midrule
+Thm 1 & Lemmas 16, 17 & The same argument, Lemma~\ref{lem:integer}
+ (\S\ref{sec:Z})\\
+Thm 2 & Thm 4 after embedding $\Z$ in $\Zp$ & Thm 1 if $\abs A\ge\abs B$,
+ otherwise Thm~\ref{thm:4} after embedding (\S\ref{sec:Z})\\
+Thms 3, 4 & Thm 27 with $r<0$ & The same, with explicit $c(\alpha,\beta)$
+ (\S\ref{sec:27})\\
+Thm 5 & Thms 25, 26: Cor 24, two-case counting, fiber argument, averaging;
+ five intervals, Thm 19, Lemmas 20, 21 & Difference set
+ Lemma~\ref{lem:doubling-diff}, Cor 24, sparse interval Lemma~\ref{lem:gap},
+ window Lemma~\ref{lem:window}; $\alpha=\beta/(2\cdot10^7)$
+ (\S\ref{sec:three})\\
+Thm 6 & Thm 26 and a random interval; $\abs A\le2^{-20}p$ & Window
+ Lemma~\ref{lem:window} and averaging; $\abs A\le p/72$ (\S\ref{sec:three})\\
+Thm 7 & Thm 27 & Thm~\ref{thm:27} (\S\ref{sec:27})\\
+Thm 8 & Deduced from Thm $8'$ & One application of Thm 12 to the popular sums;
+ $c=\mathcal C(K,\varepsilon,\varepsilon/4)$ (\S\ref{sec:sampling})\\
+Thm $8'$ & $\lfloor50K/\varepsilon\rfloor$ successive applications of Thm 12 &
+ Minimization of a capped sumset size with a deletion penalty, then one
+ application of Thm 12; $c=\mathcal C(K,\varepsilon,\varepsilon^2/(100K))$
+ (\S\ref{sec:sampling})\\
+Thm 9 & Thm 35, from Thm 7 & Thm~\ref{thm:27} with $\alpha=1$; explicit
+ $n_0$ (\S\ref{sec:restricted})\\
+Cor 10 & Thm 1, approximation by unions of intervals, lattice discretization,
+ compactness & Direct proof in measure through a periodization; $A$ bounded
+ and measurable (\S\ref{sec:cont})\\
+Cor 11 & Thms 4, 5 and the same two approximations & Thms 4 and 5, one
+ discretization by arcs, one limit lemma (\S\ref{sec:cont})\\
+\midrule
+Thm 12 & Shao's theorem, cited & Thm~\ref{thm:bsg}: explicit modulus,
+ arithmetic removal and cleanup (\S\ref{sec:bsg})\\
+Cor 24 & Thms 14 (Grynkiewicz) and 15 (Vosper) & Thm~\ref{thm:24}:
+ atoms, integer inverse lemmas, Fourier rectification, transfer
+ (\S\ref{sec:stability})\\
+Thm 27 & Thms 30, 31; Lemmas 28, 29, 32--34; Appendix 2 &
+ Prop.~\ref{prop:approx} (one use of Thm $8'$) and
+ Thm~\ref{thm:nearinterval}; $\varepsilon=\beta/10^7$ (\S\ref{sec:27})\\
+\bottomrule
+\end{tabularx}
+\caption{Routes to the results of~\BLT{}.}\label{tab:overview}
+\end{table}
+
+Section~\ref{sec:notation} fixes notation and collects elementary tools. The
+sections then follow the logical order of the proofs:
+Sections~\ref{sec:sampling} and~\ref{sec:bsg} (abelian groups),
+Section~\ref{sec:stability} (Corollary~24), Section~\ref{sec:27} (Theorem~27
+and Theorems~3, 4, 7), Section~\ref{sec:Z} (Theorems~1 and~2),
+Section~\ref{sec:three} (Theorems~6 and~5), Section~\ref{sec:restricted}
+(Theorem~9) and Section~\ref{sec:cont} (Corollaries~10 and~11).
+Section~\ref{sec:summary} summarizes the differences from the paper.
+
+\section{Notation and elementary tools}\label{sec:notation}
+
+\subsection{Notation}
+
+For sets $U,V$ in an abelian group, $U+V=\{u+v:u\in U,\ v\in V\}$,
+$U-V=\{u-v:u\in U,\ v\in V\}$, $2U=U+U$, and $hU$ is the sum of $h$ copies of
+$U$, with $0U=\{0\}$. For $\Gamma\subseteq A\times B$ we write, as
+in~\BLT{}, $A+_\Gamma B=\{a+b:(a,b)\in\Gamma\}$. Logarithms are natural.
+
+For integers $x\le y$ we write $[x,y]=\{x,x+1,\ldots,y\}$, as a subset of $\Z$ or
+of $\Zp$. In $\Zp$, a set $u+[x,y]$ with $y-x<p$ is an \emph{interval} with
+$y-x+1$ elements. An arithmetic progression in $\Zp$ is a set
+$\{a,a+d,\ldots,a+(L-1)d\}$ with $d\ne0$ and $1\le L\le p$; $L$ is its length and
+$d$ its common difference. If $U\subseteq P$, the \emph{holes} of $U$ in $P$ are
+the elements of $P\setminus U$. Dilating by $d^{-1}$ turns progressions of
+difference $d$ into intervals and preserves the sizes of all sumsets.
+
+For an integer $m\ge1$, $\Z_m=\Z/m\Z$ and $\pi_m:\Z\to\Z_m$ is the projection.
+As in~\BLT{}, $\widetilde S=\pi_m(S)$, and for $z\in\Z_m$ the \emph{fiber}
+$S^z=S\cap\pi_m^{-1}(z)$ is the set of elements of $S$ in the residue class $z$
+(we write $S^z_m$ when $m$ is not clear).
+
+Expectations and probabilities over a finite set are taken with the uniform
+distribution; $\E_{x\in X}$ and $\Prob_{x\in X}$ are as in~\BLT{}. In
+\[
+ \Es cABb
+\]
+the elements $b_1,\ldots,b_c$ are independent and uniform in $B$, with
+repetitions allowed; the set $\{b_1,\ldots,b_c\}$ has at most $c$ elements.
+For a finite set $X$, $X^{(\le c)}$ is the family of subsets of $X$ with at most
+$c$ elements. Thus ``some $b_1,\ldots,b_c\in B$ satisfy $\abs{A+\{b_1,\ldots,b_c\}}\ge N$''
+is the same as $\max_{B'\in B^{(\le c)}}\abs{A+B'}\ge N$ for nonempty $B$.
+
+For a finite set $A$ in an abelian group and an element $c$, we use the
+Erd\H{o}s--Heilbronn--Olson function of~\cite[Section~3]{BLT},
+$f_A(c)=\abs{(A+c)\setminus A}$.
+
+In the continuous setting $\abs\cdot$ is Lebesgue measure on $\R$ or Haar
+probability measure on $\T=\R/\Z$, and $K^{(r)}$ is the closed
+$r$-neighborhood $\{x:\dist(x,K)\le r\}$ of $K$.
+
+\subsection{Elementary tools}
+
+\begin{lemma}[Cauchy--Davenport]\label{lem:CD}
+For nonempty $U,V\subseteq\Zp$, $\abs{U+V}\ge\min\{p,\abs U+\abs V-1\}$. For
+nonempty finite $U,V\subseteq\Z$, $\abs{U+V}\ge\abs U+\abs V-1$.
+\end{lemma}
+
+\begin{proof}
+Put $u=\abs U$ and $v=\abs V$. If $u+v>p$, then $U\cap(z-V)\ne\varnothing$ for
+every $z\in\Zp$, so $U+V=\Zp$. Suppose $u+v\le p$ and
+$\abs{U+V}\le u+v-2$. Choose $D\supseteq U+V$ with $\abs D=u+v-2$ and put
+$F(X,Y)=\prod_{d\in D}(X+Y-d)$. For any polynomial of total degree at most
+$u+v-2$, Lagrange interpolation gives
+\begin{equation}\label{eq:coefficient}
+ [X^{u-1}Y^{v-1}]F
+ =\sum_{x\in U}\sum_{y\in V}
+ \frac{F(x,y)}{\prod_{x'\in U\setminus\{x\}}(x-x')\prod_{y'\in V\setminus\{y\}}(y-y')}.
+\end{equation}
+Indeed, the one-variable functional in the $X$ coordinate vanishes on
+$1,X,\ldots,X^{u-2}$ and equals $1$ on $X^{u-1}$, and similarly for $Y$; every
+other monomial of total degree at most $u+v-2$ is annihilated in at least one
+coordinate. The right side of~\eqref{eq:coefficient} is zero because $F$
+vanishes on $U\times V$. The left side is $\binom{u+v-2}{u-1}$, which is nonzero
+in $\Zp$ since $u+v-2<p$. This is a contradiction.
+
+For $U=\{u_1<\cdots<u_m\}$ and $V=\{v_1<\cdots<v_n\}$ in $\Z$, the sums
+$u_1+v_1<\cdots<u_m+v_1<u_m+v_2<\cdots<u_m+v_n$ are distinct.
+\end{proof}
+
+\begin{lemma}[Ruzsa's triangle inequality]\label{lem:triangle}
+If $U,V,W$ are finite subsets of an abelian group and $V\ne\varnothing$, then
+$\abs{U-W}\,\abs V\le\abs{U-V}\,\abs{V-W}$.
+\end{lemma}
+
+\begin{proof}
+For each $d\in U-W$ choose $d=u_d-w_d$. The map
+$(d,v)\mapsto(u_d-v,\,v-w_d)$ from $(U-W)\times V$ to $(U-V)\times(V-W)$ is
+injective: the sum of the coordinates is $d$, and then the first coordinate
+determines $v$.
+\end{proof}
+
+The following minimal-growth argument is due to Petridis~\cite{Petridis}.
+
+\begin{lemma}[Minimal growth]\label{lem:petridis}
+Let $X,U$ be finite nonempty subsets of an abelian group, and let
+$X_0\subseteq X$ be a nonempty set minimizing $\kappa=\abs{X_0+U}/\abs{X_0}$.
+Then $\abs{C+X_0+U}\le\kappa\abs{C+X_0}$ for every finite set $C$.
+\end{lemma}
+
+\begin{proof}
+The claim is trivial for $C=\varnothing$. Otherwise write
+$C=\{c_1,\ldots,c_r\}$ and put
+\[
+ E_i=\Bigl\{x\in X_0:x+c_i\notin\bigcup_{j<i}(X_0+c_j)\Bigr\},\qquad
+ W_i=X_0\setminus E_i.
+\]
+The sets $E_i+c_i$ partition $C+X_0$. Every point of $W_i+U+c_i$ already lies in
+some $X_0+U+c_j$ with $j<i$, so $X_0+U+c_i$ adds at most
+$\abs{X_0+U}-\abs{W_i+U}$ new points to $C+X_0+U$. By minimality,
+$\abs{W_i+U}\ge\kappa\abs{W_i}$, also when $W_i=\varnothing$. Hence the $i$-th
+translate adds at most $\kappa\abs{X_0}-\kappa\abs{W_i}=\kappa\abs{E_i}$ points,
+and summing over $i$ proves the claim.
+\end{proof}
+
+\begin{corollary}[Pl\"unnecke--Ruzsa]\label{cor:plunnecke}
+Let $X,U$ be finite nonempty subsets of an abelian group with
+$\abs{X+U}\le K\abs X$, and let $X_0,\kappa$ be as in
+Lemma~\ref{lem:petridis}. Then $\kappa\le K$ and, for every $h\ge0$,
+\[
+ \abs{X_0+hU}\le\kappa^h\abs{X_0},\qquad\abs{hU}\le K^h\abs X.
+\]
+\end{corollary}
+
+\begin{proof}
+$\kappa\le\abs{X+U}/\abs X\le K$. Lemma~\ref{lem:petridis} with
+$C=(h-1)U$ gives $\abs{X_0+hU}\le\kappa\abs{X_0+(h-1)U}$, and induction gives
+the first bound. Then $\abs{hU}\le\abs{X_0+hU}\le\kappa^h\abs{X_0}\le K^h\abs X$.
+\end{proof}
+
+\begin{corollary}[Ruzsa's triangle inequality for sums]\label{cor:triangle-sum}
+If $U,V,W$ are finite subsets of an abelian group and $V\ne\varnothing$, then
+$\abs{U+W}\,\abs V\le\abs{U+V}\,\abs{V+W}$.
+\end{corollary}
+
+\begin{proof}
+We may assume $U\ne\varnothing$. Let $V_0\subseteq V$ be a nonempty set
+minimizing $\kappa=\abs{V_0+U}/\abs{V_0}$, so $\kappa\le\abs{U+V}/\abs V$.
+Lemma~\ref{lem:petridis} with $X=V$ and $C=W$ gives
+$\abs{U+W}\le\abs{W+V_0+U}\le\kappa\abs{W+V_0}\le\kappa\abs{V+W}$.
+\end{proof}
+
+\section{Theorems 8 and \texorpdfstring{$8'$}{8'}}\label{sec:sampling}
+
+In this section and the next, all sets are finite subsets of an abelian
+group. Theorems~8 and~$8'$ of~\BLT{} are stated in Section~\ref{sec:intro}.
+
+\paragraph{The route in~\BLT{} and what changes.}
+The paper proves Theorem~$8'$ in Section~4 by building a decreasing sequence
+of $s+1$ pairs $(A_i,B_i)$ with $s=\lfloor50K/\varepsilon\rfloor$. At each stage
+it splits $A_i+B_i$ into popular and unpopular sums and, unless the stage
+already succeeds, applies Theorem~12 with parameters $\varepsilon/s$
+and~$10K$; Theorem~8 is then deduced. We prove Theorem~8 with one application
+of Theorem~12, to the popular sums of $A$ and $B$. For Theorem~$8'$ we first
+choose $A^*,B^*$ by minimizing a capped sumset size plus a penalty for the
+deleted elements (the potential~\eqref{eq:potential} below); one application of
+Theorem~12 to $A^*,B^*$ then shows that the sampled sumset is large. In both
+cases the number of translates is explicit in terms of the modulus of
+Theorem~12, which Section~\ref{sec:bsg} makes explicit.
+
+\subsection{The almost-all Balog--Szemer\'edi--Gowers theorem}
+
+We use Theorem~12 of~\BLT{} in the following form, with the set
+$P=A+_\Gamma B$ in place of the graph~$\Gamma$.
+
+\begin{definition}\label{def:Delta}
+Let $\tau(\varepsilon)>0$, for $\varepsilon>0$, be the triangle removal bound:
+if a graph on $v$ vertices has fewer than $\tau(\varepsilon)v^3$ triangles, then
+it can be made triangle-free by removing fewer than $\varepsilon v^2$ edges
+(this is the function \texttt{triangleRemovalBound} of Mathlib~\cite{mathlib}).
+For $K\ge0$ and $\varepsilon>0$ put
+\[
+ R(K,\varepsilon)=\frac12\,\tau\Bigl(\frac{\varepsilon}{36(1+K)^2}\Bigr),
+\]
+and for $L\ge1$ and $0<\eta\le1$ put
+\[
+ \Delta(L,\eta)=\min\Bigl\{\frac{\eta}{16},\ \frac14R\Bigl(16(4L^3)^7,\ \frac{\eta}{8L^3}\Bigr)\Bigr\}.
+\]
+Finally, for $K\ge1$, $\varepsilon>0$ and $0<\eta\le1$ put
+\[
+ \mathcal C(K,\varepsilon,\eta)=\Bigl\lceil\frac{4K}{\Delta(2K,\eta)}\log\frac4\varepsilon\Bigr\rceil.
+\]
+\end{definition}
+
+\begin{theorem}[{\cite[Theorem~12]{BLT}}, explicit form]\label{thm:bsg}
+Let $X,Y$ be nonempty, $L\ge1$, $0<\eta\le1$, and $m=\min(\abs X,\abs Y)$. Let
+$P$ be a finite set with $\abs P\le Lm$ such that
+\[
+ \abs{\{(x,y)\in X\times Y:x+y\notin P\}}\le\Delta(L,\eta)\abs X\abs Y.
+\]
+Then there are $X'\subseteq X$ and $Y'\subseteq Y$ with
+$\abs{X\setminus X'}\le\eta\abs X$, $\abs{Y\setminus Y'}\le\eta\abs Y$ and
+\[
+ \abs{X'+Y'}\le\abs P+\eta m.
+\]
+\end{theorem}
+
+Taking $P=X+_\Gamma Y$ gives Theorem~12 of~\BLT{} with $N=\min(\abs X,\abs Y)$
+and $\delta=\Delta(K,\varepsilon)$; this is the case used in the proofs of
+Theorems~8 and~$8'$. The proof of Theorem~\ref{thm:bsg} is given in
+Section~\ref{sec:bsg}.
+
+\subsection{Popular sums}
+
+\begin{lemma}\label{lem:popular}
+Let $X,Y$ be nonempty, let $c\ge1$, and put
+\[
+ r(z)=\abs{\{(x,y)\in X\times Y:x+y=z\}},\qquad p_z=\frac{r(z)}{\abs Y}.
+\]
+For $0<t<1$, call $z$ \emph{$t$-popular} if $p_z\ge t$, let $P$ be the set of
+$t$-popular sums, and put $q=1-(1-t)^c$. Then, with
+$E=\Es cXYy$,
+\begin{align}
+ E&=\sum_{z\in X+Y}\bigl(1-(1-p_z)^c\bigr),\label{eq:expectation}\\
+ \abs P&\le E/q,\label{eq:popular}\\
+ \sum_{z\notin P}r(z)&\le\frac{t\abs Y}{q}\,E.\label{eq:unpopular}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+A fixed $z$ lies in $X+y_i$ with probability $p_z$, so it is absent from all
+$c$ translates with probability $(1-p_z)^c$; this gives~\eqref{eq:expectation}.
+Every element of $P$ is present with probability at least $q$, which
+proves~\eqref{eq:popular}. The function $f(u)=1-(1-u)^c$ is concave on $[0,1]$
+with $f(0)=0$, so $f(u)\ge(u/t)f(t)=qu/t$ for $0\le u<t$. Summing over
+$z\notin P$ gives~\eqref{eq:unpopular}.
+\end{proof}
+
+\begin{corollary}\label{cor:popular}
+Let $K\ge1$, $0<\varepsilon\le1/2$, $0<\eta\le1$, $c=\mathcal C(K,\varepsilon,\eta)$,
+$\delta=\Delta(2K,\eta)$ and $t=\delta/(4K)$. Let $X,Y$ be nonempty, put
+$m=\min(\abs X,\abs Y)$ and $E=\Es cXYy$, and suppose $E<Km$. Then the set
+$P$ of $t$-popular sums satisfies $\abs P\le E/(1-\varepsilon/4)<2Km$, and there are
+$X'\subseteq X$ and $Y'\subseteq Y$ with $\abs{X\setminus X'}\le\eta\abs X$,
+$\abs{Y\setminus Y'}\le\eta\abs Y$ and
+\begin{equation}\label{eq:one-bsg}
+ \abs{X'+Y'}\le\abs P+\eta m\le\frac{E}{1-\varepsilon/4}+\eta m.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+By the choice of $c$, $q=1-(1-t)^c\ge1-e^{-tc}\ge1-\varepsilon/4\ge1/2$. The
+bound on $\abs P$ follows from~\eqref{eq:popular}. By~\eqref{eq:unpopular}, the
+number of pairs $(x,y)$ with $x+y\notin P$ is at most
+\[
+ \frac{t\abs Y}{q}E<\frac{\delta}{4Kq}\abs Y\,Km\le\frac\delta2\abs X\abs Y.
+\]
+Theorem~\ref{thm:bsg} with $L=2K$ gives $X'$ and $Y'$.
+\end{proof}
+
+Two elementary facts will be used. For $c\ge1$,
+\begin{equation}\label{eq:trivial-lower}
+ \Es cXYy\ge\abs X,
+\end{equation}
+since each sampled set contains a translate of $X$. For $0<\varepsilon\le1/2$,
+\begin{equation}\label{eq:numerical}
+ \frac1{1-\varepsilon/4}+\frac\varepsilon4\le\frac1{1-\varepsilon/2},
+\end{equation}
+because the difference of the two reciprocals is
+$(\varepsilon/4)/((1-\varepsilon/2)(1-\varepsilon/4))\ge\varepsilon/4$.
+
+\subsection{Proofs of Theorems 8 and \texorpdfstring{$8'$}{8'}}
+
+\begin{theorem}[{\cite[Theorem~8]{BLT}}, explicit form]\label{thm:8}
+Let $K\ge1$, $0<\varepsilon\le1/2$ and $c=\mathcal C(K,\varepsilon,\varepsilon/4)$. For
+nonempty $A,B$ there are $A^*\subseteq A$ and $B^*\subseteq B$ with
+$\abs{A^*}\ge(1-\varepsilon)\abs A$, $\abs{B^*}\ge(1-\varepsilon)\abs B$ and
+\[
+ \Es cABb\ge\min\bigl\{(1-\varepsilon)\abs{A^*+B^*},\ K\abs A,\ K\abs B\bigr\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $N=\min(\abs A,\abs B)$ and $E=\Es cABb$. If $E\ge KN$, take $A^*=A$ and
+$B^*=B$. Otherwise Corollary~\ref{cor:popular} with $X=A$, $Y=B$ and
+$\eta=\varepsilon/4$ gives $A^*\subseteq A$ and $B^*\subseteq B$, each missing at
+most a fraction $\varepsilon/4$ of its set, with
+$\abs{A^*+B^*}\le E/(1-\varepsilon/4)+\varepsilon N/4$. Since $E\ge\abs A\ge N$
+by~\eqref{eq:trivial-lower}, inequality~\eqref{eq:numerical} gives
+\[
+ \abs{A^*+B^*}\le E\Bigl(\frac1{1-\varepsilon/4}+\frac\varepsilon4\Bigr)\le\frac{E}{1-\varepsilon/2},
+\]
+so $E\ge(1-\varepsilon)\abs{A^*+B^*}$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~$8'$]{BLT}}, explicit form]\label{thm:8prime}
+Let $K\ge1$, $0<\varepsilon\le1/2$ and $c=\mathcal C(K,\varepsilon,\varepsilon^2/(100K))$.
+For nonempty $A,B$ there are $A^*\subseteq A$ and $B^*\subseteq B$ with
+$\abs{A^*}\ge(1-\varepsilon)\abs A$, $\abs{B^*}\ge(1-\varepsilon)\abs B$ and
+\[
+ \Es c{A^*}{B^*}b\ge\min\bigl\{(1-\varepsilon)\abs{A^*+B^*},\ K\abs{A^*},\ K\abs{B^*}\bigr\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $N=\min(\abs A,\abs B)$. Among all pairs $X\subseteq A$, $Y\subseteq B$
+choose one minimizing
+\begin{equation}\label{eq:potential}
+ \Phi(X,Y)=\min\{\abs{X+Y},\,2KN\}
+ +\frac{4KN}{\varepsilon}\Bigl(\frac{\abs{A\setminus X}}{\abs A}+\frac{\abs{B\setminus Y}}{\abs B}\Bigr).
+\end{equation}
+Since $\Phi(X,Y)\le\Phi(A,B)\le2KN$,
+\[
+ \frac{\abs{A\setminus X}}{\abs A}+\frac{\abs{B\setminus Y}}{\abs B}\le\frac\varepsilon2 .
+\]
+In particular $X$ and $Y$ are nonempty and keep at least a fraction
+$1-\varepsilon/2$ of $A$ and $B$, and $m=\min(\abs X,\abs Y)$ satisfies
+$\tfrac34N\le(1-\varepsilon/2)N\le m\le N$.
+
+Let $\eta=\varepsilon^2/(100K)$, $E=\Es cXYy$ and $s=\abs{X+Y}$. If $E\ge Km$, then
+$A^*=X$, $B^*=Y$ satisfy the conclusion. Suppose $E<Km$.
+Corollary~\ref{cor:popular} gives $X'\subseteq X$ and $Y'\subseteq Y$ with
+$\abs{X\setminus X'}\le\eta\abs X$, $\abs{Y\setminus Y'}\le\eta\abs Y$ and
+$\abs{X'+Y'}\le E/(1-\varepsilon/4)+\eta m$. Passing from $(X,Y)$ to $(X',Y')$
+increases the penalty term of~\eqref{eq:potential} by at most
+$(4KN/\varepsilon)\cdot2\eta$, because
+\[
+ \frac{\abs{X\setminus X'}}{\abs A}+\frac{\abs{Y\setminus Y'}}{\abs B}
+ \le\eta\frac{\abs X}{\abs A}+\eta\frac{\abs Y}{\abs B}\le2\eta.
+\]
+By minimality of $(X,Y)$,
+\[
+ \min\{s,2KN\}\le\abs{X'+Y'}+\frac{8K\eta N}{\varepsilon}
+ \le\frac{E}{1-\varepsilon/4}+\eta m+\frac{8K\eta N}{\varepsilon}.
+\]
+Using $m\le N$, the value of $\eta$ and $E\ge\abs X\ge m\ge3N/4$,
+\[
+ \eta m+\frac{8K\eta N}{\varepsilon}\le\frac{\varepsilon N}{100}\Bigl(8+\frac\varepsilon K\Bigr)
+ \le\frac{\varepsilon N}{10}\le\frac{\varepsilon E}{4}.
+\]
+With~\eqref{eq:numerical},
+\[
+ \min\{s,2KN\}\le E\Bigl(\frac1{1-\varepsilon/4}+\frac\varepsilon4\Bigr)\le\frac{E}{1-\varepsilon/2}.
+\]
+Since $E<Km\le KN$ and $\varepsilon\le1/2$, the right side is less than
+$4KN/3<2KN$. Hence the minimum is $s$, and $E\ge(1-\varepsilon/2)\abs{X+Y}$.
+Take $A^*=X$ and $B^*=Y$.
+\end{proof}
+
+For $\varepsilon>1/2$ the theorems with $\varepsilon=1/2$ give the weaker
+conclusion, and for $K<1$ one translate and $A^*=A$, $B^*=B$ suffice
+by~\eqref{eq:trivial-lower}. Hence Theorems~8 and~$8'$ of~\BLT{} hold for all
+$K$ and $\varepsilon>0$.
+
+\begin{remark}\label{rem:iteration}
+In~\cite[Section~4]{BLT} the threshold of Theorem~12 is used at each of the
+$s=\lfloor50K/\varepsilon\rfloor$ stages with parameters $\varepsilon/s\asymp\varepsilon^2/K$
+and $10K$, without composing it. The minimization~\eqref{eq:potential} replaces
+the stages and keeps the same scale $\eta=\varepsilon^2/(100K)$ of the deletion
+tolerance. The cap $2KN$ bounds the initial value of $\Phi$ independently of
+$\abs{A+B}$, and the penalty bounds the number of deleted elements. For
+Theorem~8 the tolerance is linear, $\eta=\varepsilon/4$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:bsg}}\label{sec:bsg}
+
+\paragraph{The route in~\BLT{} and what changes.}
+The paper cites Theorem~12 from Shao~\cite{Shao}, noting that the unequal-size
+version is proved in the same way. We give a proof with the explicit modulus
+$\Delta(L,\eta)$ of Definition~\ref{def:Delta}. The ingredients are: the
+triangle removal lemma; Shao's arithmetic removal lemma in a set of small
+doubling~\cite[Corollary~2.5]{Shao}, proved through the tripartite graph of
+Kr\'al', Serra and Vena~\cite{KSV}; a cleanup lemma, which is a variant
+of~\cite[Theorem~1.1]{Shao}; and an elementary pruning step for unequal
+sizes.
+
+\subsection{Arithmetic removal in a set of small doubling}
+
+\begin{lemma}[{Arithmetic removal; cf.~\cite[Corollary~2.5]{Shao}}]\label{lem:removal}
+Let $X$ be finite with $\abs{X+X}\le K\abs X$, let $A,B,C\subseteq X$, and let
+$\varepsilon>0$ and $0\le\delta\le R(K,\varepsilon)$. If the equation $a+b=c$ has at
+most $\delta\abs X^2$ solutions $(a,b,c)\in A\times B\times C$, then there are
+$A'\subseteq A$, $B'\subseteq B$ and $C'\subseteq C$, each missing at most
+$\varepsilon\abs X$ elements of its set, such that $a+b\ne c$ for all
+$a\in A'$, $b\in B'$, $c\in C'$.
+\end{lemma}
+
+\begin{proof}
+We may assume $X\ne\varnothing$. Put $W=X\cup(X+X)$, so
+$\abs W\le(1+K)\abs X$. Let $\mathcal G$ be the tripartite graph with three
+copies $W_1,W_2,W_3$ of $W$ as parts, in which $u\in W_1$ is joined to $v\in W_2$
+if $v-u\in A$, $v\in W_2$ to $w\in W_3$ if $w-v\in B$, and $u\in W_1$ to $w\in W_3$
+if $w-u\in C$. Call $v-u$, $w-v$ and $w-u$ the \emph{labels} of these edges.
+A triangle $(u,v,w)$ gives the solution $(v-u,w-v,w-u)$, and $u$ together with
+the solution determines the triangle, so $\mathcal G$ has at most
+$\abs W\delta\abs X^2\le\delta\abs W^3<\tau(\varepsilon')(3\abs W)^3$ triangles,
+where $\varepsilon'=\varepsilon/(36(1+K)^2)$. By triangle removal there is a
+triangle-free subgraph obtained by removing fewer than
+$\varepsilon'(3\abs W)^2\le\varepsilon\abs X^2/4$ edges.
+
+Between two given parts, an edge is determined by its first endpoint and its
+label, so edges with a fixed label between two parts are distinct for distinct
+first endpoints. Let $A'$ be the set of $a\in A$ such that at most $\abs X/4$
+removed edges between $W_1$ and $W_2$ have label $a$, and define $B'$ (edges
+between $W_2$ and $W_3$) and $C'$ (edges between $W_1$ and $W_3$) in the same
+way. Since fewer than $\varepsilon\abs X^2/4$ edges are removed, each of
+$A\setminus A'$, $B\setminus B'$ and $C\setminus C'$ has fewer than
+$\varepsilon\abs X$ elements.
+
+Suppose $a\in A'$, $b\in B'$, $c\in C'$ and $a+b=c$. For each $x\in X$ the
+vertices $x\in W_1$, $x+a\in W_2$ and $x+c\in W_3$ form a triangle of
+$\mathcal G$, since $x,x+a,x+c\in W$. The subgraph is triangle-free, so each of
+these $\abs X$ triangles has a removed edge, with label $a$, $b$ or $c$. For
+each label the removed edges arising in this way are distinct for distinct $x$,
+so $\abs X\le3\abs X/4$, a contradiction.
+\end{proof}
+
+\subsection{The cleanup lemma}
+
+\begin{lemma}\label{lem:doubling}
+For finite $X,Y$ with $X\ne\varnothing$,
+$\abs{2(X+Y)}\,\abs X^3\abs Y^4\le16\abs{X+Y}^8$.
+\end{lemma}
+
+\begin{proof}
+We may assume $Y\ne\varnothing$. Corollary~\ref{cor:triangle-sum} gives
+$\abs{X+X}\abs Y\le\abs{X+Y}^2$. With $U=X\cup Y$,
+\[
+ \abs{X+U}\abs Y\le\abs{X+X}\abs Y+\abs{X+Y}\abs Y\le2\abs{X+Y}^2,
+\]
+using $\abs Y\le\abs{X+Y}$. Since $2(X+Y)\subseteq4U$,
+Corollary~\ref{cor:plunnecke} gives
+$\abs{2(X+Y)}\abs X^3\le\abs{4U}\abs X^3\le\abs{X+U}^4$. Multiplying by
+$\abs Y^4$ gives the claim.
+\end{proof}
+
+\begin{lemma}[Cleanup; a variant of {\cite[Theorem~1.1]{Shao}}]\label{lem:cleanup}
+Let $X,Y$ be nonempty, $n=\min(\abs X,\abs Y)$, $D\ge1$ with $\abs{X+Y}\le Dn$,
+$\rho>0$, and $0\le\delta\le R(16D^7,\rho/D)$. Let $P$ be a finite set such that
+at most $\delta\abs X\abs Y$ pairs $(x,y)\in X\times Y$ have $x+y\notin P$. Then
+there are $X_0\subseteq X$ and $Y_0\subseteq Y$ with
+$\abs{X\setminus X_0}\le\rho n$, $\abs{Y\setminus Y_0}\le\rho n$ and
+$\abs{X_0+Y_0}\le\abs P+\rho n$.
+\end{lemma}
+
+\begin{proof}
+Fix $u\in X$ and $v\in Y$, and put $Z=X+Y-u-v$. Then $X-u$ and $Y-v$ are
+subsets of $Z$, so $\abs X\abs Y\le\abs Z^2$, and $\abs Z\le Dn$. By
+Lemma~\ref{lem:doubling},
+\[
+ \abs{Z+Z}=\abs{2(X+Y)}\le\frac{16\abs{X+Y}^8}{\abs X^3\abs Y^4}
+ \le16\abs Z\frac{D^7n^7}{\abs X^3\abs Y^4}\le16D^7\abs Z.
+\]
+Put $A=X-u$, $B=Y-v$ and $C=((X+Y)\setminus P)-u-v$, all subsets of $Z$. The
+solutions of $a+b=c$ in $A\times B\times C$ correspond to the pairs
+$(x,y)\in X\times Y$ with $x+y\notin P$, so there are at most
+$\delta\abs X\abs Y\le\delta\abs Z^2$ of them. Lemma~\ref{lem:removal} with
+$K=16D^7$ and $\varepsilon=\rho/D$ gives $A'$, $B'$, $C'$ missing at most
+$(\rho/D)\abs Z\le\rho n$ elements each. Let $X_0=A'+u$ and $Y_0=B'+v$. If
+$x\in X_0$, $y\in Y_0$ and $x+y\notin P$, then $x+y-u-v\in C\setminus C'$.
+Hence $X_0+Y_0\subseteq P\cup((C\setminus C')+u+v)$ and
+$\abs{X_0+Y_0}\le\abs P+\rho n$.
+\end{proof}
+
+\subsection{Pruning}
+
+\begin{lemma}\label{lem:pruning}
+Let $X,Y$ be nonempty, $P$ finite, and $0<8\delta\le\rho\le1$. Suppose at most
+$\delta\abs X\abs Y$ pairs $(x,y)\in X\times Y$ have $x+y\notin P$. Let $X_1$ be
+the set of $u\in X$ for which at most $(\delta/\rho)\abs Y$ elements $y\in Y$ have
+$u+y\notin P$, and $Y_1$ the set of $v\in Y$ for which at most
+$(\delta/\rho)\abs X$ elements $x\in X$ have $x+v\notin P$. Then
+$\abs{X\setminus X_1}\le\rho\abs X$, $\abs{Y\setminus Y_1}\le\rho\abs Y$ and
+\[
+ \abs{X_1+Y_1}\,\abs X\abs Y\le2\abs P^3.
+\]
+\end{lemma}
+
+\begin{proof}
+The bounds on $X\setminus X_1$ and $Y\setminus Y_1$ follow from Markov's
+inequality, counting the pairs with sum outside $P$ by first and by second
+coordinate. Let $u\in X_1$ and $v\in Y_1$. The pairs $(x,y)\in X\times Y$ with
+$u+y\notin P$, or $x+v\notin P$, or $x+y\notin P$ number at most
+$(2\delta/\rho+\delta)\abs X\abs Y\le\frac38\abs X\abs Y$. For each of the remaining
+at least $\abs X\abs Y/2$ pairs,
+\[
+ u+v=(u+y)+(x+v)-(x+y)
+\]
+with all three terms in $P$. The map $(x,y)\mapsto(u+y,x+v,x+y)$ is injective,
+and the triple determines $u+v$. Hence
+$\abs{X_1+Y_1}\cdot\abs X\abs Y/2\le\abs P^3$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:bsg}}
+
+Let $\Delta=\Delta(L,\eta)$ and $m=\min(\abs X,\abs Y)$. Apply
+Lemma~\ref{lem:pruning} with $\delta=\Delta$ and $\rho=\eta/2$; this is allowed
+since $\Delta\le\eta/16$. It gives $X_1\subseteq X$ and $Y_1\subseteq Y$ with
+$\abs{X\setminus X_1}\le\eta\abs X/2$, $\abs{Y\setminus Y_1}\le\eta\abs Y/2$ and
+\[
+ \abs{X_1+Y_1}\le\frac{2\abs P^3}{\abs X\abs Y}\le\frac{2L^3m^3}{\abs X\abs Y}\le2L^3m.
+\]
+In particular $\abs{X_1}\ge\abs X/2$ and $\abs{Y_1}\ge\abs Y/2$, so
+$m_1=\min(\abs{X_1},\abs{Y_1})\ge m/2$ and $\abs{X_1+Y_1}\le4L^3m_1$. The pairs in
+$X_1\times Y_1$ with sum outside $P$ number at most
+$\Delta\abs X\abs Y\le4\Delta\abs{X_1}\abs{Y_1}$, and
+$4\Delta\le R(16(4L^3)^7,\eta/(8L^3))$. Lemma~\ref{lem:cleanup} with $D=4L^3$,
+$\rho=\eta/2$ and $\delta=4\Delta$ gives $X'\subseteq X_1$ and $Y'\subseteq Y_1$
+with $\abs{X_1\setminus X'},\abs{Y_1\setminus Y'}\le\eta m_1/2$ and
+$\abs{X'+Y'}\le\abs P+\eta m_1/2\le\abs P+\eta m$. Then
+$\abs{X\setminus X'}\le\eta\abs X/2+\eta m_1/2\le\eta\abs X$, and likewise for
+$Y$. \qed
+
+\begin{remark}
+Fox's bound for triangle removal~\cite{Fox} gives
+$\tau(u)^{-1}\le\twr(O(\log(1/u)))$, where $\twr(0)=1$ and
+$\twr(h+1)=2^{\twr(h)}$. Since $\Delta(2K,\eta)$ is $\tau$ evaluated at a
+polynomial in $\eta/K$, up to polynomial factors, the number of translates in
+Theorems~\ref{thm:8} and~\ref{thm:8prime} is at most
+$\twr(O(\log(K/\varepsilon)))$, with only one use of the removal lemma.
+\end{remark}
+
+\section{Corollary 24}\label{sec:stability}
+
+\begin{paperthm}{Corollary 24 of \cite{BLT}}
+Given $\beta,\gamma>0$ there is an $\varepsilon>0$ such that the following holds.
+Let $A$ and $B$ be subsets of $\Zp$. Suppose that
+$2\le\min(\abs A,\abs B)$, $\abs A+\abs B\le(1-\beta)p$ and
+$\abs{A+B}\le\abs A+\abs B-1+\varepsilon\min(\abs A,\abs B)$. Then there are
+arithmetic progressions $P$ and $Q$ with the same common difference, containing
+$A$ and $B$ respectively, such that $\abs{P\mathbin\Delta A}\le\gamma\min(\abs A,\abs B)$
+and $\abs{Q\mathbin\Delta B}\le\gamma\min(\abs A,\abs B)$.
+\end{paperthm}
+
+\paragraph{The route in~\BLT{} and what changes.}
+The paper deduces Corollary~24 from the $3k-4$ theorem in $\Zp$ of
+Grynkiewicz~\cite[Theorem~14]{BLT} together with Vosper's theorem
+\cite[Theorem~15]{BLT}. We prove it with explicit $\varepsilon$ and without
+either $3k-4$ theorem. An atom of $A$ whose size is a large multiple of the
+excess $t$ is shown to have doubling at most $2.03$; an elementary Fourier
+argument and two weak integer inverse lemmas put it in a short progression;
+and the direction of that progression is transferred to $A$ and then to $B$.
+The case $t=0$ is a form of Vosper's theorem, which we also prove.
+
+\begin{theorem}[{\cite[Corollary~24]{BLT}}, explicit form]\label{thm:24}
+Let $0<\beta<1$, $\gamma>0$ and
+\[
+ \varepsilon=\min\Bigl\{10^{-6},\ \frac\beta{1000},\ \frac\gamma{63}\Bigr\}.
+\]
+If $A,B\subseteq\Zp$ satisfy $\min(\abs A,\abs B)\ge2$,
+$\abs A+\abs B\le(1-\beta)p$ and
+$\abs{A+B}\le\abs A+\abs B-1+\varepsilon\min(\abs A,\abs B)$, then there are
+arithmetic progressions $P\supseteq A$ and $Q\supseteq B$ with the same common
+difference such that $\abs{P\setminus A},\abs{Q\setminus B}\le\gamma\min(\abs A,\abs B)$.
+\end{theorem}
+
+Since $A\subseteq P$, $\abs{P\mathbin\Delta A}=\abs{P\setminus A}$, so this is
+Corollary~24 of~\BLT{}. For $\beta\ge1$ the hypotheses cannot hold. The
+quantitative statement behind Theorem~\ref{thm:24} is the following.
+
+\begin{proposition}\label{prop:quantitative}
+Let $A,B\subseteq\Zp$ and put
+\[
+ a=\abs A\ge b=\abs B,\qquad t=\abs{A+B}-a-b+1,\qquad c=p-\abs{A+B}.
+\]
+If $t\ge1$, $b\ge10^6t$ and $c\ge100t$, then $A$ and $B$ lie in progressions of
+the same common difference with at most $15t$ and $63t$ holes, respectively.
+\end{proposition}
+
+The large constant $100$ makes an auxiliary atom almost double rather than
+triple.
+
+\subsection{Atoms and Vosper's theorem}
+
+Let $G$ be a finite abelian group of order $N$, let $S\subseteq G$ be nonempty
+and let $k\ge1$. A set $F\subseteq G$ is \emph{$k$-admissible for $S$} if
+$\abs F\ge k$ and $\abs{F+S}\le N-k$. When such a set exists, put
+\[
+ \kappa_k(S)=\min_{F\ \text{$k$-admissible}}\bigl(\abs{F+S}-\abs F\bigr).
+\]
+A $k$-admissible set attaining the minimum is a \emph{$k$-fragment} of $S$, and
+a $k$-fragment of minimum size is a \emph{$k$-atom}. These are the notions of
+the isoperimetric method of Hamidoune~\cite{Hamidoune}; we prove the facts we
+need, following~\cite{SZ2000,SZ2009}.
+
+\begin{lemma}[Intersection property]\label{lem:intersection}
+Let $X$ be a $k$-atom and $F$ a $k$-fragment of $S$. If $\abs{X\cap F}\ge k$,
+then $X\subseteq F$. Consequently, when $G=\Zp$,
+$\abs{X\cap(X+d)}\le k-1$ for every $d\ne0$.
+\end{lemma}
+
+\begin{proof}
+Put $\kappa=\kappa_k(S)$ and $E=(F+S)\comp$. The set $-E+S$ avoids $-F$, so
+$\abs{-E+S}-\abs E\le N-\abs F-\abs E=\kappa$. The set $-E$ is admissible,
+since $\abs E\ge k$ and $\abs{-E+S}\le N-\abs F\le N-k$; hence it is a
+fragment, and minimality of $X$ gives
+\begin{equation}\label{eq:exterior-size}
+ \abs{(F+S)\comp}\ge\abs X.
+\end{equation}
+Suppose $I=X\cap F$ has at least $k$ points. Since $I+S\subseteq X+S$, the set
+$I$ is admissible and $\abs{(X+S)\cap(F+S)}\ge\abs{I+S}\ge\abs I+\kappa$. With
+$W=X\cup F$, inclusion--exclusion and~\eqref{eq:exterior-size} give
+\[
+ N-\abs{W+S}\ge\abs{(F+S)\comp}-\abs X+\abs I\ge k,
+\]
+so $W$ is admissible. Submodularity gives
+\[
+ (\abs{I+S}-\abs I)+(\abs{W+S}-\abs W)\le(\abs{X+S}-\abs X)+(\abs{F+S}-\abs F)=2\kappa.
+\]
+Both terms on the left are at least $\kappa$, so $I$ is a fragment. Its size is
+not smaller than that of $X$, so $I=X$. For the last assertion take $F=X+d$;
+equality $X=X+d$ with $d\ne0$ would force $X=\Zp$, contrary to admissibility.
+\end{proof}
+
+\begin{lemma}[Half-expansion]\label{lem:half-expansion}
+Let $T\subseteq G$ contain $0$ and generate $G$. If $R\ne\varnothing$ and
+$R+T\ne G$, then $\abs{R+T}-\abs R\ge\abs T/2$.
+\end{lemma}
+
+\begin{proof}
+A $1$-atom $H$ of $T$ exists because $R$ is $1$-admissible. Translate it so
+that $0\in H$. For each $z\in H$ the sets $H$ and $H+z$ meet in $z$, so
+Lemma~\ref{lem:intersection} gives $H=H+z$. Hence $H$ is a subgroup, proper by
+admissibility. Since $T$ generates $G$ and contains $0$, the set $H+T$ is a
+union of at least two cosets of $H$. Therefore
+$\kappa_1(T)=\abs{H+T}-\abs H\ge\frac12\abs{H+T}\ge\frac12\abs T$, and the
+definition of $\kappa_1(T)$ proves the claim.
+\end{proof}
+
+For the rest of this subsection $G=\Zp$. A set is a \emph{Sidon set} if each
+nonzero difference has at most one ordered representation. By
+Lemma~\ref{lem:intersection}, every $2$-atom is a Sidon set.
+
+\begin{lemma}\label{lem:sidon}
+If a nonempty Sidon set $R\subseteq\Zp$ admits a $2$-admissible set, then
+$\kappa_2(R)\ge2\abs R-3$.
+\end{lemma}
+
+\begin{proof}
+Let $T$ be a $2$-atom of $R$; it is a Sidon set. Suppose $\abs T\ge3$. For
+$z\in T$ let $u_z$ be the number of elements of $R+T$ that disappear when $z$
+is deleted from $T$. The set $T\setminus\{z\}$ is still admissible, and
+$\abs{(T\setminus\{z\})+R}-\abs{T\setminus\{z\}}=\kappa_2(R)+1-u_z$. Thus
+$u_z\le1$, and $u_z=1$ would give a smaller fragment. Hence $u_z=0$, and every
+element of $R+T$ has at least two representations.
+
+Fix $r_0\in R$. For each $z\in T$ choose another representation
+$r_0+z=r_z+z'$. The map $z\mapsto r_z$ takes values in $R\setminus\{r_0\}$ and
+is injective, since two equal values would give two representations of the
+same nonzero difference in $T$. Thus $\abs T\le\abs R-1$. Exchanging the roles
+of $R$ and $T$ and using that $R$ is a Sidon set gives $\abs R\le\abs T-1$, a
+contradiction. Therefore $T=\{x,x+d\}$ with $d\ne0$, and
+$\kappa_2(R)=\abs{R\cup(R+d)}-2\ge2\abs R-3$.
+\end{proof}
+
+\begin{lemma}[Coarse atom bound]\label{lem:atom-bound}
+Suppose $\abs S\ge2$, $k\ge2$, $S$ admits a $k$-admissible set, and $t\ge0$ is
+an integer with $\kappa_k(S)\le\abs S+t-1$. Then every $k$-atom $X$ of $S$
+satisfies $k\le\abs X\le k+2t$.
+\end{lemma}
+
+\begin{proof}
+The set $S$ is $2$-admissible for $X$, and
+$\kappa_2(X)\le\abs{X+S}-\abs S\le\abs X+t-1$. Let $Y$ be a $2$-atom of $X$.
+Then $Y$ is a Sidon set and $X$ is $2$-admissible for $Y$, so by
+Lemma~\ref{lem:sidon}
+\[
+ 2\abs Y-3\le\kappa_2(Y)\le\abs{X+Y}-\abs X\le\abs Y+t-1,
+\]
+and $\abs Y\le t+2$. Translate $Y$ to contain $0$ and choose
+$d\in Y\setminus\{0\}$. Lemma~\ref{lem:intersection} gives
+\[
+ 2\abs X-k+1\le\abs{X\cup(X+d)}\le\abs{X+Y}\le\abs X+2t+1,
+\]
+which is the claim.
+\end{proof}
+
+\begin{corollary}[{Vosper's theorem; cf.~\cite[Theorem~15]{BLT}}]\label{cor:vosper}
+If $A,B\subseteq\Zp$ have $\abs A,\abs B\ge2$ and
+$\abs{A+B}=\abs A+\abs B-1\le p-2$, then $A$ and $B$ are arithmetic
+progressions with the same common difference.
+\end{corollary}
+
+\begin{proof}
+The set $A$ is $2$-admissible for $B$, and Lemma~\ref{lem:CD} gives
+$\kappa_2(B)=\abs B-1$. Lemma~\ref{lem:atom-bound} with $t=0$ gives a $2$-atom
+$\{0,d\}$ (after translation), so $\abs{B\cup(B+d)}=\abs B+1$. Translation by
+$d$ is a single cycle on $\Zp$, and $\abs{(B+d)\setminus B}$ is the number of
+runs of $B$ along this cycle, so $B$ is a progression of difference $d$.
+
+Translate $B$ to $\{0,d,\ldots,(b-1)d\}$ with $b=\abs B$. The sets
+$A+\{0,d,\ldots,jd\}$, $0\le j\le b-1$, grow by at least one point at each step,
+since otherwise a nonempty proper set would be invariant under translation by
+$d$. Their total growth is $b-1$, so the first step adds exactly one point, and
+the same run count shows that $A$ is a progression of difference $d$.
+\end{proof}
+
+\subsection{Two integer inverse lemmas}
+
+The following weak substitutes for the $3k-4$ theorem in $\Z$
+\cite[Theorem~13]{BLT} suffice.
+
+\begin{lemma}\label{lem:integer-weak}
+Let $Y\subseteq\Z$ have $k\ge2$ elements. If $\abs{2Y}<(5k-3)/2$, then $Y$ lies
+in an arithmetic progression of length at most $\abs{2Y}-k+1$.
+\end{lemma}
+
+\begin{proof}
+Translate and divide by the greatest common divisor of the differences, so that
+$\min Y=0$ and $\gcd(Y)=1$. Put $M=\max Y$. The case $M=1$ is immediate, so let
+$M\ge2$ and reduce modulo $M$. The image $\widetilde Y\subseteq\Z_M$ has $k-1$
+elements, contains $0$ and generates $\Z_M$. Since $Y\cap(M+Y)=\{M\}$, the set
+$Y\cup(M+Y)\subseteq2Y$ has $2k-1$ points and projects onto $\widetilde Y$. Each
+further residue needs a further point, so
+\begin{equation}\label{eq:integer-projection}
+ \abs{2Y}\ge2k-1+\abs{2\widetilde Y\setminus\widetilde Y}.
+\end{equation}
+If $2\widetilde Y\ne\Z_M$, Lemma~\ref{lem:half-expansion} bounds the last term
+below by $(k-1)/2$, contrary to the hypothesis. Thus $2\widetilde Y=\Z_M$, and
+\eqref{eq:integer-projection} gives $\abs{2Y}\ge2k-1+M-(k-1)=k+M$. Hence
+$[0,M]$ has length at most $\abs{2Y}-k+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:dense-integer}
+Let $X\subseteq[0,L-1]\subseteq\Z$ contain both endpoints, and put $x=\abs X$
+and $h=L-x$. Let $S\subseteq\Z$ have $s$ elements, and let $E\ge0$ be an
+integer with
+\[
+ \abs{S+X}\le s+x-1+E,\qquad s\ge h+2,\quad x\ge h+2,\quad x\ge2E+2.
+\]
+Then the smallest interval containing $S$ has length at most $s+E$.
+\end{lemma}
+
+\begin{proof}
+Translate so that $\min S=0$, and let $m=\max S$; then $m\ge s-1\ge h+1\ge1$.
+The case $m=1$ is immediate, so let $m\ge2$.
+
+Suppose first $m\ge L-1$, and reduce modulo $m$. Put $R=\widetilde S$ and
+$T=\widetilde X$, so $\abs R=s-1$ and $\abs T\ge x-1$. The set $X$ contains two
+consecutive integers, since otherwise its $x-1$ gaps would give at least
+$x-1>h$ holes. Thus $T$ contains $0$ and generates $\Z_m$. Projection loses at
+least $x$ points of $S+X$, as $X\cup(m+X)$ already shows: if $m>L-1$ it has
+$2x$ points in $x$ residue classes, and if $m=L-1$ it has $2x-1$ points in $x-1$
+classes. Hence $\abs{R+T}\le\abs{S+X}-x\le\abs R+E$. If $R+T\ne\Z_m$,
+Lemma~\ref{lem:half-expansion} would give $E\ge\abs T/2\ge(x-1)/2>E$. So
+$R+T=\Z_m$, $\abs{S+X}\ge m+x$, and $m+1\le s+E$.
+
+Suppose now $m<L-1$. Put $X_1=X\cap[0,m-1]$ and $X_2=X\cap[m,L-1]$. Then
+$\abs{X_1}\ge m-h$, so modulo $m$ we have
+$\abs{\widetilde S}+\abs{\widetilde{X_1}}\ge s-1+m-h>m$, and the pigeonhole
+principle gives $\widetilde S+\widetilde{X_1}=\Z_m$. The disjoint translates
+$X_1$ and $m+X_1$ show that projection loses at least $\abs{X_1}$ points, so
+$\abs{S+X_1}\ge m+\abs{X_1}$. Since $S+X_1\subseteq[0,2m-1]$ and
+$m+X_2\subseteq[2m,\infty)$, these sets are disjoint, and again
+$\abs{S+X}\ge m+\abs{X_1}+\abs{X_2}=m+x$.
+\end{proof}
+
+When we apply these lemmas to subsets of $\Zp$, we choose integer
+representatives on whose relevant sumset reduction modulo $p$ is injective.
+
+\subsection{Rectification of a set with doubling at most 2.03}
+
+\begin{lemma}[Semicircle bound]\label{lem:semicircle}
+If $z_1,\ldots,z_N$ lie on the unit circle, some open semicircle contains at
+least $(N+\abs{\sum_iz_i})/2$ of them, counted with multiplicity.
+\end{lemma}
+
+\begin{proof}
+Let $m$ be the largest number of the points in an open semicircle. Rotate so
+that $\sum_iz_i$ is a nonnegative real number, write $z_j=e^{i\phi_j}$, and put
+$H(\theta)=\#\{j:\cos(\phi_j-\theta)>0\}$. Except at finitely many angles,
+complementary open semicircles partition the points, so $N-m\le H(\theta)\le m$.
+On the other hand,
+\[
+ \int_0^{2\pi}(2H(\theta)-N)\cos\theta\,d\theta
+ =\sum_j\int_0^{2\pi}\operatorname{sgn}(\cos(\phi_j-\theta))\cos\theta\,d\theta
+ =4\Bigl\lvert\sum_jz_j\Bigr\rvert.
+\]
+Bounding $\abs{2H(\theta)-N}$ by $2m-N$ and using
+$\int_0^{2\pi}\abs{\cos\theta}\,d\theta=4$ gives $\abs{\sum_jz_j}\le2m-N$.
+\end{proof}
+
+\begin{lemma}\label{lem:sparse}
+Let $X\subseteq\Zp$ with $n=\abs X\ge100$, $1000n\le p$ and
+$\abs{2X}\le2.03n-1$. Then $X$ lies in a progression of length at most
+$\abs{2X}-n+1$.
+\end{lemma}
+
+\begin{proof}
+Write $\ee(u)=\exp(2\pi iu/p)$, $\widehat{1_X}(\xi)=\sum_{x\in X}\ee(\xi x)$ and
+$M=\max_{\xi\ne0}\abs{\widehat{1_X}(\xi)}$. By orthogonality,
+Parseval's identity and the Cauchy--Schwarz inequality,
+\[
+ \frac{n^4}{\abs{2X}}\le\frac1p\sum_{\xi\in\Zp}\abs{\widehat{1_X}(\xi)}^4
+ \le\frac{n^4}p+M^2\Bigl(n-\frac{n^2}p\Bigr),
+\]
+that is, $n^3(p-\abs{2X})\le\abs{2X}(p-n)M^2$. Therefore
+\begin{equation}\label{eq:fourier-bound}
+ \frac{M^2}{n^2}\ge\frac{n/\abs{2X}-n/p}{1-n/p}\ge\frac{1/2.03-10^{-3}}{1-10^{-3}}>0.49 .
+\end{equation}
+Choose a nonzero frequency attaining $M$. Lemma~\ref{lem:semicircle} gives
+$X_0\subseteq X$ with $m=\abs{X_0}\ge(n+M)/2>0.85n$ lying in an open semicircle
+after dilation. Apply this dilation and a translation to $X$ and $X_0$. Then
+$X_0$ has integer representatives in an interval of diameter at most
+$(p-1)/2$, and reduction modulo $p$ is injective on their sumset. Since
+$n\ge100$, $\abs{2X_0}\le2.03n-1<(5m-3)/2$, and Lemma~\ref{lem:integer-weak}
+gives a progression $J\supseteq X_0$ with
+\begin{equation}\label{eq:first-hull}
+ \ell=\abs J\le\abs{2X_0}-m+1<1.18n.
+\end{equation}
+Its difference is nonzero modulo $p$, since the integer progression may be
+trimmed to its first and last points in $X_0$, whose distance is less than
+$p$.
+
+For every $x\in X$ the sets $x+X_0$ and $2X_0$ meet. Otherwise, both being
+subsets of $2X$, $\abs{2X}\ge m+\abs{2X_0}\ge3m-1>2.03n-1$. Hence
+$X\subseteq2X_0-X_0\subseteq2J-J$. This progression has at most
+$3\ell-2<4n<p/2$ terms, so dilating by the inverse of its difference lifts
+$X+X$ to the integers. Finally $\abs{2X}\le2.03n-1<(5n-3)/2$, and
+Lemma~\ref{lem:integer-weak} gives the asserted length.
+\end{proof}
+
+\subsection{Transfer of a common difference}
+
+\begin{lemma}\label{lem:circular}
+Let $Q=[0,q-1]$, $L\ge1$, $T=Q+[0,L-1]\subseteq\Zp$ with $N=q+L-1<p$, and let
+$H\ge0$ with $L>H$ and $p-N>H$. If $u\in\Zp$ satisfies
+$\abs{(u+[0,L-1])\setminus T}\le H$, then $u\in[-H,q-1+H]$, an interval with
+$q+2H\le p-1$ elements.
+\end{lemma}
+
+\begin{proof}
+Put $g=p-N$. For $0\le u<p$, direct counting gives
+\[
+ \abs{(u+[0,L-1])\setminus[0,N-1]}=
+ \begin{cases}
+  0,&0\le u\le q-1,\\
+  \min\{u-q+1,\,g\},&q\le u\le N-1,\\
+  \min\{L,\,p-u\},&N\le u\le p-1.
+ \end{cases}
+\]
+Since $g,L>H$, this is at most $H$ only if $u\in[-H,q-1+H]$ modulo $p$. This
+interval has $q+2H=p-g-L+1+2H\le p-1$ elements.
+\end{proof}
+
+\begin{lemma}[Weak transfer]\label{lem:transfer}
+Let $X\subseteq\Zp$ lie in a progression of difference $d$ and length $x+h$,
+where $x=\abs X$. Let $S\subseteq\Zp$ with $s=\abs S$, and let $t\ge0$ be an
+integer with $\abs{S+X}\le s+x-1+t$. If
+\begin{equation}\label{eq:transfer-sizes}
+ s\ge t+2h+3,\qquad x\ge2t+2h+2,\qquad p-(s+x-1+t)>3h+t,
+\end{equation}
+then $S$ lies in a progression of difference $d$ with at most $3t+4h$ holes.
+\end{lemma}
+
+\begin{proof}
+Trimming the progression at both ends can only decrease $h$, so we may assume
+its ends lie in $X$. Normalize it to $I=[0,L-1]$ with $L=x+h$. Some element of
+$\Zp$ is not in $S+X$ by~\eqref{eq:transfer-sizes}; translate $S$ so that
+$-1\notin S+X$. Since $-1-X$ occupies $x$ points of $[-L,-1]$,
+$j=\abs{S\cap[-L,-1]}\le h$. Deleting these points gives
+$S'\subseteq[0,p-L-1]$; then $S'+X$ has integer representatives in $[0,p-2]$ and
+$\abs{S'+X}\le\abs{S'}+x-1+(t+j)$. Conditions~\eqref{eq:transfer-sizes} give
+$\abs{S'}\ge h+2$, $x\ge h+2$ and $x\ge2(t+j)+2$, so
+Lemma~\ref{lem:dense-integer} with $E=t+j$ shows that the integer interval
+$Q$ spanned by $S'$ has length
+\[
+ q\le\abs{S'}+t+j=s+t.
+\]
+Put $T=Q+I$ and $H=t+2h$. Then $p-\abs T=p-(q+L-1)\ge p-(s+x-1+t)-h>H$ and
+$L>H$. Since $S'+X\subseteq T$, Lemma~\ref{lem:CD} in $\Z$ gives
+$\abs{(S+X)\setminus T}\le\abs{S+X}-\abs{S'+X}\le t+j$. For every $u\in S$,
+enlarging $u+X$ to $u+I$ adds $h$ points, so
+$\abs{(u+I)\setminus T}\le t+j+h\le H$. Lemma~\ref{lem:circular} gives
+$S\subseteq Q+[-H,H]$, a progression of length at most
+$q+2H\le s+3t+4h$.
+\end{proof}
+
+\subsection{Proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:quantitative}]
+Take $k=100t$. Since $c\ge100t$ and $b\ge100t$, the set $B$ is $k$-admissible
+for $A$, and $\kappa_k(A)\le\abs{A+B}-b=a+t-1$. By
+Lemma~\ref{lem:atom-bound}, a $k$-atom $X$ of $A$ satisfies
+\begin{equation}\label{eq:aux-size}
+ 100t\le n=\abs X\le102t,\qquad\abs{A+X}\le a+n+t-1.
+\end{equation}
+
+\emph{Doubling of the atom.} Put $q=n+t-1\le103t$ and $K=1+q/a$, so
+$\abs{A+X}\le Ka$. Corollary~\ref{cor:plunnecke} gives a nonempty
+$A_0\subseteq A$ with $\abs{A_0+2X}\le K^2\abs{A_0}$. We have
+\[
+ \frac{q^2}a\le\frac{10609t^2}{10^6t}<t,\qquad
+ K^2a=a+2q+\frac{q^2}a\le a+207t<a+b<p,
+\]
+where $a+b<p$ follows from $p=a+b-1+t+c$. Thus Lemma~\ref{lem:CD} applies to
+$A_0+2X$ without reaching $p$ and gives
+\begin{equation}\label{eq:aux-double}
+ \abs{2X}\le(K^2-1)\abs{A_0}+1\le2q+\frac{q^2}a+1\le2n+3t-1\le2.03n-1,
+\end{equation}
+where $\abs{A_0}\le a$ is used with $K\ge1$.
+
+\emph{A short progression containing the atom.} From~\eqref{eq:aux-size} and
+$p>a+b\ge2\cdot10^6t$ we get $n\ge100$ and $1000n\le p$.
+Lemma~\ref{lem:sparse} and~\eqref{eq:aux-double} put $X$ in a progression of
+some difference $d\ne0$ with at most $\abs{2X}-2n+1\le3t$ holes.
+
+\emph{Two transfers.} Apply Lemma~\ref{lem:transfer} with $S=A$, the atom $X$,
+and $h\le3t$. The size conditions follow from $a\ge10^6t$ and $n\ge100t$, and
+$p-(a+n-1+t)=c+b-n\ge c>10t\ge3h+t$. So $A$ lies in a progression of
+difference $d$ with at most $3t+4\cdot3t=15t$ holes. Apply the lemma again with
+$S=B$, $X=A$ and $h\le15t$; its hypotheses follow from $b\ge10^6t\ge31t+3$,
+$a\ge10^6t\ge32t+2$ and $p-(a+b-1+t)=c\ge100t>46t$. So $B$ lies in a progression
+of difference $d$ with at most $3t+4\cdot15t=63t$ holes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:24}]
+Interchanging $A$ and $B$ if necessary, let $a=\abs A\ge b=\abs B$ and put
+$t=\abs{A+B}-a-b+1$. Since $a+b<p$, Lemma~\ref{lem:CD} and the hypothesis give
+$0\le t\le\varepsilon b$. If $t=0$, then $a+b\le p-1$ gives
+$\abs{A+B}\le p-2$, and Corollary~\ref{cor:vosper} applies. Suppose $t\ge1$.
+Since $\varepsilon\le10^{-6}$, $b\ge10^6t$. Also $t\le\varepsilon b\le\varepsilon p$ and
+$\varepsilon\le\beta/1000$, so
+$c=p-\abs{A+B}\ge\beta p+1-t\ge999t+1\ge100t$. Proposition~\ref{prop:quantitative}
+gives progressions with at most $15t$ and $63t$ holes, and
+$63t\le63\varepsilon b\le\gamma b$.
+\end{proof}
+
+\begin{remark}
+The hole bounds $15t$ and $63t$ are not sharp; the $3k-4$ theorem in $\Zp$
+gives $t$ holes in its range. The two integer lemmas above replace every use
+of the $3k-4$ theorem in $\Z$, and no inverse theorem in $\Zp$ is used.
+\end{remark}
+
+\section{Theorem 27 and Theorems 3, 4 and 7}\label{sec:27}
+
+\begin{paperthm}{Theorem 27 of \cite{BLT}}
+For every $\beta>0$ there exists $\varepsilon>0$ such that for every $\alpha>0$ there
+is a value of $c$ for which the following holds. Let $A$ and $B$ be subsets of
+$\Zp$. Suppose that $2\le\min(\abs A,\abs B)$,
+$\alpha\abs B\le\abs A\le\alpha^{-1}\abs B$, $\abs A+\abs B\le(1-\beta)p$ and
+\[
+ \max_{B'\in B^{(c)}}\abs{A+B'}=\abs A+\abs B-1+r\le\abs A+\abs B-1+\varepsilon\min(\abs A,\abs B)
+\]
+for some integer $r$. Then $B$ is contained in an arithmetic progression of
+size $\abs B+r$.
+\end{paperthm}
+
+\paragraph{The route in~\BLT{} and what changes.}
+The paper proves Theorem~27 in Section~6 in two stages. Theorem~30, proved
+with Theorem~$8'$ applied to the sets and to their parts, together with
+Lemmas~28 and~29 on changing the number of translates, shows that $A$ and $B$
+are close to intervals in an averaged sense. Theorem~31 handles sets close to
+intervals, using Lemma~32 for the elements of $A$ outside the interval,
+Lemma~33 (three blocks, built by the Chinese remainder theorem and checked in
+Appendix~2) and Lemma~34 (residue classes). We use one application of
+Theorem~$8'$ and Corollary~24 to put $A$ close to a progression $P$ and $B$
+inside a progression $J$ with few holes (Proposition~\ref{prop:approx}); the
+same sample also controls every point of $B$. Theorem~\ref{thm:nearinterval}
+then plays the role of Theorem~31: three blocks with a cut point in a residue
+class free of holes, a lemma on residue classes proved by greedy halving, and
+two greedily chosen points per block for the elements of $A$ outside $P$. All
+choices are deterministic. Lemmas~28, 29 and~32--34 and Appendix~2 of~\BLT{}
+are not used, and $\varepsilon$ depends only on $\beta$, as in the paper.
+
+\begin{definition}\label{def:c}
+For $\beta>0$ put $\varepsilon(\beta)=\beta/10^7$, and for $\alpha,\beta>0$ put
+\[
+ c(\alpha,\beta)=\mathcal C\Bigl(\frac4\alpha,\ \mu,\ \frac{\mu^2}{100\cdot4/\alpha}\Bigr)
+ +\Bigl\lceil\frac{64}{\alpha}\Bigr\rceil^2+2\Bigl\lceil\frac{32}{\alpha\beta}\Bigr\rceil+11,
+ \qquad\mu=\frac{\alpha\,\varepsilon(\beta)}{100},
+\]
+with $\mathcal C$ as in Definition~\ref{def:Delta}.
+\end{definition}
+
+\begin{theorem}[{\cite[Theorem~27]{BLT}}, explicit form]\label{thm:27}
+Let $\alpha,\beta>0$, $\varepsilon=\varepsilon(\beta)$ and $c=c(\alpha,\beta)$. Let
+$A,B\subseteq\Zp$ with $\abs A,\abs B\ge2$, $\alpha\abs B\le\abs A$,
+$\alpha\abs A\le\abs B$ and $\abs A+\abs B\le(1-\beta)p$, and let $r$ be an integer
+with $r\le\varepsilon\min(\abs A,\abs B)$. If every $D\in B^{(\le c)}$ satisfies
+$\abs{A+D}\le\abs A+\abs B-1+r$, then $B$ is contained in an arithmetic
+progression of $\abs B+r$ terms.
+\end{theorem}
+
+Since $\abs{A+D}$ is monotone in $D$, the maximum over $B^{(\le c)}$ equals the
+maximum over $B^{(c)}$, so Theorem~\ref{thm:27} contains Theorem~27
+of~\BLT{}. Taking $r=-1$ shows that the hypothesis fails for $r<0$.
+
+\subsection{Approximation by progressions}
+
+For $0<\rho<1$ and $\gamma>0$ let
+$\eta(\rho,\gamma)=\min\{10^{-6},\rho/1000,\gamma/63\}$ be the constant of
+Theorem~\ref{thm:24}.
+
+\begin{proposition}\label{prop:approx}
+Let $\beta,\delta,\varepsilon,\mu>0$ and $K\ge1$ with $\delta\le\beta/100$,
+$\varepsilon\le\eta(\beta,\delta)/4$ and $\mu\le1/100$, and put
+$c'=\mathcal C(K,\mu,\mu^2/(100K))$. Let $A,B\subseteq\Zp$ with
+$\abs A,\abs B\ge2$ and $\abs A+\abs B\le(1-\beta)p$, put $m=\min(\abs A,\abs B)$,
+and suppose
+\[
+ \mu(\abs A+\abs B)\le\frac{\varepsilon m}{50},\qquad
+ \abs A+\abs B+\varepsilon m<K(1-\mu)m.
+\]
+Let $r\le\varepsilon m$, and suppose every $D\in B^{(\le c'+1)}$ satisfies
+$\abs{A+D}\le\abs A+\abs B-1+r$. Then there are progressions $P$ and $J$ with
+a common difference, of lengths $i$ and $j$, such that $B\subseteq J$, both
+ends of $J$ lie in $B$, and
+\[
+ \abs{P\setminus A},\ \abs{A\setminus P}\le\delta m,\qquad
+ \abs{J\setminus B}\le5\delta m,\qquad
+ i\le\abs A+\delta m,\qquad j\le\abs B+5\delta m.
+\]
+\end{proposition}
+
+\begin{proof}
+Put $N=\abs A+\abs B-1+\varepsilon m$; every $D\in B^{(\le c'+1)}$ has
+$\abs{A+D}\le N$. Note $\varepsilon\le\eta/4\le\delta/252$.
+
+\emph{One application of Theorem~$8'$.} Theorem~\ref{thm:8prime} with $K$ and
+$\mu$ in place of $\varepsilon$ gives $A'\subseteq A$ and $B'\subseteq B$ with
+$\abs{A'}\ge(1-\mu)\abs A$, $\abs{B'}\ge(1-\mu)\abs B$ and
+\[
+ \Es{c'}{A'}{B'}b\ge\min\bigl\{(1-\mu)\abs{A'+B'},\ K\abs{A'},\ K\abs{B'}\bigr\}.
+\]
+The left side is at most $N$, since $A'+\{b_1,\ldots,b_{c'}\}\subseteq A+\{b_1,\ldots,b_{c'}\}$,
+while $K\abs{A'},K\abs{B'}\ge K(1-\mu)m>N$. Hence the minimum is
+$(1-\mu)\abs{A'+B'}$, and some $D\subseteq B'$ with $\abs D\le c'$ satisfies
+\begin{equation}\label{eq:core-sum}
+ (1-\mu)\abs{A'+B'}\le\abs{A'+D}\le N.
+\end{equation}
+
+\emph{Structure of $A'$ and $B'$.} Since $\abs{A'}\ge1.98$ we have
+$\abs{A'},\abs{B'}\ge2$, and $\abs{A'}+\abs{B'}\le(1-\beta)p$. Put
+$m'=\min(\abs{A'},\abs{B'})\ge(1-\mu)m$. By~\eqref{eq:core-sum},
+\begin{align*}
+ \abs{A'+B'}-\abs{A'}-\abs{B'}+1
+ &\le(1+2\mu)N-(1-\mu)(\abs A+\abs B)+1\\
+ &\le\varepsilon m+3\mu(\abs A+\abs B)+2\mu\varepsilon m
+ \le2\varepsilon m'\le\eta(\beta,\delta)\,m'.
+\end{align*}
+Theorem~\ref{thm:24} (with $\gamma=\delta$) gives progressions $P\supseteq A'$ and
+$Q\supseteq B'$ of a common difference $d$ with
+$\abs{P\setminus A'},\abs{Q\setminus B'}\le\delta m'\le\delta m$.
+
+\emph{The same sample is large.} Since $\abs{A'}+\abs{B'}<p$,
+Lemma~\ref{lem:CD} and~\eqref{eq:core-sum} give
+\begin{equation}\label{eq:reuse-sample}
+ \abs{A'+D}\ge(1-\mu)(\abs{A'}+\abs{B'}-1)\ge\abs A+\abs B-1-2\mu(\abs A+\abs B)
+ \ge\abs A+\abs B-1-\frac{\varepsilon m}{25}.
+\end{equation}
+
+\emph{Every point of $B$ is close to $Q$.} Let $u\in B$. The set $A'+D$ lies in
+$P+Q$, and $(P+u)\setminus(P+Q)$ is contained in
+$((A+u)\setminus(P+Q))\cup((P\setminus A)+u)$. Since $A'+D$ and
+$(A+u)\setminus(P+Q)$ are disjoint subsets of $A+(D\cup\{u\})$ and
+$\abs{D\cup\{u\}}\le c'+1$,
+\[
+ \abs{A'+D}+\abs{(P+u)\setminus(P+Q)}\le\abs{A+(D\cup\{u\})}+\abs{P\setminus A}\le N+\delta m.
+\]
+With~\eqref{eq:reuse-sample},
+$\abs{(P+u)\setminus(P+Q)}\le\frac{26}{25}\varepsilon m+\delta m\le2\delta m$. Put
+$H=\lfloor2\delta m\rfloor$. Dilate by $d^{-1}$ and translate so that
+$P=[0,L-1]$ and $Q=[0,M-1]$, translating $u$ accordingly. Then
+$L\ge\abs{A'}\ge(1-\mu)m>H$, and
+\[
+ p-\abs{P+Q}\ge p-(\abs{A'}+\abs{B'}+2\delta m-1)\ge\beta p-2\delta m+1>H,
+\]
+because $\beta p\ge2\beta m\ge200\delta m$. Lemma~\ref{lem:circular} gives
+$u\in[-H,M-1+H]$, an interval of $M+2H\le p-1$ elements.
+
+\emph{Conclusion.} So $B\subseteq[-H,M-1+H]$. Let $J$ be the smallest
+subinterval containing $B$; its ends lie in $B$ and
+$j\le M+2H\le\abs{B'}+\delta m+4\delta m\le\abs B+5\delta m$, so
+$\abs{J\setminus B}=j-\abs B\le5\delta m$. Also
+$i=L\le\abs{A'}+\delta m\le\abs A+\delta m$,
+$\abs{P\setminus A}\le\abs{P\setminus A'}\le\delta m$ and
+$\abs{A\setminus P}\le\abs{A\setminus A'}\le\mu\abs A\le\varepsilon m/50\le\delta m$.
+Undo the dilation.
+\end{proof}
+
+\subsection{Sets of integers close to intervals}
+
+\begin{lemma}[Greedy halving]\label{lem:halving}
+Let $Z$ and $\Omega$ be finite sets, $\Omega\ne\varnothing$, and let
+$\mathcal R\subseteq Z\times\Omega$ be such that every $z\in Z$ is related to
+at most $\abs\Omega/2$ elements $w\in\Omega$. Then for every $n\ge0$ there is
+$W\subseteq\Omega$ with $\abs W\le n$ such that at most $\abs Z/2^n$ elements of
+$Z$ are related to every element of $W$.
+\end{lemma}
+
+\begin{proof}
+Counting the pairs of $\mathcal R$ in two ways, some $w\in\Omega$ is related to
+at most $\abs Z/2$ elements of $Z$. Choose such a $w$, replace $Z$ by the set
+of elements related to $w$, and repeat $n$ times.
+\end{proof}
+
+\begin{lemma}[Residue classes]\label{lem:residue}
+Let $d,k\ge1$, let $I=[x,y]$ be an interval of integers with $\abs I\ge2d$, let
+$A\subseteq\Z$ be finite, and let $B\subseteq[0,kd]$ contain the grid
+$\{0,d,\ldots,kd\}$. If
+$2(\abs{I\setminus A}+\abs{[0,kd]\setminus B})\le d$, then some $F\subseteq B$
+with $\abs F\le(k+1)^2$ satisfies $\abs{A+F}\ge\abs A+kd$.
+\end{lemma}
+
+\begin{proof}
+We use fibers modulo $d$. For $z\in\Z_d$, call $w\in\Z_d$ \emph{bad for $z$} if
+$\abs{A^{z-w}}<2$ or $\abs{B^w}<k$. Every residue class meets $I$ in at least
+two points and $[0,kd]$ in at least $k$ points, so a bad $w$ gives a hole of
+$A$ in $I$ in the class $z-w$ or a hole of $B$ in $[0,kd]$ in the class $w$.
+Distinct $w$ give distinct classes, so at most
+$\abs{I\setminus A}+\abs{[0,kd]\setminus B}\le d/2$ elements $w$ are bad for $z$.
+
+Let $Z\subseteq\Z_d$ be the set of residues $z$ with $A^z=\varnothing$.
+Lemma~\ref{lem:halving} with $\Omega=\Z_d$, the relation ``bad for'', and $n=k$
+gives $W\subseteq\Z_d$ with $\abs W\le k$ such that at most $\abs Z/2^k$ elements
+of $Z$ have every $w\in W$ bad. Put
+\[
+ F=\{0,d,\ldots,kd\}\cup\bigcup_{w\in W}B^w.
+\]
+Each fiber of $B$ has at most $k+1$ elements, so $\abs F\le(k+1)+k(k+1)=(k+1)^2$.
+
+We count $A+F$ fiber by fiber. If $z\notin Z$, then
+$(A+F)^z\supseteq A^z+\{0,d,\ldots,kd\}$, which has at least $\abs{A^z}+k$
+elements by Lemma~\ref{lem:CD} in $\Z$. If $z\in Z$ and some $w\in W$ is good
+for $z$, then $(A+F)^z\supseteq A^{z-w}+B^w$ has at least $2+k-1=k+1$ elements.
+At least $(1-2^{-k})\abs Z$ elements of $Z$ are of this kind. Hence
+\[
+ \abs{A+F}\ge\sum_{z\notin Z}(\abs{A^z}+k)+(k+1)(1-2^{-k})\abs Z\ge\abs A+kd,
+\]
+since $(k+1)(1-2^{-k})\ge k$ for $k\ge1$.
+\end{proof}
+
+\begin{lemma}[Three blocks]\label{lem:threeblocks}
+Let $i,j,d$ be positive integers with $14d\le i$ and $4d<j$. Let
+$A\subseteq[0,i-1]$, and let $B\subseteq\Z$ contain $0$ and $j-1$. If
+$2(\abs{[0,i-1]\setminus A}+\abs{[0,j-1]\setminus B})\le d$, then some
+$F\subseteq B$ with $\abs F\le\lfloor j/d\rfloor^2+8$ satisfies
+$\abs{A+F}\ge\abs A+j-1$.
+\end{lemma}
+
+\begin{proof}
+Since $B$ has fewer than $d$ holes in $[0,j-1]$, some residue $r\in[0,d-1]$
+has no hole: every element of $[0,j-1]$ congruent to $r$ modulo $d$ lies in $B$.
+Put $q=d+r\in[d,2d-1]$ and $k=\lfloor(j-1)/d\rfloor-3\ge1$, so that
+$kd+3d+1\le j\le kd+4d$, and put $D_3=j-1-q-kd$. Then $d+1\le D_3\le3d-1$, and
+$B$ contains $q,q+d,\ldots,q+kd$, since $q+kd\le j-1$. Cut
+\[
+ I_1=[0,6d-1],\quad I_2=[6d,\,i-6d-1],\quad I_3=[i-6d,\,i-1],
+\]
+\[
+ J_1=[0,q],\quad J_2=[q,\,q+kd],\quad J_3=[q+kd,\,j-1],
+\]
+and put $A_s=A\cap I_s$. Each $A_s$ has at most as many holes in $I_s$ as $A$
+in $[0,i-1]$, and $B$ has at most as many holes in each $J_s$ as in $[0,j-1]$.
+Apply Lemma~\ref{lem:residue}, after translation, to the three blocks:
+\begin{itemize}[leftmargin=2em]
+\item $A_1$, $I_1$ and $B\cap J_1$ with step $q$ and $k=1$ (grid $\{0,q\}$);
+ here $\abs{I_1}=6d\ge2q$ and $d\le q$;
+\item $A_2$, $I_2$ and $B\cap J_2$ with step $d$ and $k$ (grid
+ $\{q,q+d,\ldots,q+kd\}$); here $\abs{I_2}=i-12d\ge2d$;
+\item $A_3$, $I_3$ and $B\cap J_3$ with step $D_3$ and $k=1$ (grid $\{q+kd,j-1\}$);
+ here $\abs{I_3}=6d\ge2D_3$ and $d\le D_3$.
+\end{itemize}
+This gives $F_s\subseteq B\cap J_s$ with
+$\abs{A_1+F_1}\ge\abs{A_1}+q$, $\abs{A_2+F_2}\ge\abs{A_2}+kd$ and
+$\abs{A_3+F_3}\ge\abs{A_3}+D_3$, and $\abs{F_1},\abs{F_3}\le4$,
+$\abs{F_2}\le(k+1)^2$. The three sumsets lie in the intervals
+$[0,6d-1+q]$, $[6d+q,\,i-6d-1+q+kd]$ and $[i-6d+q+kd,\,i+j-2]$, which are
+disjoint. With $F=F_1\cup F_2\cup F_3$,
+\[
+ \abs{A+F}\ge\sum_s\abs{A_s+F_s}\ge\abs A+q+kd+D_3=\abs A+j-1.
+\]
+Finally $k+1\le j/d$, so $\abs F\le(k+1)^2+8\le\lfloor j/d\rfloor^2+8$.
+\end{proof}
+
+\begin{lemma}\label{lem:intervals}
+If $i,j\ge1$, $A=[0,i-1]$ and $B=[0,j-1]$, then some $F\subseteq B$ with
+$\abs F\le\lfloor j/i\rfloor+2$ satisfies $\abs{A+F}\ge\abs A+j-1$.
+\end{lemma}
+
+\begin{proof}
+Take $F=\{0,i,2i,\ldots\}\cap[0,j-1]$ together with $j-1$. The translates of
+$A$ by the multiples of $i$ cover $[0,j-1]$, and $A+(j-1)$ covers
+$[j-1,i+j-2]$, so $A+F=[0,i+j-2]$.
+\end{proof}
+
+\begin{lemma}[Two greedy points]\label{lem:twopoints}
+Let $S,X,V$ be finite subsets of an abelian group with
+$2\abs S+\abs X\le\abs V$. Then there are $b_1,b_2\in V$ with
+$\abs{S\cup(X+\{b_1,b_2\})}\ge\abs S+\abs X$.
+\end{lemma}
+
+\begin{proof}
+We may assume $X\ne\varnothing$, so $V\ne\varnothing$. For a set $S'$ and $b\in V$
+let $\ell(S',b)$ be the number of $a\in X$ with $a+b\in S'$; then
+$\abs{S'\cup(X+b)}\ge\abs{S'}+\abs X-\ell(S',b)$, and
+$\sum_{b\in V}\ell(S',b)\le\abs X\abs{S'}$. Choose $b_1\in V$ with
+$\ell(S,b_1)\abs V\le\abs X\abs S$, put $S_1=S\cup(X+b_1)$, so
+$\abs{S_1}\le\abs S+\abs X$, and choose $b_2\in V$ with
+$\ell(S_1,b_2)\abs V\le\abs X\abs{S_1}$. Then
+$(\ell(S,b_1)+\ell(S_1,b_2))\abs V\le\abs X(2\abs S+\abs X)\le\abs X\abs V$, and
+\[
+ \abs{S_1\cup(X+b_2)}\ge\abs S+2\abs X-\ell(S,b_1)-\ell(S_1,b_2)\ge\abs S+\abs X.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Greedy choice over blocks]\label{lem:blocks}
+Let $S_0$ be a finite set, $T$ a finite index set, and for $t\in T$ let $X_t$
+and $V_t$ be finite sets. If $\abs{S_0}+2\sum_{t\in T}\abs{X_t}\le M$ and
+$2M+\abs{X_t}\le\abs{V_t}$ for every $t$, then there are $P_t\subseteq V_t$ with
+$\abs{P_t}\le2$ such that
+$\abs{S_0\cup\bigcup_t(X_t+P_t)}\ge\abs{S_0}+\sum_t\abs{X_t}$.
+\end{lemma}
+
+\begin{proof}
+Induction on $\abs T$, proving also the upper bound
+$\abs{S_0\cup\bigcup_t(X_t+P_t)}\le\abs{S_0}+2\sum_t\abs{X_t}$, which is
+automatic. Given the sets for $T\setminus\{t\}$, the union $S$ so far has
+$\abs S\le M$, so $2\abs S+\abs{X_t}\le\abs{V_t}$, and
+Lemma~\ref{lem:twopoints} gives $P_t$.
+\end{proof}
+
+\begin{lemma}[Sums outside $I+J$]\label{lem:exterior}
+Let $i,j,N,d$ be nonnegative integers with $d\ge1$, $2d\le j$ and
+$i+j+4d\le N$. Let $E\subseteq[i,N-1]$, and let $B\subseteq\Z$ contain $0$ and
+$j-1$, with $5\abs E+\abs{[0,j-1]\setminus B}\le d$. Then some $F\subseteq B$
+with $\abs F\le2\lfloor j/d\rfloor+2$ satisfies
+$\abs{(E+F)\cap[i+j-1,N-1]}\ge\abs E$.
+\end{lemma}
+
+\begin{proof}
+Put $G=[i+j-1,N-1]$, $E_L=E\cap[N-2d,N-1]$, $E_R=E\cap[i,i+2d-1]$ and
+$E_0=E\setminus(E_L\cup E_R)$. The sets $E_L$ and $E_R+(j-1)$ are disjoint
+subsets of $G$, lying in $[N-2d,N-1]$ and $[i+j-1,i+j+2d-2]$; put
+$S_0=E_L\cup(E_R+(j-1))$, so $\abs{S_0}=\abs{E_L}+\abs{E_R}$.
+
+For $a\in E_0$ we have $i+2d\le a\le N-2d-1$. Let
+$\tau(a)=\lceil\max(0,i+j-1-a)/d\rceil$ and $W_t=[td,td+d-1]$. Then
+$a+W_{\tau(a)}\subseteq G$: the lower end holds by the choice of $\tau(a)$; if
+$\tau(a)=0$, then $a+d-1<N-1$, and otherwise
+$a+\tau(a)d+d-1<i+j-1+2d-1\le N-1$. Moreover $\tau(a)d+d-1\le j-1$, since
+$\tau(a)d<i+j-1-a+d\le j-d-1$. So the blocks used are $W_t\subseteq[0,j-1]$ with
+$0\le t<\lfloor j/d\rfloor$. Put $X_t=\{a\in E_0:\tau(a)=t\}$ and
+$V_t=B\cap W_t$, so that $X_t+V_t\subseteq G$ and
+$\abs{V_t}\ge d-\abs{[0,j-1]\setminus B}\ge5\abs E$.
+
+Lemma~\ref{lem:blocks} with $M=2\abs E$ applies, since
+$\abs{S_0}+2\sum_t\abs{X_t}\le2\abs E$ and $2M+\abs{X_t}\le5\abs E\le\abs{V_t}$.
+It gives $P_t\subseteq V_t$ with $\abs{P_t}\le2$ and
+$\abs{S_0\cup\bigcup_t(X_t+P_t)}\ge\abs E$. Take
+$F=\{0,j-1\}\cup\bigcup_tP_t$; then $S_0\cup\bigcup_t(X_t+P_t)\subseteq(E+F)\cap G$.
+\end{proof}
+
+\subsection{Sets close to progressions}
+
+The following theorem is the version of Theorem~31 of~\BLT{} that we use. It
+is deterministic, and it uses the bounds of Proposition~\ref{prop:approx} in
+place of a bound on $\abs{A\mathbin\Delta I}$.
+
+\begin{theorem}\label{thm:nearinterval}
+Let $\alpha,\beta>0$ and $0<\delta\le\beta/400$. Let $A,B\subseteq\Zp$ with
+$\abs A,\abs B\ge2$, $\alpha\abs B\le m=\min(\abs A,\abs B)$ and
+$\abs A+\abs B\le(1-\beta)p$. Let $P$ and $J$ be progressions of a common
+difference $d\ne0$, of lengths $i\le\abs A+\delta m$ and $j\le\abs B+5\delta m$,
+such that $B\subseteq J$, both ends of $J$ lie in $B$,
+$\abs{P\setminus A},\abs{A\setminus P}\le\delta m$ and $\abs{J\setminus B}\le5\delta m$.
+Then some $F\subseteq B$ with
+\[
+ \abs F\le\Bigl\lceil\frac{64}\alpha\Bigr\rceil^2+2\Bigl\lceil\frac{32}{\alpha\beta}\Bigr\rceil+10
+\]
+satisfies $\abs{A+F}\ge\abs A+j-1$.
+\end{theorem}
+
+\begin{proof}
+Note $\beta<1$ and $\alpha\le1$, and $2m\le\abs A+\abs B\le p$. Dilating by
+$d^{-1}$ we may assume $d=1$, $P=a+[0,i-1]$ and $J=b+[0,j-1]$. Then
+$i+j\le\abs A+\abs B+6\delta m\le p$. Lift to the integers:
+\begin{gather*}
+ A_1=\{z\in[0,i-1]:a+z\in A\},\qquad A_2=\{z\in[i,p-1]:a+z\in A\},\\
+ \widetilde B=\{z\in[0,j-1]:b+z\in B\}.
+\end{gather*}
+Then $\abs A=\abs{A_1}+\abs{A_2}$, $\abs{[0,i-1]\setminus A_1}=\abs{P\setminus A}$,
+$\abs{A_2}=\abs{A\setminus P}$, $\abs{[0,j-1]\setminus\widetilde B}=\abs{J\setminus B}$,
+and $0,j-1\in\widetilde B$.
+
+\emph{Gluing.} For $F_1,F_2\subseteq\widetilde B$, let $F$ be the image of
+$F_1\cup F_2$ under $z\mapsto b+z$. The sets $A_1+F_1\subseteq[0,i+j-2]$ and
+$(A_2+F_2)\cap[i+j-1,p-1]$ are disjoint subsets of $[0,p-1]$, on which
+$z\mapsto a+b+z$ is injective, and both are mapped into $A+F$. Hence
+\begin{equation}\label{eq:gluing}
+ \abs{A+F}\ge\abs{A_1+F_1}+\abs{(A_2+F_2)\cap[i+j-1,p-1]}.
+\end{equation}
+
+\emph{No holes.} If $P\setminus A$, $A\setminus P$ and $J\setminus B$ are empty,
+then $A_1=[0,i-1]$, $A_2=\varnothing$ and $\widetilde B=[0,j-1]$.
+Lemma~\ref{lem:intervals} gives $F_1$ with $\abs{A_1+F_1}\ge\abs A+j-1$ and
+$\abs{F_1}\le j/i+2\le1/\alpha+2$, since $j=\abs B\le m/\alpha\le\abs A/\alpha=i/\alpha$.
+
+\emph{Some hole.} Otherwise $1\le\abs{P\setminus A}+\abs{A\setminus P}+\abs{J\setminus B}\le7\delta m$,
+so $\beta m\ge400/7>57$ and $m\ge58$. Put $d_1=\lfloor m/16\rfloor$ and
+$d_2=\lfloor\beta m/8\rfloor$, and note $\alpha j\le\alpha\abs B+5\alpha\delta m\le2m$.
+We check the hypotheses of Lemmas~\ref{lem:threeblocks} and~\ref{lem:exterior}.
+\begin{itemize}[leftmargin=2em]
+\item $14d_1\le14m/16\le(1-\delta)m\le\abs A-\abs{A\setminus P}\le i$, and
+ $4d_1\le m/4<m\le\abs B\le j$.
+\item $2(\abs{[0,i-1]\setminus A_1}+\abs{[0,j-1]\setminus\widetilde B})\le12\delta m\le\frac{3m}{100}\le\frac{m-15}{16}\le d_1$,
+ using $m\ge58$.
+\item $2d_2\le\beta m/4\le j$, and
+ $i+j+4d_2\le(1-\beta)p+6\delta m+\beta m/2\le p$, using $2m\le p$.
+\item $5\abs{A_2}+\abs{[0,j-1]\setminus\widetilde B}\le10\delta m\le\frac{\beta m}{40}\le\frac{\beta m}8-1\le d_2$,
+ using $\beta m\ge10$.
+\end{itemize}
+Lemma~\ref{lem:threeblocks} with $d_1$ gives $F_1\subseteq\widetilde B$ with
+$\abs{A_1+F_1}\ge\abs{A_1}+j-1$ and $\abs{F_1}\le\lfloor j/d_1\rfloor^2+8$.
+Lemma~\ref{lem:exterior} with $E=A_2$, $N=p$ and $d_2$ gives
+$F_2\subseteq\widetilde B$ with $\abs{(A_2+F_2)\cap[i+j-1,p-1]}\ge\abs{A_2}$ and
+$\abs{F_2}\le2\lfloor j/d_2\rfloor+2$. By~\eqref{eq:gluing},
+$\abs{A+F}\ge\abs A+j-1$.
+
+Finally, $d_1\ge(m-15)/16$ and $m\ge30$ give
+$d_1\lceil64/\alpha\rceil\ge4(m-15)/\alpha\ge2m/\alpha\ge j$, and
+$d_2\ge\beta m/16$ (as $\beta m/8\ge2$) gives
+$d_2\lceil32/(\alpha\beta)\rceil\ge2m/\alpha\ge j$. Hence
+$\lfloor j/d_1\rfloor\le\lceil64/\alpha\rceil$ and
+$\lfloor j/d_2\rfloor\le\lceil32/(\alpha\beta)\rceil$, which gives the bound on
+$\abs F$.
+\end{proof}
+
+\subsection{Proofs of Theorems 27, 4, 3 and 7}
+
+\begin{proof}[Proof of Theorem~\ref{thm:27}]
+We have $\alpha\le1$ (from $\alpha\abs B\le\abs A$ and $\alpha\abs A\le\abs B$)
+and $\beta<1$. Put $m=\min(\abs A,\abs B)$, $\delta=\beta/400$, $K=4/\alpha$ and
+$\mu=\alpha\varepsilon/100$. Since
+$\eta(\beta,\delta)=\min\{10^{-6},\beta/25200\}$, we have $\varepsilon\le\eta(\beta,\delta)/4$.
+From $\alpha\abs A,\alpha\abs B\le m$ we get $\alpha(\abs A+\abs B)\le2m$, so
+$\mu(\abs A+\abs B)\le\varepsilon m/50$ and
+$\abs A+\abs B+\varepsilon m\le(2+\varepsilon)m/\alpha<K(1-\mu)m$. The number $c'+1$ of
+Proposition~\ref{prop:approx} is at most $c$. The proposition gives $P$ and $J$,
+and Theorem~\ref{thm:nearinterval} (with $\alpha\abs B\le m$) gives $F\subseteq B$
+with $\abs F\le c$ and
+\[
+ \abs A+j-1\le\abs{A+F}\le\abs A+\abs B-1+r.
+\]
+So $j\le\abs B+r$, and $B\subseteq J$ lies in a progression of $\abs B+r$ terms.
+\end{proof}
+
+Theorems~3, 4 and~7 of~\BLT{} are stated in Section~\ref{sec:intro}; the paper
+deduces Theorems~3 and~4 from Theorem~27 with $r<0$, and Theorem~7 is
+Theorem~27 with $r\le\varepsilon\abs B$. We do the same.
+
+\begin{theorem}[{\cite[Theorem~4]{BLT}}, explicit form]\label{thm:4}
+Let $\alpha,\beta>0$ and $A,B\subseteq\Zp$ with
+$\alpha\abs B\le\abs A\le\alpha^{-1}\abs B$ and $\abs A+\abs B\le(1-\beta)p$. Then
+some $D\in B^{(\le c(\alpha,\beta))}$ satisfies $\abs{A+D}\ge\abs A+\abs B-1$.
+\end{theorem}
+
+\begin{proof}
+We may assume $B\ne\varnothing$. If $\abs B\le c(\alpha,\beta)$, take $D=B$ and
+apply Lemma~\ref{lem:CD}, noting $\abs A+\abs B-1<p$. Otherwise
+$\abs A\ge\alpha\abs B>\alpha\lceil64/\alpha\rceil^2\ge64$. If every
+$D\in B^{(\le c)}$ had $\abs{A+D}\le\abs A+\abs B-2$, Theorem~\ref{thm:27} with
+$r=-1$ would put $B$ in a progression of $\abs B-1$ terms, which is impossible.
+\end{proof}
+
+\begin{corollary}[{\cite[Theorem~3]{BLT}}]\label{cor:3}
+If $A,B\subseteq\Zp$ satisfy $\abs A=\abs B\le p/3$, then some
+$D\in B^{(\le c(1,1/3))}$ satisfies $\abs{A+D}\ge\abs A+\abs B-1$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:4} with $\alpha=1$ and $\beta=1/3$.
+\end{proof}
+
+\begin{corollary}[{\cite[Theorem~7]{BLT}}]\label{cor:7}
+Let $\alpha,\beta>0$, and let $A,B\subseteq\Zp$ satisfy the hypotheses of
+Theorem~\ref{thm:27}, except that $r\le\alpha\varepsilon(\beta)\abs B$. If every
+$D\in B^{(\le c(\alpha,\beta))}$ has $\abs{A+D}\le\abs A+\abs B-1+r$, then $B$ is
+contained in an arithmetic progression of $\abs B+r$ terms.
+\end{corollary}
+
+\begin{proof}
+$\alpha\abs B\le\abs A$ and $\alpha\le1$ give $\alpha\abs B\le\min(\abs A,\abs B)$,
+so $r\le\varepsilon(\beta)\min(\abs A,\abs B)$ and Theorem~\ref{thm:27} applies.
+\end{proof}
+
+Thus Theorem~7 of~\BLT{} holds with $c=c(\alpha,\beta)$ and
+$\varepsilon=\alpha\beta/10^7$.
+
+\section{Theorems 1 and 2}\label{sec:Z}
+
+Theorems~1 and~2 of~\BLT{} are stated in Section~\ref{sec:intro}.
+
+\paragraph{The route in~\BLT{} and what changes.}
+Theorem~1 is proved in~\BLT{} with Lemma~16, which gives
+$\abs{A\cup(A+m)}\ge\abs A+\abs{\widetilde A}$, and Lemma~17, which adds a random
+translate $A+b$. Lemma~\ref{lem:integer} below states both in one form and adds
+the bound~\eqref{eq:Zb} for two random translates, which we use in
+Section~\ref{sec:three} in place of Lemma~21 of~\BLT{}. Theorem~2 is deduced
+in~\BLT{} from Theorem~4 by embedding $\Z$ in $\Zp$; we do the same when
+$\abs A<\abs B$ and use Theorem~1 otherwise.
+
+\begin{lemma}\label{lem:integer}
+Let $m\ge1$, let $B\subseteq[0,m]\subseteq\Z$ with $0,m\in B$, and put
+$n=\abs B-1$. Let $X\subseteq\Z$ be finite, $x=\abs X$, and
+$t=\abs{\pi_m(X)}$. Let $b,b_2,b_3$ be independent and uniform in
+$B\setminus\{m\}$. Then
+\begin{align}
+ \E\,\abs{X+\{0,b,m\}}&\ge x+t+x\max\Bigl(0,1-\frac tn\Bigr),\label{eq:Za}\\
+ \E\,\abs{X+\{0,b_2,b_3\}}&\ge x\Bigl(3-\frac{3t}n\Bigr).\label{eq:Zb}
+\end{align}
+In particular, the right side of~\eqref{eq:Za} is at least $x+n$ whenever
+$x\ge n$ or $t\ge n$.
+\end{lemma}
+
+\begin{proof}
+The map $\pi_m$ is injective on $B\setminus\{m\}\subseteq[0,m-1]$; its image
+$\widetilde B'$ has $n$ elements. Write $\widetilde X=\pi_m(X)$.
+
+For each $z\in\widetilde X$, the largest element of the fiber $X^z$ plus $m$ is
+not in $X$. These are $t$ distinct points of $(X+m)\setminus X$, so
+$\abs{X\cup(X+m)}\ge x+t$, and both $X$ and $X+m$ lie in $\pi_m^{-1}(\widetilde X)$.
+For each $y\in X$,
+\[
+ \Prob\bigl(\pi_m(y+b)\notin\widetilde X\bigr)
+ =\frac{\abs{\widetilde B'\setminus(\widetilde X-\pi_m(y))}}n\ge\max\Bigl(0,1-\frac tn\Bigr).
+\]
+Hence $\E\abs{(X+b)\setminus\pi_m^{-1}(\widetilde X)}\ge x\max(0,1-t/n)$,
+and~\eqref{eq:Za} follows.
+
+For~\eqref{eq:Zb}, the sets $X$, $(X+b_2)\setminus\pi_m^{-1}(\widetilde X)$ and
+$(X+b_3)\setminus\pi_m^{-1}(\widetilde X\cup(\widetilde X+\pi_m(b_2)))$ are disjoint
+subsets of $X+\{0,b_2,b_3\}$. As above, the expected sizes of the last two are
+at least $x(1-t/n)$ and $x(1-2t/n)$.
+
+Finally, if $t\ge n$ the right side of~\eqref{eq:Za} is at least $x+t$, and if
+$x\ge n>t$ it equals $x+t+x(n-t)/n\ge x+t+(n-t)$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~1]{BLT}}]\label{thm:1}
+Let $A,B\subseteq\Z$ be finite with $B\ne\varnothing$ and $\abs A\ge\abs B$.
+Then some $b_1,b_2,b_3\in B$ satisfy $\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{theorem}
+
+\begin{proof}
+Translate so that $\min B=0$, and put $m=\max B$. If $m=0$, any $b$ works.
+Otherwise $\abs A\ge\abs B>n$, so~\eqref{eq:Za} gives
+$\E\abs{A+\{0,b,m\}}\ge\abs A+\abs B-1$, and some $b$ attains the expectation.
+\end{proof}
+
+The proof gives the same conclusion when $\abs A\ge\abs B-1$.
+
+\begin{theorem}[{\cite[Theorem~2]{BLT}}, explicit form]\label{thm:2}
+Let $\alpha>0$, and let $A,B\subseteq\Z$ be finite with $B\ne\varnothing$ and
+$\alpha\abs B\le\abs A$. Then some $D\in B^{(\le c(\alpha,1/2))}$ satisfies
+$\abs{A+D}\ge\abs A+\abs B-1$.
+\end{theorem}
+
+\begin{proof}
+Note $c(\alpha,1/2)\ge11$. If $\abs A\ge\abs B$, use Theorem~\ref{thm:1}.
+Otherwise $\alpha\abs B\le\abs A<\abs B$, so $\alpha<1$ and
+$\alpha\abs A\le\abs B$. Translate so that $A\cup B\subseteq[0,L]$, and choose a
+prime $p>\max(2L,\,2\abs A+2\abs B)$. Reduction modulo $p$ is injective on
+$[0,2L]\supseteq A+B$, so it preserves $\abs A$, $\abs B$ and $\abs{A+D}$ for
+every $D\subseteq B$, and the images satisfy
+$\abs A+\abs B\le(1-\frac12)p$. Apply Theorem~\ref{thm:4} with $(\alpha,\frac12)$.
+\end{proof}
+
+\section{Theorems 6 and 5}\label{sec:three}
+
+Theorems~5 and~6 of~\BLT{} are stated in Section~\ref{sec:intro}. We prove
+Theorem~6 first, since its proof is the core of the proof of Theorem~5.
+
+\paragraph{The route in~\BLT{} and what changes.}
+Section~5 of~\BLT{} rests on two technical results. Theorem~26 of~\BLT{}
+finds three translates when $B$ is a dense subset of an interval $[0,m]$ and
+$A$ is sparse in a longer interval; its proof uses a decomposition into five
+intervals, Theorem~19 and Lemmas~20 and~21. Theorem~25 of~\BLT{} shows, under
+the hypotheses of Theorem~5 and when no two points of $B$ suffice, that $B$ is
+close to an interval and that $A$ is sparse in some interval. Theorem~6 is
+deduced from Theorem~26 by choosing a random interval, and Theorem~5 from
+Theorems~25 and~26. Theorem~25 combines Corollary~24,
+Cauchy--Davenport, a counting argument with two cases, an argument on fibers
+showing that $B-B$ contains a long interval, and averaging. We replace
+Theorem~26 by Lemma~\ref{lem:window}, which needs $A$ to be sparse only in a
+window of length $6m$ and does not need $B$ to be dense in $[0,m]$; it
+improves the bound $\abs A\le2^{-20}p$ of Theorem~6 to $\abs A\le p/72$. For
+Theorem~5 we replace Theorem~25 by a counting lemma with one case
+(Lemma~\ref{lem:doubling-diff}), Corollary~24 and a lemma producing a sparse window
+by pigeonhole and averaging (Lemma~\ref{lem:gap}). Theorem~19 and Lemmas~20
+and~21 of~\BLT{} are not used.
+
+\subsection{The function \texorpdfstring{$f_A$}{f\_A}}
+
+\begin{lemma}\label{lem:f}
+Let $A$ be a finite set in an abelian group.
+\begin{enumerate}[label=\textup{(F\arabic*)},leftmargin=2.6em]
+\item $\abs{A+\{x,y\}}=\abs A+f_A(y-x)$.
+\item $f_A(c+c')\le f_A(c)+f_A(c')$ and $f_A(-c)=f_A(c)$.
+\item In $\Zp$, $f_{\Zp\setminus A}=f_A$.
+\item In $\Zp$, $\sum_{c\in\Zp}\bigl(\abs A-f_A(c)\bigr)=\abs A^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(F1): $(A+x)\cup(A+y)$ has $\abs A+\abs{(A+y)\setminus(A+x)}$ elements.
+(F2): $(A+c+c')\setminus A\subseteq((A+c+c')\setminus(A+c'))\cup((A+c')\setminus A)$,
+and $f_A(-c)=\abs{A\setminus(A+c)}=\abs A-\abs{A\cap(A+c)}=f_A(c)$.
+(F3): $((\Zp\setminus A)+c)\setminus(\Zp\setminus A)=A\setminus(A+c)$.
+(F4): $\abs A-f_A(c)=\abs{A\cap(A+c)}$, and $\sum_c\abs{A\cap(A+c)}=\abs A^2$.
+\end{proof}
+
+\subsection{Three translates from a sparse window}
+
+\begin{lemma}[Sparse window]\label{lem:window}
+Let $m\ge1$ with $6m\le p$. Let $B\subseteq[0,m]\subseteq\Zp$ contain $0$ and
+$m$, and put $n=\abs B-1$. Let $A\subseteq\Zp$ satisfy $\abs A\ge\abs B$, and
+suppose that for some $\mu\in\Zp$
+\[
+ s:=\abs{A\cap(\mu+[-m,5m-1])}\le\frac n{12}.
+\]
+Then some $b_1,b_2,b_3\in B$ satisfy $\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+More precisely, with $b,b_2,b_3$ independent and uniform in $B\setminus\{m\}$,
+either $\E\abs{A+\{0,b,m\}}$ or $\E\abs{A+\{0,b_2,b_3\}}$ is at least
+$\abs A+\abs B-1$.
+\end{lemma}
+
+\begin{proof}
+Put
+\[
+ W_L=\mu+[-m,-1],\qquad M=\mu+[0,4m-1],\qquad W_R=\mu+[4m,5m-1],
+\]
+and let $R$ be the rest of $\Zp$. Since $6m\le p$, these four intervals
+partition $\Zp$, in the cyclic order $R,W_L,M,W_R$. Put
+\[
+ E=A\cap M,\qquad A_o=A\setminus M,\qquad W=A\cap(W_L\cup W_R),
+\]
+so $\abs E+\abs W\le s$. All sets $B'$ below are subsets of $B$, hence of
+$[0,m]$. We use repeatedly that an interval of at most $p$ consecutive
+residues has distinct elements.
+
+\emph{(a) Lifting.} The set $\Zp\setminus M$ is the interval $\mu+[4m,p-1]$.
+Fix an integer representative of $\mu$, and let $\widetilde A_o$ be the set of
+integers in $[\mu+4m,\mu+p-1]$ representing $A_o$. Then $\widetilde A_o+B'$ lies
+in the integer interval $[\mu+4m,\mu+p-1+m]$, which has $p-3m\le p$ elements,
+so $\abs{A_o+B'}=\abs{\widetilde A_o+B'}$.
+
+\emph{(b) Locality.} We have $R+[0,m]\subseteq R\cup W_L$, so
+$(A_o+B')\cap(M\cup W_R)\subseteq W+B'$. Since $E+B'\subseteq M+[0,m]=M\cup W_R$,
+\begin{equation}\label{eq:split}
+ \abs{A+B'}\ge\abs{A_o+B'}+N(B'),\qquad N(B'):=\abs{(E+B')\setminus(W+B')}.
+\end{equation}
+
+\emph{(c) The triple $\{0,b,m\}$.} Split $M$ into $M_k=\mu+km+[0,m-1]$,
+$0\le k\le3$, and fix $k$ with $\abs{E\cap M_k}\le\abs E/4$. Put
+\[
+ E_L=E\cap(\mu+[0,km-1]),\qquad E_R=E\cap(\mu+[(k+1)m,4m-1]).
+\]
+Then $E_L+m\subseteq\mu+[m,(k+1)m-1]$ and $E_R\subseteq\mu+[(k+1)m,4m-1]$ are
+disjoint subsets of $\mu+[m,4m-1]$, which is disjoint from
+$W+[0,m]\subseteq(\mu+[-m,m-1])\cup(\mu+[4m,6m-1])$. Therefore $E_L+m$ and
+$E_R$ contribute $\abs{E_L}+\abs{E_R}\ge\frac34\abs E$ to $N(\{0,b,m\})$. Now let
+\[
+ X=(E_L+m)\cup E_R\cup((A\cap W_L)+m)\cup(A\cap W_R),\qquad\abs X\le s.
+\]
+Let $e\in E$ with $e+b\notin X$. The point $e+b$ lies in $\mu+[0,5m-2]$, which
+meets $W+\{0,b,m\}$ only in $(A\cap W_R)\cup((A\cap W_L)+m)\cup(W+b)$; and
+$e+b\notin W+b$ since $e\notin W$. Hence $e+b$ is a further point counted by
+$N(\{0,b,m\})$. Distinct $e$ give distinct points, and
+$\Prob(e+b\in X)\le\abs X/n$. Thus
+\begin{equation}\label{eq:Ni}
+ \E N(\{0,b,m\})\ge\frac34\abs E+\Bigl(1-\frac sn\Bigr)\abs E=(2-\theta)\abs E,
+ \qquad\theta:=\frac14+\frac sn\le\frac13 .
+\end{equation}
+
+\emph{(d) The triple $\{0,b_2,b_3\}$.} Write $B'=\{0,b_2,b_3\}$. The sets $E$,
+$(E+b_2)\setminus E$ and $(E+b_3)\setminus(E\cup(E+b_2))$ give
+$\E\abs{E+B'}\ge(3-3\abs E/n)\abs E$. A point of $(E+B')\cap(W+B')$ is
+$e+u=w+v$ with $e\in E$, $w\in W$ and $u,v$ two of the summands $0,b_2,b_3$.
+If $u$ and $v$ are the same summand then $e=w$, which is impossible. For each
+of the $6$ ordered pairs of distinct summands and each $(e,w)$, the event
+$u-v=w-e$ has probability at most $1/n$ (condition on one of the variables).
+Hence
+\begin{equation}\label{eq:Nii}
+ \E N(B')\ge\Bigl(3-\frac{3\abs E}n-\frac{6\abs W}n\Bigr)\abs E
+ \ge\Bigl(3-\frac{6s}n\Bigr)\abs E\ge\frac52\abs E.
+\end{equation}
+
+\emph{(e) Conclusion.} Apply Lemma~\ref{lem:integer} to $X=\widetilde A_o$, with
+$a_o=\abs{A_o}$ and $t=\abs{\pi_m(\widetilde A_o)}$. Put $\sigma=\abs A-n\ge1$,
+so $a_o+\abs E=n+\sigma$. The target is $\abs A+\abs B-1=a_o+\abs E+n$.
+By~\eqref{eq:split} it suffices that the expectation of
+$\abs{\widetilde A_o+B'}+N(B')$ reaches the target for one of the two random
+triples.
+
+\emph{Case 1: $a_o\ge n$ or $t\ge n$.} By Lemma~\ref{lem:integer}
+and~\eqref{eq:Ni}, the triple $\{0,b,m\}$ gives at least
+$a_o+n+(2-\theta)\abs E\ge a_o+n+\abs E$.
+
+\emph{Case 2: $a_o<n$ and $\theta n\le t<n$.} Now~\eqref{eq:Za} reads
+$2a_o+t(1-a_o/n)$, and $n-a_o=\abs E-\sigma>0$. With~\eqref{eq:Ni}, the excess of
+the triple $\{0,b,m\}$ over the target is at least
+\[
+ (a_o+\abs E-n)+\frac tn(n-a_o)-\theta\abs E\ge\sigma+\theta(\abs E-\sigma)-\theta\abs E
+ =(1-\theta)\sigma>0.
+\]
+
+\emph{Case 3: $t<\theta n$.} By~\eqref{eq:Zb} and~\eqref{eq:Nii}, using
+$n=a_o+\abs E-\sigma$, the excess of the triple $\{0,b_2,b_3\}$ is at least
+\[
+ a_o\Bigl(3-\frac{3t}n\Bigr)+\Bigl(3-\frac{6s}n\Bigr)\abs E-(2a_o+2\abs E-\sigma)
+ \ge a_o(1-3\theta)+\tfrac12\abs E+\sigma>0.
+\]
+In each case some realization attains the expectation.
+\end{proof}
+
+Only Case~1 occurs when $\abs A-s\ge n$, for example in Theorem~5, where
+$\abs A$ is much larger than $\abs B$. Cases~2 and~3 are needed for Theorem~6
+when $\abs A$ is close to $\abs B$.
+
+\subsection{Theorem 6}
+
+\begin{theorem}[{\cite[Theorem~6]{BLT}}, with $p/72$]\label{thm:6}
+Let $A,B\subseteq\Zp$ be nonempty with $B$ an interval and
+$\abs B\le\abs A\le p/72$. Then some $b_1,b_2,b_3\in B$ satisfy
+$\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{theorem}
+
+\begin{proof}
+Translate so that $B=[0,m]$. If $m=0$, any $b$ works. Otherwise $n=m$ and
+$6m<6\abs A<p$. Since
+$\sum_{\mu\in\Zp}\abs{A\cap(\mu+[-m,5m-1])}=6m\abs A$, some $\mu$ has
+$s\le6m\abs A/p\le m/12=n/12$. Apply Lemma~\ref{lem:window}.
+\end{proof}
+
+The averaging over $\mu$ is the random interval of~\BLT{}; the constant
+$2^{-20}$ of~\BLT{} comes from the five intervals of Theorem~26.
+
+\subsection{Theorem 5}
+
+\begin{lemma}[Difference set]\label{lem:doubling-diff}
+Let $A,B\subseteq\Zp$ with $\abs B\ge3$, put $\lambda=\abs B-2$ and $D=B-B$, and
+suppose $f_A(c)\le\lambda$ for all $c\in D$. Put $a'=\min(\abs A,p-\abs A)$ and
+let $0<\eta\le1$. If $a'\ge13\lambda/\eta$, then $\abs D<(2+\eta)\lambda+1$.
+\end{lemma}
+
+\begin{proof}
+Let $A'\in\{A,\Zp\setminus A\}$ have $a'$ elements. By (F3), $f_{A'}=f_A=:f$, and
+$f\le a'$. Let $D_0=\{0\}$ and $D_j=D_{j-1}+D$. Since $0\in D$ the sets
+increase, and (F2) gives $f\le j\lambda$ on $D_j$. Put
+$N=\lfloor a'/\lambda\rfloor$, and for each $c$ let $k(c)$ be the least $j$ with
+$c\in D_j$ ($\infty$ if there is none). If $k(c)<N$, then
+$a'-f(c)\ge a'-k(c)\lambda\ge\lambda(N-k(c))$, and $N-k(c)$ is the number of
+$j\in[0,N-1]$ with $c\in D_j$; otherwise that number is $0$. Summing over $c$
+and using (F4) for $A'$,
+\[
+ a'^2=\sum_c\bigl(a'-f(c)\bigr)\ge\lambda\sum_{j=0}^{N-1}\abs{D_j}.
+\]
+By Lemma~\ref{lem:CD}, $\abs{D_j}\ge\min(p,j\delta+1)$, where $\delta=\abs D-1$, and
+$p\ge2a'$.
+
+Suppose $\delta\ge\nu:=(2+\eta)\lambda$. With the nondecreasing function
+$g(x)=\min(2a',\nu x)$ we get
+$a'^2\ge\lambda\sum_{j=1}^{N-1}g(j)\ge\lambda\int_0^{N-1}g$. Put $x_*=2a'/\nu$. The
+hypothesis gives $\frac{a'}\lambda\cdot\frac\eta{2+\eta}\ge\frac{13}3$, so
+$N-1\ge a'/\lambda-2\ge x_*$. Hence
+\[
+ \int_0^{N-1}g=2a'(N-1)-\frac{2a'^2}\nu,\qquad
+ a'^2\ge2a'(a'-2\lambda)-\frac{2a'^2}{2+\eta}.
+\]
+That is, $a'\eta/(2+\eta)\le4\lambda$, contrary to
+$a'\eta/(2+\eta)\ge13\lambda/3$. Thus $\delta<\nu$.
+\end{proof}
+
+The bound $\abs{D_j}\ge\min(2a',j\delta)$ treats saturation and
+non-saturation together; this replaces the two cases of the counting argument
+in the proof of Theorem~25 of~\BLT{}.
+
+\begin{lemma}[A sparse interval]\label{lem:gap}
+Let $A\subsetneq\Zp$ and $B\subseteq[0,m]\subseteq\Zp$ with $0,m\in B$,
+$\abs B\ge3$, $20(m+1)\le21\abs B$ and $6m\le p$. Suppose $f_A\le\lambda:=\abs B-2$
+on $B-B$. Then some $\mu$ satisfies
+\[
+ \abs{A\cap(\mu+[-m,5m-1])}\le\frac{42\lambda m}{p-\abs A}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $h=m+1-\abs B$ and $w_0=\abs B-h-1$. For $0\le c\le w_0$ the sets $B$ and
+$B+c$ lie in the $m+c+1\le2m+1<p$ residues $[0,m+c]$, so
+$\abs{B\cap(B+c)}\ge2\abs B-(m+c+1)\ge1$. Thus $[0,w_0]\subseteq B-B$, and by
+(F2) $f_A\le7\lambda$ on $[0,7w_0]$. We have $6m-1\le7w_0$: if $h=0$ then
+$w_0=m$; if $h\ge1$ then $\abs B\ge20$, so $w_0\ge\frac{19}{20}\abs B-1\ge\frac9{10}\abs B$
+and $6m<\frac{126}{20}\abs B=7\cdot\frac9{10}\abs B$. Counting pairs,
+\[
+ \sum_{x\notin A}\abs{A\cap(x-[0,6m-1])}=\sum_{c=0}^{6m-1}f_A(c)\le42\lambda m,
+\]
+so some $x\notin A$ has $\abs{A\cap(x-[0,6m-1])}\le42\lambda m/(p-\abs A)$. Take
+$\mu=x-5m+1$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~5]{BLT}}, explicit form]\label{thm:5}
+Let $0<\beta\le1$ and $\alpha=\beta/(2\cdot10^7)$. If $A,B\subseteq\Zp$ are
+nonempty, $\abs B\le\alpha\abs A$ and $\abs A+\abs B\le(1-\beta)p$, then some
+$b_1,b_2,b_3\in B$ satisfy $\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B-1$.
+\end{theorem}
+
+\begin{proof}
+If $\abs B=1$ there is nothing to prove. If $\abs B=2$, take $B$ itself;
+Lemma~\ref{lem:CD} applies since $\abs A+2\le p$. Let $\abs B\ge3$. If
+$f_A(b-b')\ge\abs B-1$ for some $b,b'\in B$, then by (F1) the triple
+$\{b',b,b\}$ works. Otherwise $f_A\le\lambda=\abs B-2$ on $D=B-B$.
+
+\emph{Structure of $B$.} We have $p-\abs A\ge\beta p\ge\beta\abs A\ge\beta\abs B/\alpha$
+and $\abs A\ge\abs B/\alpha$, hence $a'\ge\beta\abs B/\alpha=2\cdot10^7\abs B>13\cdot10^6\lambda$.
+Lemma~\ref{lem:doubling-diff} with $\eta=10^{-6}$ gives
+\[
+ \abs{B+(-B)}<(2+\eta)(\abs B-2)+1<\abs B+\abs B-1+\eta\abs B.
+\]
+Since $2\abs B\le2\alpha p\le p/2$, Theorem~\ref{thm:24} with $\beta=\frac12$ and
+$\gamma=\frac1{20}$ (for which $\varepsilon=10^{-6}$) puts $B$ in a progression with
+at most $\abs B/20$ holes. Dilate by the inverse of its difference, translate,
+and trim to the extreme points of $B$; dilation and translation preserve
+$f_A$ and all sumset sizes. We may then assume $B\subseteq[0,m]$, $0,m\in B$
+and $20(m+1)\le21\abs B$.
+
+\emph{A sparse window.} Here $6m\le6.3\abs B\le6.3\alpha p<p$, and
+Lemma~\ref{lem:gap} gives $\mu$ with
+\[
+ s\le\frac{42\lambda m}{p-\abs A}<\frac{44.1\abs B^2}{\beta\abs B/\alpha}
+ =\frac{44.1\,\alpha}\beta\abs B<\frac{\abs B}{18}\le\frac{\abs B-1}{12}.
+\]
+Since $\abs A\ge\abs B$, Lemma~\ref{lem:window} gives the triple.
+\end{proof}
+
+We do not need the full interval $[-\abs B+1,\abs B-1]$ inside $B-B$ (the
+argument on fibers in~\BLT{}); the interval $[0,w_0]$ from pigeonhole suffices.
+We also do not pass to $2^{10}J$ or to the complement in the averaging step.
+The constant $\alpha$ is determined by the $10^{-6}$ in
+Theorem~\ref{thm:24}.
+
+\begin{corollary}[Theorem 4 without the upper ratio]\label{cor:D}
+For $\alpha,\beta>0$ put $\alpha'=\min\{\alpha,\beta/(2\cdot10^7)\}$ and
+$c_D(\alpha,\beta)=c(\alpha',\beta)$. If $A,B\subseteq\Zp$ are nonempty,
+$\alpha\abs B\le\abs A$ and $\abs A+\abs B\le(1-\beta)p$, then some
+$D\in B^{(\le c_D(\alpha,\beta))}$ satisfies $\abs{A+D}\ge\abs A+\abs B-1$.
+\end{corollary}
+
+\begin{proof}
+We have $\beta<1$. If $\abs B\le\beta\abs A/(2\cdot10^7)$, use
+Theorem~\ref{thm:5}; note $c(\alpha',\beta)\ge3$. Otherwise
+$\alpha'\abs A<\abs B$ and $\alpha'\abs B\le\abs A$, and Theorem~\ref{thm:4} with
+$(\alpha',\beta)$ applies.
+\end{proof}
+
+\section{Theorem 9}\label{sec:restricted}
+
+Theorem~9 of~\BLT{} is stated in Section~\ref{sec:intro}.
+
+\paragraph{The route in~\BLT{} and what changes.}
+The paper deduces Theorem~9 from Theorem~35, an extension of the
+Erd\H{o}s--Heilbronn problem in which the number of forbidden partners is
+bounded for each element of the sampled set, and proves Theorem~35 from
+Theorem~7. We apply Theorem~\ref{thm:27} directly with $\alpha=1$, $B=A$ and
+$r=c\,d$, and use the bound on the forbidden partners of each $a$ by taking the
+sampled points as the first summand. This gives an explicit $n_0$ and allows
+$2\abs A=(1-\beta)p$.
+
+\begin{theorem}[{\cite[Theorem~9]{BLT}}, explicit form]\label{thm:9}
+Let $\beta>0$, let $d\ge0$ be an integer, and put $c=c(1,\beta)$ and
+$\varepsilon=\varepsilon(\beta)$. Let $A\subseteq\Zp$ satisfy $2\abs A\le(1-\beta)p$
+and $cd+1\le\varepsilon\abs A$, and for each $a\in A$ let $F(a)\subseteq\Zp$ have at
+most $d$ elements. Then
+\[
+ \abs{\{a+b:\ a,b\in A,\ b\notin F(a)\}}\ge2\abs A-1-2d.
+\]
+\end{theorem}
+
+In particular Theorem~9 of~\BLT{} holds with
+$n_0=\lceil(c(1,\beta)d+1)\cdot10^7/\beta\rceil$.
+
+\begin{proof}
+Let $S$ be the restricted sumset. For $D\subseteq A$, every element of $A+D$
+can be written $b'+a$ with $b'\in D$ and $a\in A$, and it lies in $S$ unless
+$a\in F(b')$. Hence
+\begin{equation}\label{eq:first-summand}
+ \abs S\ge\abs{A+D}-\sum_{b'\in D}\abs{F(b')}\ge\abs{A+D}-\abs Dd.
+\end{equation}
+If some $D\in A^{(\le c)}$ has $\abs{A+D}\ge2\abs A+cd$, then
+$\abs S\ge2\abs A$ by~\eqref{eq:first-summand}.
+
+Otherwise every $D\in A^{(\le c)}$ has $\abs{A+D}\le2\abs A-1+cd$. Since
+$\varepsilon\abs A\ge1$, $\abs A\ge10^7/\beta\ge2$. Theorem~\ref{thm:27} with $\alpha=1$,
+$B=A$ and $r=cd\le\varepsilon\abs A$ puts $A$ in a progression of $L=\abs A+cd$
+terms. Since $cd<\varepsilon\abs A$ and $\abs A\le p/2$,
+$2L<(1-\beta)p+2\varepsilon\abs A<p$. Dilate so that the progression becomes an
+interval and lift it to the integers; then $2L-1\le p$, so reduction modulo
+$p$ is injective on the sums. Let $u$ and $v$ be the least and greatest
+elements of the lift of $A$. The sets $u+A$ and $v+A$ meet only in $u+v$, so
+their union has $2\abs A-1$ elements. An element $u+a$ lies in $S$ unless
+$a\in F(u)$, and an element $v+a$ lies in $S$ unless $a\in F(v)$, so
+$\abs S\ge2\abs A-1-2d$.
+\end{proof}
+
+\section{Corollaries 10 and 11}\label{sec:cont}
+
+Corollaries~10 and~11 of~\BLT{} are stated in Section~\ref{sec:intro}.
+
+\paragraph{The route in~\BLT{} and what changes.}
+Section~8 of~\BLT{} deduces both corollaries from the discrete theorems by
+approximating compact sets by finite unions of intervals, discretizing on a
+lattice, and passing to a limit by compactness and continuity of translation
+in $L^1$. We prove Corollary~10 directly in measure, following the proof of
+Theorem~1 with a periodization of $A$ in place of the projection
+$\widetilde A$; no approximation or limit is needed, and $A$ need only be
+bounded and measurable. For Corollary~11 we discretize once, with arcs
+centered at the points $k/p$, apply Theorems~4 and~5 through
+Corollary~\ref{cor:D}, and pass to the limit with
+Lemma~\ref{lem:limit}, which uses only the continuity of the measure of
+closed neighborhoods of a compact set.
+
+\subsection{Corollary 10}
+
+\begin{theorem}[{\cite[Corollary~10]{BLT}}, for bounded measurable $A$]\label{thm:10}
+Let $A\subseteq\R$ be bounded and measurable, and let $B\subseteq\R$ be compact
+and nonempty with $\abs A\ge\abs B$. Then some $b_1,b_2,b_3\in B$ satisfy
+$\abs{A+\{b_1,b_2,b_3\}}\ge\abs A+\abs B$.
+\end{theorem}
+
+\begin{proof}
+Translate so that $\min B=0$, and let $m=\max B$. If $\abs B=0$, take
+$b_1=b_2=b_3=0$. Otherwise $m>0$. Let
+\[
+ T=\bigcup_{k\in\Z}(A+km),\qquad t=\abs{T\cap(0,m]}
+\]
+be the periodization of $A$ and its measure per period.
+
+\emph{Step 1: $t\le\abs{(A+m)\setminus A}$.} Let $x\in T$. Since $A$ is bounded,
+$A\cap(x+m\Z)$ is finite and nonempty; let $a$ be its largest element. Then
+$a+m\notin A$, so $a+m\in(A+m)\setminus A$, and $x\in a+m+m\Z$. Hence
+$T\subseteq\bigcup_{k\in\Z}\bigl(((A+m)\setminus A)+km\bigr)$, and
+\[
+ t\le\sum_{k\in\Z}\abs{((A+m)\setminus A)\cap((0,m]-km)}=\abs{(A+m)\setminus A},
+\]
+since the intervals $(0,m]-km$ partition $\R$.
+
+\emph{Step 2: averaging over $b$.} For fixed $a\in\R$, the set $T-a$ is
+$m$-periodic, so
+$\abs{\{b\in B:a+b\in T\}}\le\abs{[0,m]\cap(T-a)}=t$. By Tonelli's theorem
+applied to $(a,b)\mapsto1_A(a)1_B(b)1_{\R\setminus T}(a+b)$, the function
+$h(b)=\abs{(A+b)\setminus T}$ is measurable and
+\[
+ \int_Bh(b)\,db=\int_A\abs{\{b\in B:a+b\notin T\}}\,da\ge\abs A\,(\abs B-t).
+\]
+Since $\abs B>0$, some $b\in B$ has $h(b)\ge\abs A\max(0,1-t/\abs B)$: if
+$t\ge\abs B$ any $b$ works, and otherwise $h<\abs A(1-t/\abs B)$ on all of $B$
+would make the integral smaller than $\abs A(\abs B-t)$.
+
+\emph{Step 3.} The sets $A$, $(A+m)\setminus A$ and $(A+b)\setminus T$ are
+disjoint subsets of $A+\{0,b,m\}$, since $A\cup(A+m)\subseteq T$. Hence
+\[
+ \abs{A+\{0,b,m\}}\ge\abs A+t+\abs A\max\Bigl(0,1-\frac t{\abs B}\Bigr)\ge\abs A+\abs B,
+\]
+where the last step uses $t\ge\abs B$, or $\abs A(1-t/\abs B)\ge\abs B-t$ when
+$t<\abs B$, by $\abs A\ge\abs B$.
+\end{proof}
+
+\subsection{Corollary 11}
+
+For a set $K\subseteq\T$ and $r>0$, $K^{(r)}$ is the closed $r$-neighborhood of
+$K$. If $K$ is compact, then $\bigcap_{r>0}K^{(r)}=K$, so
+$\abs{K^{(r)}}\to\abs K$ as $r\to0$.
+
+\begin{lemma}\label{lem:limit}
+Let $A,B\subseteq\T$ be compact, let $c\ge1$ and $t\in\R$. Suppose that for every
+$\varepsilon>0$ some $E\in B^{(\le c)}$ satisfies $t-\varepsilon\le\abs{(A+E)^{(\varepsilon)}}$.
+Then some $D\in B^{(\le c)}$ satisfies $t\le\abs{A+D}$.
+\end{lemma}
+
+\begin{proof}
+If $B=\varnothing$, then $E=\varnothing$ and $t\le\varepsilon$ for every $\varepsilon>0$, so
+$D=\varnothing$ works. Otherwise, for $\varepsilon=1/n$ list the elements of $E$ as a
+tuple $e^{(n)}\in B^c$, repeating elements of $B$ if necessary; this only
+enlarges $A+E$. Since $B^c$ is compact, a subsequence of $e^{(n)}$ converges to
+some $(d_1,\ldots,d_c)\in B^c$; put $D=\{d_1,\ldots,d_c\}$ and
+$r_n=\max_i\dist(e^{(n)}_i,d_i)$. Along the subsequence,
+$(A+\{e^{(n)}_1,\ldots,e^{(n)}_c\})^{(1/n)}\subseteq(A+D)^{(1/n+r_n)}$, so
+$t-1/n\le\abs{(A+D)^{(1/n+r_n)}}$. The set $A+D$ is compact, and letting
+$n\to\infty$ gives $t\le\abs{A+D}$.
+\end{proof}
+
+For a prime $p$ and $k\in\Zp$ let $C_k\subseteq\T$ be the closed arc of length
+$1/p$ centered at $k/p$. For $S\subseteq\Zp$ the arcs $C_k$, $k\in S$, overlap
+only at endpoints, so $\abs{\bigcup_{k\in S}C_k}=\abs S/p$. For $X\subseteq\T$ put
+$X_p=\{k\in\Zp:C_k\cap X\ne\varnothing\}$. Then
+$X\subseteq\bigcup_{k\in X_p}C_k\subseteq X^{(1/p)}$, so
+\begin{equation}\label{eq:disc-size}
+ p\abs X\le\abs{X_p}\le p\,\abs{X^{(1/p)}}.
+\end{equation}
+
+\begin{lemma}\label{lem:transfer-circle}
+Let $A,B\subseteq\T$, $D\subseteq B_p$, and for $k\in D$ let $g(k)\in B\cap C_k$.
+Then $\abs{A_p+D}\le p\,\abs{(A+g(D))^{(2/p)}}$.
+\end{lemma}
+
+\begin{proof}
+Let $k\in A_p$ and $k'\in D$, and pick $a\in A\cap C_k$. The point $a+g(k')$ is
+within $1/p$ of $(k+k')/p$, so every point of $C_{k+k'}$ is within
+$3/(2p)\le2/p$ of $a+g(k')$. Hence $\bigcup_{z\in A_p+D}C_z\subseteq(A+g(D))^{(2/p)}$,
+and the left side has measure $\abs{A_p+D}/p$.
+\end{proof}
+
+\begin{theorem}[{\cite[Corollary~11]{BLT}}, explicit form]\label{thm:11}
+Let $\alpha,\beta>0$ and $c=c_D(\alpha/2,\beta/2)=c(\min\{\alpha/2,\beta/(4\cdot10^7)\},\beta/2)$.
+If $A,B\subseteq\T$ are compact, $B\ne\varnothing$, $\alpha\abs B\le\abs A$ and
+$\abs A+\abs B\le1-\beta$, then some $D\in B^{(\le c)}$ satisfies
+$\abs{A+D}\ge\abs A+\abs B$.
+\end{theorem}
+
+\begin{proof}
+If $\abs A=0$, then $\abs B=0$ and $D=\varnothing$ works. Let $\abs A>0$ and
+$t=\abs A+\abs B$. We verify the hypothesis of Lemma~\ref{lem:limit}. Let
+$\varepsilon>0$. Since $\abs{A^{(1/p)}}\to\abs A$, $\abs{B^{(1/p)}}\to\abs B$,
+$\frac\alpha2\abs B\le\frac12\abs A<\abs A$ and $\abs A+\abs B<1-\beta/2$, there is a
+prime $p$ with $2/p\le\varepsilon$, $\frac\alpha2\abs{B^{(1/p)}}\le\abs A$ and
+$\abs{A^{(1/p)}}+\abs{B^{(1/p)}}\le1-\beta/2$. By~\eqref{eq:disc-size}, the
+nonempty sets $A_p,B_p\subseteq\Zp$ satisfy $\frac\alpha2\abs{B_p}\le\abs{A_p}$ and
+$\abs{A_p}+\abs{B_p}\le(1-\frac\beta2)p$. Corollary~\ref{cor:D} gives
+$D'\in B_p^{(\le c)}$ with
+\[
+ \abs{A_p+D'}\ge\abs{A_p}+\abs{B_p}-1\ge p\,t-1.
+\]
+Choose $g(k)\in B\cap C_k$ for $k\in D'$ and put $E=g(D')$, so $\abs E\le c$. By
+Lemma~\ref{lem:transfer-circle},
+$\abs{(A+E)^{(\varepsilon)}}\ge\abs{(A+E)^{(2/p)}}\ge t-1/p\ge t-\varepsilon$.
+Lemma~\ref{lem:limit} gives $D$.
+\end{proof}
+
+A limit cannot be avoided entirely: the discrete theorem is sharp, so every
+discretization loses a little.
+
+\section{Summary of differences from the paper}\label{sec:summary}
+
+\paragraph{Results strengthened or made explicit.}
+\begin{itemize}[leftmargin=2em]
+\item Theorems~8 and~$8'$ hold with $c=\mathcal C(K,\varepsilon,\varepsilon/4)$ and
+ $c=\mathcal C(K,\varepsilon,\varepsilon^2/(100K))$ (Theorems~\ref{thm:8}
+ and~\ref{thm:8prime}), which is at most $\twr(O(\log(K/\varepsilon)))$.
+\item Theorem~12 holds with the explicit modulus $\Delta(L,\eta)$ of
+ Definition~\ref{def:Delta} (Theorem~\ref{thm:bsg}).
+\item Corollary~24 holds with $\varepsilon=\min\{10^{-6},\beta/1000,\gamma/63\}$
+ (Theorem~\ref{thm:24}).
+\item Theorem~27 holds with $\varepsilon=\beta/10^7$ and the explicit
+ $c(\alpha,\beta)$ of Definition~\ref{def:c}; consequently Theorems~3 and~4 hold
+ with $c(1,1/3)$ and $c(\alpha,\beta)$, Theorem~7 with $c(\alpha,\beta)$ and
+ $\varepsilon=\alpha\beta/10^7$, and Theorem~2 with $c(\alpha,1/2)$.
+\item Theorem~1 holds when $\abs A\ge\abs B-1$.
+\item Theorem~5 holds with $\alpha=\beta/(2\cdot10^7)$.
+\item Theorem~6 holds for $\abs A\le p/72$ in place of $\abs A\le2^{-20}p$.
+\item Theorem~9 holds whenever $c(1,\beta)d+1\le\varepsilon(\beta)\abs A$ and
+ $2\abs A\le(1-\beta)p$.
+\item Corollary~10 holds for bounded measurable $A$.
+\item Corollary~11 holds with $c=c(\min\{\alpha/2,\beta/(4\cdot10^7)\},\beta/2)$,
+ and $A$ may be empty.
+\end{itemize}
+
+\paragraph{Results weakened.}
+\begin{itemize}[leftmargin=2em]
+\item In Corollary~24 the qualitative statement is unchanged, but
+ Proposition~\ref{prop:quantitative} gives $15t$ and $63t$ holes where the
+ $3k-4$ theorem in $\Zp$ gives $t$.
+\item Theorem~12 is proved only for $N=\min(\abs A,\abs B)$, the case used.
+\item Vosper's theorem is proved in the form of Corollary~\ref{cor:vosper}
+ ($\abs{A+B}\le p-2$), which is the case used.
+\item Theorem~\ref{thm:nearinterval}, which replaces Theorem~31, gives one set
+ $F$ depending on $A$, not a family depending only on $I$, $J$ and $B$, and it
+ assumes the bounds of Proposition~\ref{prop:approx}
+ ($\abs{P\setminus A},\abs{A\setminus P}\le\delta m$, $B\subseteq J$, the ends of
+ $J$ in $B$) in place of $\max(\abs{A\mathbin\Delta I},\abs{B\mathbin\Delta J})\le\gamma\min(\abs I,\abs J)$.
+\end{itemize}
+
+\paragraph{Hypotheses.} Theorem~\ref{thm:27} asks that every
+$D\in B^{(\le c)}$ satisfy $\abs{A+D}\le\abs A+\abs B-1+r$, which is equivalent
+to the paper's condition on $\max_{B'\in B^{(c)}}\abs{A+B'}$. All
+$\Zp$-theorems use $B^{(\le c)}$, which avoids the convention
+$X^{(c)}=\{X\}$ for $\abs X<c$. The constants are not optimized.
+
+\paragraph{Results of~\BLT{} not used.} The $3k-4$ theorems in $\Z$ and in
+$\Zp$ (Theorems~13 and~14); Theorems~18, 19, 22, 23, 25 and~26;
+Lemmas~20 and~21; Lemmas~28 and~29; Theorems~30 and~31; Lemmas~32, 33
+and~34; Appendix~2; Theorem~35; and the approximation and lattice
+discretization of Section~8. Lemmas~16 and~17 appear inside
+Lemma~\ref{lem:integer}, and Vosper's theorem (Theorem~15) is proved in the
+form used.
+
+\paragraph{Ingredients from outside~\BLT{}.} Triangle removal (as in
+Mathlib~\cite{mathlib}); Shao's arithmetic removal lemma~\cite{Shao} with the
+graph of~\cite{KSV}; the minimal-growth lemma of Petridis~\cite{Petridis}; the
+isoperimetric method of Hamidoune~\cite{Hamidoune} in the form
+of~\cite{SZ2000,SZ2009}; and an elementary Fourier argument.
+
+\begin{thebibliography}{99}
+
+\bibitem{BLT}
+B.~Bollob\'as, I.~Leader and M.~Tiba,
+\emph{Large sumsets from small subsets},
+Israel J. Math. \textbf{268} (2025), 253--314.
+\href{https://doi.org/10.1007/s11856-025-2736-z}{doi:10.1007/s11856-025-2736-z},
+\href{https://arxiv.org/abs/2204.07559}{arXiv:2204.07559}.
+
+\bibitem{Fox}
+J.~Fox,
+\emph{A new proof of the graph removal lemma},
+Ann. of Math. (2) \textbf{174} (2011), no.~1, 561--579.
+\href{https://doi.org/10.4007/annals.2011.174.1.17}{doi:10.4007/annals.2011.174.1.17}.
+
+\bibitem{Hamidoune}
+Y.~O.~Hamidoune,
+\emph{On the connectivity of Cayley digraphs},
+European J. Combin. \textbf{5} (1984), no.~4, 309--312.
+
+\bibitem{KSV}
+D.~Kr\'al', O.~Serra and L.~Vena,
+\emph{A combinatorial proof of the removal lemma for groups},
+J. Combin. Theory Ser. A \textbf{116} (2009), no.~4, 971--978.
+\href{https://doi.org/10.1016/j.jcta.2008.12.003}{doi:10.1016/j.jcta.2008.12.003}.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs (CPP 2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Petridis}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \textbf{32} (2012), no.~6, 721--733.
+\href{https://doi.org/10.1007/s00493-012-2818-5}{doi:10.1007/s00493-012-2818-5}.
+
+\bibitem{SZ2000}
+O.~Serra and G.~Z\'emor,
+\emph{On a generalization of a theorem by Vosper},
+Integers \textbf{0} (2000), Paper A10.
+
+\bibitem{SZ2009}
+O.~Serra and G.~Z\'emor,
+\emph{Large sets with small doubling modulo $p$ are well covered by an
+arithmetic progression},
+Ann. Inst. Fourier (Grenoble) \textbf{59} (2009), no.~5, 2043--2060.
+\href{https://doi.org/10.5802/aif.2482}{doi:10.5802/aif.2482}.
+
+\bibitem{Shao}
+X.~Shao,
+\emph{On an almost all version of the Balog--Szemer\'edi--Gowers theorem},
+Discrete Anal. (2019), Paper No.~12.
+\href{https://doi.org/10.19086/da.9095}{doi:10.19086/da.9095},
+\href{https://arxiv.org/abs/1811.10707}{arXiv:1811.10707}.
+
+\end{thebibliography}
+
+\end{document}

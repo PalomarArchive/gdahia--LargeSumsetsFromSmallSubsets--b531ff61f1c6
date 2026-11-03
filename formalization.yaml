@@ -1,0 +1,331 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Large sumsets from small subsets"
+  description: >-
+    Lean 4 formalization of Theorems 8 and 8' of Bollobás, Leader and Tiba, Large sumsets from
+    small subsets (arXiv:2204.07559), in abelian groups and with an explicit number of
+    translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are A' ⊆ A and
+    B' ⊆ B containing all but an ε proportion of A and B such that c = C(K, ε, ε/4) random points
+    b₁, …, b_c of B satisfy E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|), and there are
+    such A' and B' for which c = C(K, ε, ε²/(100K)) random points of B' satisfy
+    E|A' + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A'|, K|B'|). Both theorems are also stated in
+    the form of the paper, with a number of translates that exists. The proof uses one
+    application of an almost-all Balog–Szemerédi–Gowers theorem, which the project proves with
+    an explicit modulus, together with the arithmetic removal lemma in a set of small doubling
+    and the cleanup lemma it rests on. The project also proves the other results of Section 1 of
+    the paper with explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 in Z_p (for
+    instance, if α|B| ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c(α, β)
+    points has |A + D| ≥ |A| + |B| - 1), Theorem 9 on restricted sums in Z_p, Corollary 10 in R
+    and Corollary 11 in the circle.
+  authors:
+    - "Gabriel Dahia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Gabriel Dahia"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["11B13", "11B30", "11P70", "05D40"]
+
+sources:
+  - title: "Large sumsets from small subsets"
+    authors:
+      - "Béla Bollobás"
+      - "Imre Leader"
+      - "Marius Tiba"
+    id: "arXiv:2204.07559"
+    type: "paper"
+    location: "Theorems 1 to 9, Corollaries 10 and 11, and Theorem 12"
+    relationship: "formalizes"
+    note: >-
+      Posted at https://arxiv.org/abs/2204.07559 and published in Israel J. Math. 268 (2025),
+      253-314. The project proves Theorems 8 and 8' for finite subsets of an abelian group. The
+      paper derives them from the almost-all Balog–Szemerédi–Gowers theorem, its Theorem 12, by
+      an iteration. The Lean proof follows the write-up below instead. The project also proves
+      the other results of Section 1: Theorems 3, 4 and 7, on few translates in Z_p, following
+      the write-up's replacement of Section 6; Theorems 1, 5 and 6, on three translates, through
+      the write-up's lemma on residue classes and sparse window lemma; Theorem 2 by reduction modulo a large prime and Theorem 4;
+      Theorem 9 from Theorem 7 as in the paper; Corollary 10 by a periodization argument in R
+      instead of a reduction to Theorem 1; and Corollary 11 by a discretization of the circle
+      and Theorems 4 and 5, as in the paper.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Simplified proofs for Large sumsets from small subsets"
+    type: "original-proof"
+    location: "simplified_proofs.tex in this repository"
+    relationship: "formalizes"
+    note: >-
+      The write-up gives the proofs that the Lean code follows and explains where they differ
+      from the paper. Theorems 8 and 8' use one application of an almost-all
+      Balog–Szemerédi–Gowers theorem with modulus Δ, for the number of translates
+      C(K, ε, η) = ⌈4K/Δ(2K, η) log(4/ε)⌉, instead of the paper's iteration; Theorem 8' uses a
+      pair of subsets minimizing a capped sumset size with a deletion penalty. The almost-all
+      Balog–Szemerédi–Gowers theorem is proved through the cleanup lemma after an elementary
+      covering bound. Corollary 24 of the paper gets an elementary proof with explicit constants,
+      through atoms, a Fourier rectification and a transfer of the direction of a progression.
+      Theorem 27 of the paper, which gives Theorems 3, 4 and 7, is proved with one application of
+      Theorem 8' and Corollary 24, which removes Lemmas 28 and 29 of the paper, and the proof of
+      Theorem 31 (Lemmas 32 to 34 and Appendix 2) is replaced by a lemma on residue classes,
+      three grid blocks and a greedy choice of exterior points, with ε(β) = β/10^7. It also
+      gives shorter routes to the remaining results of Section 1 of the paper.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On an almost all version of the Balog–Szemerédi–Gowers theorem"
+    authors:
+      - "Xuancheng Shao"
+    id: "arXiv:1811.10707"
+    type: "paper"
+    location: "Theorem 1.1 and Corollary 2.5"
+    relationship: "adapts"
+    note: >-
+      Published in Discrete Analysis (2019), Paper No. 12. The cleanup lemma is a variant of
+      Theorem 1.1 for pairs of sets with small sumset. Its proof applies the arithmetic removal
+      lemma inside a translate of X + Y, whose doubling is bounded by the Plünnecke–Ruzsa
+      inequality, and does not use Freiman models. The arithmetic removal lemma is Corollary 2.5,
+      proved from the triangle removal lemma as in the remark that follows it.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "A combinatorial proof of the removal lemma for groups"
+    authors:
+      - "Daniel Král"
+      - "Oriol Serra"
+      - "Lluís Vena"
+    type: "paper"
+    location: "The proof of the main theorem"
+    relationship: "adapts"
+    note: >-
+      J. Combin. Theory Ser. A 116 (2009), 971-978. The proof of the arithmetic removal lemma
+      uses the tripartite graph of this paper, with vertex classes X ∪ (X + X) in place of the
+      group.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      The statements use finite sets, pointwise sumsets, Finset.expect, the natural logarithm, the
+      bound SimpleGraph.triangleRemovalBound of the triangle removal lemma, ZMod p, the Lebesgue
+      measure on R and the Haar probability measure on UnitAddCircle, from Mathlib. The proofs use
+      its triangle removal lemma, tripartite graphs, the Plünnecke–Ruzsa inequality, the
+      Cauchy–Davenport theorem, and the continuity of measure under closed thickenings of compact
+      sets. Mathlib has none of the theorems of the sources.
+
+status:
+  scope: >-
+    The project proves Theorems 8 and 8' of Bollobás, Leader and Tiba for finite subsets of an
+    abelian group, each with an explicit number of translates and in the form of the paper, the
+    almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus, the arithmetic removal
+    lemma in a set of small doubling and the cleanup lemma, with the positivity of the modulus and
+    of the removal threshold. It also proves the other results of Section 1 of the paper with
+    explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 and 9 in Z_p, Corollary 10 in R
+    and Corollary 11 in the circle, together with the stability result for the Cauchy–Davenport
+    theorem they use. Results of the later sections of the paper are formalized only in the forms
+    these proofs need, and some are replaced by the write-up's arguments. The sorry counts refer to the
+    library and LargeSumsetsFromSmallSubsetsPalomar/Solution.lean;
+    LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean has nineteen placeholders, one for each
+    statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Lean 4, Mathlib and a shell. The agent read the paper and a note on Theorems 8 and 8',
+        now part of simplified_proofs.tex, took the arithmetic
+        removal lemma and the cleanup lemma from the maintainer's LargeSumsetsFromSubsets
+        repository, renamed their namespace, wrote the definitions of the modulus and of the
+        number of translates, the statements and the remaining proofs, and checked them with the
+        Lean compiler. It also wrote Challenge.lean, Solution.lean, the README and this file. For
+        Theorems 3, 4 and 7 it read two notes on Section 6, now part of simplified_proofs.tex,
+        and wrote the definitions of ε(β) and c(α, β), the statements and the proofs. For the
+        remaining results of Section 1 it read a note on simpler arguments, now part of
+        simplified_proofs.tex, and ran subagents in parallel on the three-translates theorems,
+        the restricted sums and the two corollaries, then assembled their lemmas. It wrote
+        simplified_proofs.tex by combining these notes with a note on the remaining results of
+        Section 1, and checked it against the paper and the Lean code.
+      cost:
+        wall_time: "one session"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        One instruction to formalize Large sumsets from small subsets for submission to Palomar,
+        following the route of a note on Theorems 8 and 8' and copying the machinery of a
+        sibling repository instead
+        of importing it. The maintainer chose Theorems 8 and 8' in abelian groups, explicit
+        constants together with the forms of the paper, and the restatement of the almost-all
+        Balog–Szemerédi–Gowers theorem, the arithmetic removal lemma and the cleanup lemma in
+        Challenge.lean. Later, one instruction to formalize Section 6 of the paper along a
+        simplified note, and to look in parallel for similar simplifications of the other parts
+        of the proof; the maintainer then chose to state Theorems 3, 4 and 7 in Challenge.lean
+        with explicit constants only. Later, one instruction to formalize the rest of the paper
+        along the simpler arguments and to fix the numbering of the cited results. Later, one
+        instruction to combine the notes into a single write-up that explains the differences
+        from the paper, to point the formalization to it, and to remove the separate notes.
+  spend_usd: "not tracked"
+  notes: >-
+    Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
+    arithmetic removal lemma and the cleanup lemma come from the LargeSumsetsFromSubsets
+    repository, whose formalization.yaml records how they were written. The agent replaced the
+    original note's derivation of the almost-all Balog–Szemerédi–Gowers theorem by the cleanup
+    lemma after a covering bound, and chose the modulus delta accordingly. Later, the
+    agent split long proofs into named lemmas and minimized the imports with lake shake. Later,
+    the agent proved Theorems 3, 4 and 7 of the paper in the library through Theorem 27, removing
+    Lemmas 28 and 29 by one application of Theorem 8' and replacing the proof of Theorem 31
+    (Lemmas 32 to 34 and Appendix 2) by a residue-class lemma, three grid blocks and a greedy
+    choice of exterior points. Later, the agent corrected the citation of Corollary 24 of the
+    paper. Later, the agent proved Theorems 1, 2, 5, 6 and 9 and Corollaries 10 and 11 of the
+    paper, with a sparse window (cutting) lemma that reduces three translates in Z_p to the
+    integers, a
+    difference set lemma and a sparse interval lemma for Theorem 5, a reduction modulo a large prime for Theorem 2, a periodization for Corollary 10 and a
+    discretization by arcs for Corollary 11. Later, the agent combined the notes into
+    simplified_proofs.tex, which describes the arguments the Lean code follows. Every proof is
+    checked by Lean.
+
+fidelity:
+  divergences: >-
+    The explicit forms of Theorems 8 and 8' assume K ≥ 1 and ε ≤ 1/2, as the write-up does; the
+    forms of the paper hold for all K and ε > 0. The random points b₁, …, b_c are a function from
+    Fin c to B, and the expectation is the average over all such functions. The number of
+    translates is given by the modulus delta of the Lean code. The
+    almost-all Balog–Szemerédi–Gowers theorem is stated for a set P of sums with
+    |P| ≤ L min(|X|, |Y|) and the pairs with sum outside P, in place of a set Γ of pairs and its
+    restricted sumset, and it bounds the number of deleted elements instead of the number kept.
+    The cleanup lemma assumes |X + Y| ≤ D min(|X|, |Y|), which Shao's theorem does not.
+    Theorems 3, 4 and 7 use the explicit constants ε(β) = β/10^7 and c(α, β) of the Lean code in
+    place of constants that exist. Theorem 7 is stated with |A|, |B| ≥ 2 and ε = α ε(β), and
+    writes the arithmetic progression as the image of a range. Theorem 2 uses c = c(α, 1/2).
+    Theorem 5 takes α = β/(2·10^7). Theorem 6 assumes 72|A| ≤ p in place of |A| ≤ 2^-20 p, a
+    weaker hypothesis, and writes the interval B as the image of a range. Theorem 9 replaces
+    n₀ by the explicit condition c(1, β) d + 1 ≤ ε(β)|A|, allows at most d forbidden values for
+    each a (not necessarily in A), and assumes 2|A| ≤ (1 - β)p in place of a strict inequality.
+    Corollary 10 assumes A bounded and measurable in place of compact, and does not assume A
+    nonempty. Corollary 11 does not assume A nonempty, measures the sets with volume.real, and
+    uses c = c(min(α/2, β/(4·10^7)), β/2).
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: "Unreviewed"
+
+alignment:
+  namespace: "LargeSumsetsFromSmallSubsets"
+  statements:
+    - source: "Bollobás, Leader and Tiba, Theorem 8, with c = C(K, ε, ε/4)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd in LargeSumsetsFromSmallSubsets.AbelianGroup."
+    - source: "Bollobás, Leader and Tiba, Theorem 8', with c = C(K, ε, ε²/(100K))"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset in LargeSumsetsFromSmallSubsets.AbelianGroup."
+    - source: "Bollobás, Leader and Tiba, Theorem 8, as stated in the paper"
+      lean: "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd in LargeSumsetsFromSmallSubsets.AbelianGroup."
+    - source: "Bollobás, Leader and Tiba, Theorem 8', as stated in the paper"
+      lean: "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset in LargeSumsetsFromSmallSubsets.AbelianGroup."
+    - source: "Bollobás, Leader and Tiba, Theorem 12 (Shao), with the modulus delta"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_card_sdiff_le_card_add_le_of_card_le'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_card_sdiff_le_card_add_le_of_card_le in LargeSumsetsFromSmallSubsets.AlmostAllBSG."
+    - source: "The positivity of the modulus delta"
+      lean: "LargeSumsetsFromSmallSubsets.delta_pos'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.delta_pos in LargeSumsetsFromSmallSubsets.AlmostAllBSG."
+    - source: "Shao, Corollary 2.5, in a set of small doubling"
+      lean: "LargeSumsetsFromSmallSubsets.ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne in LargeSumsetsFromSmallSubsets.ArithmeticRemoval."
+    - source: "The positivity of the removal threshold"
+      lean: "LargeSumsetsFromSmallSubsets.ArithmeticRemoval.removalConst_pos'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.ArithmeticRemoval.removalConst_pos in LargeSumsetsFromSmallSubsets.ArithmeticRemoval."
+    - source: "Shao, Theorem 1.1, for pairs of sets with small sumset"
+      lean: "LargeSumsetsFromSmallSubsets.Cleanup.exists_subset_card_sdiff_le_card_add_le'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.Cleanup.exists_subset_card_sdiff_le_card_add_le in LargeSumsetsFromSmallSubsets.Cleanup."
+    - source: "Bollobás, Leader and Tiba, Theorem 4, with c = c(α, β)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 3, with c = c(1, 1/3)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 7, with ε = α ε(β) and c = c(α, β)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 9, with n₀ given by c(1, β) d + 1 ≤ ε(β)|A|"
+      lean: "LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 5, with α = β/(2·10^7)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 6, with 72|A| ≤ p"
+      lean: "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range in LargeSumsetsFromSmallSubsets.ZMod."
+    - source: "Bollobás, Leader and Tiba, Theorem 1"
+      lean: "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le in LargeSumsetsFromSmallSubsets.Int."
+    - source: "Bollobás, Leader and Tiba, Theorem 2, with c = c(α, 1/2)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int in LargeSumsetsFromSmallSubsets.Int."
+    - source: "Bollobás, Leader and Tiba, Corollary 10, with A bounded and measurable"
+      lean: "LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le in LargeSumsetsFromSmallSubsets.Real."
+    - source: "Bollobás, Leader and Tiba, Corollary 11, with c = c(min(α/2, β/(4·10^7)), β/2)"
+      lean: "LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add'"
+      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
+      status: "proved"
+      note: "Proved as LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add in LargeSumsetsFromSmallSubsets.AddCircle."
+    - source: "The number of translates C(K, ε, η)"
+      lean: "LargeSumsetsFromSmallSubsets.C"
+      module: "LargeSumsetsFromSmallSubsets.PopularSums"
+    - source: "The almost-all Balog–Szemerédi–Gowers modulus Δ(L, η)"
+      lean: "LargeSumsetsFromSmallSubsets.delta"
+      module: "LargeSumsetsFromSmallSubsets.AlmostAllBSG"
+    - source: "The threshold of the arithmetic removal lemma"
+      lean: "LargeSumsetsFromSmallSubsets.ArithmeticRemoval.removalConst"
+      module: "LargeSumsetsFromSmallSubsets.ArithmeticRemoval"
+    - source: "The constant ε(β) = β/10^7 of Theorems 7 and 27"
+      lean: "LargeSumsetsFromSmallSubsets.FewTranslates.epsilon"
+      module: "LargeSumsetsFromSmallSubsets.ZMod"
+    - source: "The number of points c(α, β) of Theorems 4, 7 and 27"
+      lean: "LargeSumsetsFromSmallSubsets.FewTranslates.c"
+      module: "LargeSumsetsFromSmallSubsets.ZMod"
+
+acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."

@@ -1,0 +1,28 @@
+{
+  "challenge_module": "LargeSumsetsFromSmallSubsetsPalomar.Challenge",
+  "solution_module": "LargeSumsetsFromSmallSubsetsPalomar.Solution",
+  "theorem_names": [
+    "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset'",
+    "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd'",
+    "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset'",
+    "LargeSumsetsFromSmallSubsets.delta_pos'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_card_sdiff_le_card_add_le_of_card_le'",
+    "LargeSumsetsFromSmallSubsets.ArithmeticRemoval.removalConst_pos'",
+    "LargeSumsetsFromSmallSubsets.ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne'",
+    "LargeSumsetsFromSmallSubsets.Cleanup.exists_subset_card_sdiff_le_card_add_le'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card'",
+    "LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset'",
+    "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le'",
+    "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range'",
+    "LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le'",
+    "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int'",
+    "LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le'",
+    "LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add'"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
