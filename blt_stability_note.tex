@@ -1,0 +1,720 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\hypersetup{pdftitle={Near equality in Cauchy--Davenport: an elementary modular argument}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{15pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\ee}{\mathrm e_p}
+\newcommand{\comp}{^{\mathrm c}}
+\DeclareMathOperator{\supp}{supp}
+\title{Near equality in Cauchy--Davenport:\\an elementary modular argument}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{abstract}
+We give a quantitative proof of the near-equality statement used in
+Corollary~24 of Bollob\'as--Leader--Tiba. The proof extracts an atom whose
+cardinality is a large fixed multiple of the sumset excess, rectifies this
+atom by an elementary Fourier argument, and transfers its direction to the
+original summands. Every ingredient is proved, including the atom bound,
+the growth estimate, the zero-excess case, and two elementary integer
+inverse lemmas. In particular, the argument does not assume either the
+integer or the modular $3k-4$ theorem.
+\end{abstract}
+
+\section{Statement and plan}
+
+Throughout, $p$ is prime and $\Fp$ is regarded as an additive group. For
+sets $U,V$ in an abelian group, write
+\[
+ U+V=\set{u+v:u\in U,\ v\in V},\qquad 2U=U+U.
+\]
+An arithmetic progression in $\Fp$ is a set
+$\set{x,x+d,\ldots,x+(L-1)d}$ with $d\ne0$ and $1\le L\le p$; its
+length is its number $L$ of terms. If $U\subseteq P$, the number of holes
+of $U$ in $P$ is $\abs{P\setminus U}$.
+
+\begin{theorem}\label{thm:main}
+Let $\beta,\gamma>0$. If $0<\beta<1$, set
+\begin{equation}\label{eq:epsilon}
+ \varepsilon=\min\left\{10^{-6},\frac{\beta}{1000},
+                                  \frac{\gamma}{63}\right\}.
+\end{equation}
+Suppose that $A,B\subseteq\Fp$ satisfy
+\begin{align*}
+ 2&\le\min(\abs A,\abs B),\\
+ \abs A+\abs B&\le(1-\beta)p,\\
+ \abs{A+B}&\le\abs A+\abs B-1+
+                    \varepsilon\min(\abs A,\abs B).
+\end{align*}
+Then there are arithmetic progressions $P\supseteq A$ and $Q\supseteq B$
+of the same common difference such that
+\[
+ \abs{P\setminus A},\ \abs{Q\setminus B}
+       \le\gamma\min(\abs A,\abs B).
+\]
+For $\beta\ge1$ the assertion is vacuous.
+\end{theorem}
+
+This is the statement of \cite[Corollary~24]{BLT}, with an explicit,
+unoptimized choice of $\varepsilon$. The quantitative assertion used to
+prove it is the following.
+
+\begin{proposition}\label{prop:quantitative}
+Let $A,B\subseteq\Fp$, and put
+\[
+ a=\abs A\ge b=\abs B,\qquad
+ t=\abs{A+B}-a-b+1,\qquad c=p-\abs{A+B}.
+\]
+If
+\begin{equation}\label{eq:quant-hyp}
+ t\ge1,\qquad b\ge10^6t,\qquad c\ge100t,
+\end{equation}
+then $A$ and $B$ have progression covers of a common difference with at
+most $15t$ and $63t$ holes, respectively.
+\end{proposition}
+
+The role of the deliberately large constant $100$ is to make an auxiliary
+atom almost double rather than triple. The loss of a factor $63$ in the
+hole bound is harmless for Theorem~\ref{thm:main}.
+
+\section{Elementary sumset bounds}\label{sec:prelim}
+
+\begin{lemma}[Cauchy--Davenport]\label{lem:CD}
+For nonempty $U,V\subseteq\Fp$,
+\[
+ \abs{U+V}\ge\min\{p,\abs U+\abs V-1\}.
+\]
+\end{lemma}
+\begin{proof}
+Put $u=\abs U$ and $v=\abs V$. If $u+v>p$, then
+$U\cap(z-V)\ne\varnothing$ for every $z\in\Fp$, proving the claim.
+Suppose $u+v\le p$. If $\abs{U+V}\le u+v-2$, choose
+$D\supseteq U+V$ with $\abs D=u+v-2$ and form
+\[
+ F(X,Y)=\prod_{d\in D}(X+Y-d).
+\]
+For any polynomial of total degree at most $u+v-2$, Lagrange
+interpolation gives
+\begin{equation}\label{eq:coefficient}
+ [X^{u-1}Y^{v-1}]F
+ =\sum_{x\in U}\sum_{y\in V}
+ \frac{F(x,y)}{
+  \displaystyle\prod_{x'\in U\setminus\{x\}}(x-x')
+  \prod_{y'\in V\setminus\{y\}}(y-y')}.
+\end{equation}
+Indeed, the one-variable functional in the $X$ coordinate vanishes on
+$1,X,\ldots,X^{u-2}$ and equals $1$ on $X^{u-1}$, and similarly for $Y$.
+Checking monomials proves \eqref{eq:coefficient}: every other monomial of
+the permitted total degree is annihilated in at least one coordinate.
+The right side is zero because $F$ vanishes on $U\times V$. The left side
+is $\binom{u+v-2}{u-1}$, which is nonzero in $\Fp$ since $u+v-2<p$.
+This is a contradiction.
+\end{proof}
+
+For finite nonempty integer sets one also has
+\begin{equation}\label{eq:integer-lower}
+ \abs{U+V}\ge\abs U+\abs V-1.
+\end{equation}
+For example, if $u_1<\cdots<u_m$ and $v_1<\cdots<v_n$, the sums
+$u_1+v_1<\cdots<u_m+v_1<u_m+v_2<\cdots<u_m+v_n$ are distinct.
+
+\section{Atoms and the zero-excess case}\label{sec:atoms}
+
+Let $G$ be a finite abelian group of order $N$, fix a nonempty
+$S\subseteq G$, and let $k\ge1$. A set $F\subseteq G$ is
+\emph{$k$-admissible for $S$} if $\abs F\ge k$ and
+$\abs{F+S}\le N-k$. When such a set exists, define
+\[
+ \kappa_k(S)=\min_{F\text{ admissible}}
+                     \bigl(\abs{F+S}-\abs F\bigr).
+\]
+A minimizer is a \emph{$k$-fragment}; a fragment of minimum cardinality
+is a \emph{$k$-atom}. We give the elementary facts needed from the atomic
+method; compare \cite{SZ2000,SZ2009}.
+
+\begin{lemma}[Intersection property]\label{lem:intersection}
+Let $X$ be a $k$-atom of $S$, and let $F$ be a $k$-fragment of $S$.
+If $\abs{X\cap F}\ge k$, then $X\subseteq F$. Consequently,
+when $G=\Fp$,
+\[
+ \abs{X\cap(X+d)}\le k-1\qquad(d\ne0).
+\]
+\end{lemma}
+\begin{proof}
+Put $\kappa=\kappa_k(S)$ and $E=(F+S)\comp$. The set $-E+S$ avoids
+$-F$, so
+\[
+ \abs{-E+S}-\abs E\le N-\abs F-\abs E=\kappa.
+\]
+The set $-E$ is admissible: $\abs E\ge k$ and
+$\abs{-E+S}\le N-\abs F\le N-k$. It is therefore a fragment.
+Minimality of $X$ implies
+\begin{equation}\label{eq:exterior-size}
+ \abs{(F+S)\comp}\ge\abs X.
+\end{equation}
+
+Suppose $I=X\cap F$ has at least $k$ points. Since $I+S\subseteq X+S$,
+the set $I$ is admissible and
+\[
+ \abs{(X+S)\cap(F+S)}\ge\abs{I+S}\ge\abs I+\kappa.
+\]
+Writing $W=X\cup F$, inclusion--exclusion and
+\eqref{eq:exterior-size} yield
+\[
+ N-\abs{W+S}
+ \ge \abs{(F+S)\comp}-\abs X+\abs I\ge k.
+\]
+Thus $W$ is admissible too. Submodularity gives
+\[
+ (\abs{I+S}-\abs I)+(\abs{W+S}-\abs W)
+ \le (\abs{X+S}-\abs X)+(\abs{F+S}-\abs F)=2\kappa.
+\]
+Both terms on the left are at least $\kappa$, so $I$ is a fragment.
+Its size cannot be smaller than that of $X$, whence $I=X$.
+For the last assertion apply this to $F=X+d$. Equality $X=X+d$ with
+$d\ne0$ would force the nonempty set $X$ to be all of $\Fp$, contrary to
+admissibility.
+\end{proof}
+
+\begin{lemma}[Half-expansion]\label{lem:half-expansion}
+Let $T\subseteq G$ contain $0$ and generate the finite abelian group $G$.
+If $R\ne\varnothing$ and $R+T\ne G$, then
+\[
+ \abs{R+T}-\abs R\ge\frac{\abs T}{2}.
+\]
+\end{lemma}
+\begin{proof}
+A $1$-atom $H$ of $T$ exists because $R$ is admissible. Translate it so
+that $0\in H$. For each $z\in H$, the sets $H$ and $H+z$ intersect at
+$z$, so Lemma~\ref{lem:intersection} gives $H=H+z$. Hence $H$ is a
+subgroup. It is proper by admissibility. Since $T$ generates $G$ and
+contains $0$, the set $H+T$ consists of at least two $H$-cosets. Therefore
+\[
+ \kappa_1(T)=\abs{H+T}-\abs H
+ \ge\tfrac12\abs{H+T}\ge\tfrac12\abs T.
+\]
+The definition of $\kappa_1(T)$ proves the claim.
+\end{proof}
+
+For the rest of this section the ambient group is $\Fp$. A set is
+\emph{Sidon} if each nonzero difference has at most one ordered
+representation. By Lemma~\ref{lem:intersection}, every $2$-atom is Sidon.
+
+\begin{lemma}\label{lem:sidon}
+If a nonempty Sidon set $R\subseteq\Fp$ admits a $2$-admissible set, then
+\[
+ \kappa_2(R)\ge2\abs R-3.
+\]
+\end{lemma}
+\begin{proof}
+Let $T$ be a $2$-atom of $R$. It too is Sidon. Suppose $\abs T\ge3$.
+For $z\in T$, let $u_z$ be the number of sums in $R+T$ that disappear
+when $z$ is deleted from $T$. The set $T\setminus\{z\}$ remains
+admissible, and its boundary is $\kappa_2(R)+1-u_z$. Thus $u_z\le1$;
+equality would give a smaller fragment. Hence $u_z=0$, and every sum in
+$R+T$ has at least two representations.
+
+Fix $r_0\in R$. For each $z\in T$ choose a different representation
+$r_0+z=r_z+z_z$. The map $z\mapsto r_z$ takes values in
+$R\setminus\{r_0\}$ and is injective: two equal values would give two
+representations of the same nonzero difference in $T$. Thus
+$\abs T\le\abs R-1$. Interchanging the roles, using Sidonicity of $R$,
+gives $\abs R\le\abs T-1$, a contradiction.
+Therefore $T=\{x,x+d\}$ with $d\ne0$, and
+\[
+ \kappa_2(R)=\abs{R\cup(R+d)}-2\ge2\abs R-3.
+\]
+\end{proof}
+
+\Needspace{9\baselineskip}
+\begin{lemma}[Coarse atom bound]\label{lem:atom-bound}
+Suppose $\abs S\ge2$, $k\ge2$, and $S$ admits a $k$-admissible set.
+Let $t\ge0$ be an integer with $\kappa_k(S)\le\abs S+t-1$.
+Every $k$-atom $X$ of $S$ satisfies
+\[
+ k\le\abs X\le k+2t.
+\]
+\end{lemma}
+\begin{proof}
+The set $S$ is $2$-admissible for $X$, and
+\[
+ \kappa_2(X)\le\abs{X+S}-\abs S\le\abs X+t-1.
+\]
+Let $Y$ be a $2$-atom of $X$. Then $Y$ is Sidon, and $X$ is
+$2$-admissible for $Y$. By Lemma~\ref{lem:sidon},
+\[
+ 2\abs Y-3\le\kappa_2(Y)
+ \le\abs{X+Y}-\abs X\le\abs Y+t-1,
+\]
+so $\abs Y\le t+2$. Translate $Y$ to contain $0$, and choose
+$d\in Y\setminus\{0\}$. Lemma~\ref{lem:intersection} gives
+\[
+ 2\abs X-k+1\le\abs{X\cup(X+d)}
+ \le\abs{X+Y}\le\abs X+2t+1.
+\]
+Rearrangement proves the bound.
+\end{proof}
+
+\begin{corollary}[Zero excess]\label{cor:zero}
+If $\abs A,\abs B\ge2$ and
+\[
+ \abs{A+B}=\abs A+\abs B-1\le p-2,
+\]
+then $A$ and $B$ are arithmetic progressions of the same difference.
+\end{corollary}
+\begin{proof}
+The set $A$ is $2$-admissible for $B$, and Cauchy--Davenport gives
+$\kappa_2(B)=\abs B-1$. Lemma~\ref{lem:atom-bound}, with $t=0$,
+supplies a two-point atom $\{0,d\}$. Hence
+$\abs{B\cup(B+d)}=\abs B+1$. Translation by $d$ is a single cycle on
+$\Fp$. The number $\abs{(B+d)\setminus B}$ counts the runs of $B$ along
+that cycle, so $B$ is one progression of difference $d$.
+
+Translate $B$ to $\{0,d,\ldots,(b-1)d\}$, where $b=\abs B$.
+The sets $A+\{0,d,\ldots,jd\}$, $0\le j\le b-1$, each grow by at
+least one point as $j$ increases: otherwise a nonempty proper set would
+be invariant under translation by $d$. Their total growth is $b-1$, so
+the first growth is one. The same run count shows that $A$ is a
+progression of difference $d$.
+\end{proof}
+
+\section{Two elementary integer inverse lemmas}\label{sec:integer}
+
+The following weaker substitutes for the integer $3k-4$ theorem suffice
+for the argument. Both follow from Lemma~\ref{lem:half-expansion}.
+
+\begin{lemma}[A weak integer inverse theorem]\label{lem:integer-weak}
+Let $Y\subseteq\Z$ have $k\ge2$ elements. If
+\[
+ \abs{2Y}<\frac{5k-3}{2},
+\]
+then $Y$ lies in an arithmetic progression of length at most
+$\abs{2Y}-k+1$.
+\end{lemma}
+\begin{proof}
+Translate and divide by the greatest common divisor of the differences
+so that $\min Y=0$ and $\gcd(Y)=1$. Put $M=\max Y$. The case $M=1$
+is immediate, so assume $M\ge2$ and reduce modulo $M$. The image
+$\overline Y\subseteq\Z/M\Z$ has $k-1$ elements, contains $0$, and
+generates the group. Since $Y\cap(M+Y)=\{M\}$,
+the set $Y\cup(M+Y)\subseteq2Y$ has $2k-1$ points and projects onto
+$\overline Y$. Every further residue requires a further point, so
+\begin{equation}\label{eq:integer-projection}
+ \abs{2Y}\ge2k-1+\abs{2\overline Y\setminus\overline Y}.
+\end{equation}
+If $2\overline Y\ne\Z/M\Z$, half-expansion bounds the last term below
+by $(k-1)/2$, contradicting the hypothesis. Thus $2\overline Y$ is the
+whole group, and \eqref{eq:integer-projection} gives
+$\abs{2Y}\ge2k-1+M-(k-1)=k+M$.
+The interval $[0,M]$ therefore has length at most $\abs{2Y}-k+1$.
+Undoing the normalization proves the claim.
+\end{proof}
+
+\begin{lemma}[An integer summand dense in an interval]\label{lem:dense-integer}
+Let $X\subseteq[0,L-1]\subseteq\Z$ contain both endpoints, and put
+$x=\abs X$ and $h=L-x$. Let $S\subseteq\Z$ have $s$ elements.
+Suppose, for a nonnegative integer $E$, that
+\[
+ \abs{S+X}\le s+x-1+E,\qquad
+ s\ge h+2,\quad x\ge h+2,\quad x\ge2E+2.
+\]
+Then the interval hull of $S$ has length at most $s+E$.
+\end{lemma}
+\begin{proof}
+Translate so that $\min S=0$, and write $m=\max S$; then
+$m\ge s-1\ge h+1\ge1$. The case $m=1$ is immediate. Assume $m\ge2$.
+
+First suppose $m\ge L-1$, and reduce modulo $m$. Write
+$R=\overline S$ and $T=\overline X$, so
+$\abs R=s-1$ and $\abs T\ge x-1$.
+The set $X$ contains consecutive integers: otherwise its $x-1$ gaps
+would give at least $x-1>h$ holes. Thus $T$ generates $\Z/m\Z$ and
+contains $0$. Projection loses at least $x$ points of $S+X$, as is
+already seen from $X\cup(m+X)$: if $m>L-1$ this union has $2x$ points
+in $x$ residue classes, while if $m=L-1$ it has $2x-1$ points in
+$x-1$ classes. Hence
+\[
+ \abs{R+T}\le\abs{S+X}-x\le\abs R+E.
+\]
+If $R+T$ were proper, half-expansion would give
+$E\ge\abs T/2\ge(x-1)/2>E$, a contradiction.
+Consequently $\abs{S+X}\ge m+x$, and $m+1\le s+E$.
+
+Now suppose $m<L-1$. Partition
+$X=X_1\cup X_2$, where $X_1=X\cap[0,m-1]$ and
+$X_2=X\cap[m,L-1]$. We have $\abs{X_1}\ge m-h$, so modulo $m$,
+\[
+ \abs{\overline S}+\abs{\overline{X_1}}
+ \ge s-1+m-h>m.
+\]
+The pigeonhole principle gives
+$\overline S+\overline{X_1}=\Z/m\Z$.
+The two disjoint translates $X_1$ and $m+X_1$ show that projection
+loses at least $\abs{X_1}$ points, whence
+$\abs{S+X_1}\ge m+\abs{X_1}$.
+But $S+X_1\subseteq[0,2m-1]$, whereas
+$m+X_2\subseteq[2m,\infty)$, so these sets are disjoint. Therefore
+$\abs{S+X}\ge m+\abs{X_1}+\abs{X_2}=m+x$ once again.
+\end{proof}
+
+When applying these lemmas to subsets of $\Fp$, we will explicitly
+choose integer representatives on whose relevant sumset reduction
+modulo $p$ is injective. We call this \emph{lifting to the integers}.
+
+\section{A two-step growth estimate}\label{sec:growth}
+
+We include the elementary minimal-growth argument of Petridis
+\cite[Proposition~2.1]{Petridis}.
+
+\begin{lemma}\label{lem:Plunnecke}
+Let $S,X$ be finite nonempty subsets of an abelian group. If
+$\abs{S+X}\le K\abs S$, there is a nonempty $S_0\subseteq S$ such that
+\[
+ \abs{S_0+2X}\le K^2\abs{S_0}.
+\]
+\end{lemma}
+\begin{proof}
+Choose $S_0$ minimizing $\lambda=\abs{S_0+X}/\abs{S_0}$ among
+nonempty subsets of $S$. Then $\lambda\le K$ and
+$\abs{Z+X}\ge\lambda\abs Z$ for every $Z\subseteq S_0$, including
+$Z=\varnothing$.
+
+For any finite $C=\{c_1,\ldots,c_m\}$ put
+\[
+ E_i=\left\{s\in S_0:s+c_i\notin
+                     \bigcup_{j<i}(S_0+c_j)\right\}.
+\]
+The sets $E_i+c_i$ partition $S_0+C$. Every point of
+$(S_0\setminus E_i)+X+c_i$ is already in an earlier translate
+$S_0+X+c_j$. Thus the $i$-th translate adds at most
+\[
+ \abs{S_0+X}-\abs{(S_0\setminus E_i)+X}
+ \le\lambda\abs{E_i}
+\]
+new points to $S_0+X+C$. Summing gives
+$\abs{S_0+X+C}\le\lambda\abs{S_0+C}$. Taking $C=X$ yields
+$\abs{S_0+2X}\le\lambda^2\abs{S_0}\le K^2\abs{S_0}$.
+\end{proof}
+
+\section{Elementary rectification of a sparse auxiliary set}\label{sec:rectify}
+
+\begin{lemma}[Semicircle bound]\label{lem:semicircle}
+If $z_1,\ldots,z_N$ lie on the unit circle, some open semicircle contains
+at least $\bigl(N+\abs{\sum_i z_i}\bigr)/2$ of them, counted with
+multiplicity.
+\end{lemma}
+\begin{proof}
+Let $m$ be the largest number in an open semicircle. Rotate so that
+$\sum_i z_i$ is nonnegative real, write $z_i=e^{i\phi_i}$, and put
+$H(\theta)=\#\{i:\cos(\phi_i-\theta)>0\}$.
+Except at finitely many angles, complementary semicircles partition
+the points, so $N-m\le H(\theta)\le m$. On the other hand,
+\[
+ \int_0^{2\pi}(2H(\theta)-N)\cos\theta\,d\theta
+ =\sum_i\int_0^{2\pi}\operatorname{sgn}(\cos(\phi_i-\theta))
+                \cos\theta\,d\theta
+ =4\abs{\sum_i z_i}.
+\]
+Bounding $\abs{2H(\theta)-N}$ by $2m-N$ and using
+$\int_0^{2\pi}\abs{\cos\theta}\,d\theta=4$ gives
+$\abs{\sum_i z_i}\le2m-N$, as required.
+\end{proof}
+
+\begin{lemma}\label{lem:sparse}
+Let $X\subseteq\Fp$, with $n=\abs X\ge100$. Suppose
+\[
+ \frac np\le10^{-3},\qquad \abs{2X}\le2.03n-1.
+\]
+Then $X$ lies in a progression of length at most $\abs{2X}-n+1$.
+\end{lemma}
+\begin{proof}
+Write $\ee(u)=\exp(2\pi i u/p)$ and
+$\widehat{1_X}(\xi)=\sum_{x\in X}\ee(\xi x)$. Put
+$M=\max_{\xi\ne0}\abs{\widehat{1_X}(\xi)}$. Character orthogonality
+$\sum_{\xi\in\Fp}\ee(\xi u)=p\,1_{u=0}$ gives Parseval's identity and
+the energy identity. In particular, Cauchy--Schwarz gives
+\[
+ \frac{n^4}{\abs{2X}}
+ \le \frac1p\sum_{\xi\in\Fp}\abs{\widehat{1_X}(\xi)}^4
+ \le\frac{n^4}{p}+M^2\left(n-\frac{n^2}{p}\right).
+\]
+Therefore
+\begin{equation}\label{eq:fourier-bound}
+ \frac{M^2}{n^2}
+ \ge\frac{n/\abs{2X}-n/p}{1-n/p}
+ \ge\frac{1/2.03-10^{-3}}{1-10^{-3}}>0.49.
+\end{equation}
+
+Choose a nonzero frequency attaining $M$. Lemma~\ref{lem:semicircle}
+gives a subset $X_0\subseteq X$ of size
+$m\ge(n+M)/2>0.85n$ lying in an open semicircle after dilation.
+Apply this dilation and a further translation to both $X$ and $X_0$.
+Then $X_0$ has representatives
+in an interval of diameter at most $(p-1)/2$. Reduction modulo $p$ is
+injective on their integer sumset.
+
+Since $n\ge100$,
+\[
+ \abs{2X_0}\le2.03n-1<\frac{5m-3}{2}.
+\]
+Lemma~\ref{lem:integer-weak} gives a progression $J$ containing $X_0$ with
+\begin{equation}\label{eq:first-hull}
+ \ell:=\abs J\le\abs{2X_0}-m+1<1.18n.
+\end{equation}
+Its difference is nonzero modulo $p$: the integer progression can be
+trimmed to its first and last points of $X_0$, whose distance is less
+than $p$.
+
+For every $x\in X$, the sets $x+X_0$ and $2X_0$ intersect. Otherwise,
+both being subsets of $2X$,
+\[
+ \abs{2X}\ge m+\abs{2X_0}\ge3m-1>2.03n-1,
+\]
+a contradiction. Hence
+\[
+ X\subseteq2X_0-X_0\subseteq2J-J.
+\]
+The last progression has at most $3\ell-2<4n<p/2$ terms. Dilating by
+the inverse of its difference now lifts the whole doubling $X+X$ to
+the integers. Finally $\abs{2X}\le2.03n-1<(5n-3)/2$, so a second
+application of Lemma~\ref{lem:integer-weak} gives the asserted length.
+\end{proof}
+
+\section{Transferring a progression direction}\label{sec:transfer}
+
+\begin{lemma}[Weak transfer]\label{lem:transfer}
+Suppose $X\subseteq\Fp$ lies in a progression of difference $d$ and
+length $x+h$, where $x=\abs X$. Let $S\subseteq\Fp$, with $s=\abs S$,
+and let $t\ge0$ be an integer such that
+\begin{equation}\label{eq:transfer-sum}
+ \abs{S+X}\le s+x-1+t.
+\end{equation}
+If
+\begin{equation}\label{eq:transfer-sizes}
+ s\ge t+2h+3,\qquad x\ge2t+2h+2,
+\end{equation}
+and
+\begin{equation}\label{eq:transfer-gap}
+ p-(s+x-1+t)>3h+t,
+\end{equation}
+then $S$ lies in a progression of difference $d$ with at most $3t+4h$
+holes.
+\end{lemma}
+\begin{proof}
+Trim the containing progression at both ends, which can only decrease
+$h$. Normalize it to $I=[0,L-1]$, where $L=x+h$ and both endpoints
+belong to $X$. A missing sum exists by
+\eqref{eq:transfer-gap}. Translate $S$ so that $-1\notin S+X$.
+Since $-1-X$ occupies $x$ points of $[-L,-1]$,
+\[
+ j:=\abs{S\cap[-L,-1]}\le h.
+\]
+Delete these points to obtain $S'\subseteq[0,p-L-1]$. Then the sum
+$S'+X$ has integer representatives in $[0,p-2]$, and
+\[
+ \abs{S'+X}\le\abs{S'}+x-1+(t+j).
+\]
+The conditions \eqref{eq:transfer-sizes} give
+$\abs{S'}\ge h+2$, $x\ge h+2$, and $x\ge2(t+j)+2$.
+Lemma~\ref{lem:dense-integer}, with $E=t+j$, therefore shows that the
+integer interval hull $Q$ of $S'$ has length $q$ satisfying
+\begin{equation}\label{eq:Q-hull}
+ q\le\abs{S'}+t+j=s+t.
+\end{equation}
+Put $T=Q+I$ and $H=t+2h$. The complementary interval of $T$ has length
+\[
+ g=p-(q+L-1)
+ \ge p-(s+x-1+t)-h>H,
+\]
+and $L>H$. Since $S'+X\subseteq T$, the integer lower bound
+\eqref{eq:integer-lower} gives
+\[
+ \abs{(S+X)\setminus T}
+ \le\abs{S+X}-\abs{S'+X}\le t+j.
+\]
+For every $u\in S$, enlarging $u+X$ to $u+I$ adds $h$ points, so
+\begin{equation}\label{eq:interval-overlap}
+ \abs{(u+I)\setminus T}\le t+j+h\le H.
+\end{equation}
+
+We use the following elementary observation about circular intervals.
+If $T=Q+[0,L-1]$, where $Q$ has length $q$, and both $L$ and
+$p-\abs T$ exceed $H$, then
+\[
+ \abs{(u+[0,L-1])\setminus T}\le H
+ \quad\Longrightarrow\quad u\in Q+[-H,H].
+\]
+To verify it, translate $Q$ to $[0,q-1]$, and put $N=q+L-1$ and
+$g=p-N$. For $0\le u<p$, direct counting gives
+\[
+ \abs{(u+[0,L-1])\setminus[0,N-1]}=
+ \begin{cases}
+  0,&0\le u\le q-1,\\
+  \min\{u-q+1,g\},&q\le u\le N-1,\\
+  \min\{L,p-u\},&N\le u\le p-1.
+ \end{cases}
+\]
+Since $g,L>H$, this is at most $H$ only if
+$u\in[-H,q-1+H]$ modulo $p$. This last interval has
+$q+2H=p-g-L+1+2H\le p-1$ terms.
+
+Apply the observation to \eqref{eq:interval-overlap}. We obtain
+$S\subseteq Q+[-H,H]$, whose length is at most
+\[
+ q+2H\le s+t+2(t+2h)=s+3t+4h.
+\]
+Undoing the normalizations proves the lemma.
+\end{proof}
+
+\section{The quantitative modular assertion}\label{sec:quant}
+
+\begin{proof}[Proof of Proposition~\ref{prop:quantitative}]
+Take $k=100t$. The set $B$ is $k$-admissible for $A$ by
+\eqref{eq:quant-hyp}, and
+$\kappa_k(A)\le\abs{A+B}-b=a+t-1$. By
+Lemma~\ref{lem:atom-bound}, a $k$-atom $X$ of $A$ satisfies
+\begin{equation}\label{eq:aux-size}
+ 100t\le n:=\abs X\le102t,
+ \qquad\abs{A+X}\le a+n+t-1.
+\end{equation}
+
+\medskip\noindent\textit{Doubling of the atom.}
+Put $q=n+t-1\le103t$ and $K=1+q/a$.
+Lemma~\ref{lem:Plunnecke} gives a nonempty $A_0\subseteq A$ with
+$\abs{A_0+2X}\le K^2\abs{A_0}$. We have
+\[
+ \frac{q^2}{a}\le\frac{10609t^2}{10^6t}<t,
+ \qquad K^2a=a+2q+\frac{q^2}{a}
+ \le a+207t<a+b<p.
+\]
+Here $a+b<p$ also follows directly from
+$p=a+b-1+t+c$ and \eqref{eq:quant-hyp}.
+Thus Cauchy--Davenport applies without saturation to $A_0+2X$ and yields
+\begin{align}
+ \abs{2X}
+ &\le (K^2-1)\abs{A_0}+1\notag\\
+ &\le 2q+\frac{q^2}{a}+1
+ \le 2n+3t-1\le2.03n-1.\label{eq:aux-double}
+\end{align}
+Replacing $\abs{A_0}$ by $a$ is legitimate because $K\ge1$.
+
+\medskip\noindent\textit{A short progression containing the atom.}
+The inequalities $n\ge100$ and $n/p<10^{-3}$ follow from
+\eqref{eq:aux-size} and $p>a+b\ge2\cdot10^6t$. Lemma~\ref{lem:sparse}
+and \eqref{eq:aux-double} put $X$ in a progression of some difference
+$d\ne0$ with at most
+\begin{equation}\label{eq:aux-holes}
+ \abs{2X}-2n+1\le3t
+\end{equation}
+holes.
+
+\medskip\noindent\textit{Two transfers.}
+First apply Lemma~\ref{lem:transfer} with $S=A$, with $X$ the atom,
+and with its actual hole count $h\le3t$. Its size conditions follow
+from $a\ge10^6t$ and $n\ge100t$. The required nominal complementary
+size is
+\[
+ p-(a+n-1+t)=c+b-n\ge c>10t\ge3h+t.
+\]
+We obtain a progression containing $A$, of difference $d$, with at most
+$3t+4(3t)=15t$ holes.
+
+Apply the same lemma with $S=B$ and $X=A$, using the just obtained
+progression and its actual hole count $h\le15t$. Its hypotheses follow
+from
+\[
+ b\ge10^6t\ge31t+3,\qquad
+ a\ge10^6t\ge32t+2,\qquad
+ p-(a+b-1+t)=c\ge100t>46t.
+\]
+This yields a progression containing $B$ in direction $d$, with at most
+$3t+4(15t)=63t$ holes.
+\end{proof}
+
+\section{Deduction of the BLT corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume $0<\beta<1$, choose $\varepsilon$ as in
+\eqref{eq:epsilon}, and interchange $A,B$ if necessary so that
+$a=\abs A\ge b=\abs B$. Set $t=\abs{A+B}-a-b+1$.
+Since $a+b<p$, Lemma~\ref{lem:CD} and the hypothesis imply
+\[
+ t\in\Z,\qquad 0\le t\le\varepsilon b.
+\]
+If $t=0$, then the integer inequality $a+b\le p-1$ gives
+$\abs{A+B}\le p-2$, and Corollary~\ref{cor:zero} applies.
+
+Suppose $t\ge1$. Since $\varepsilon\le10^{-6}$,
+$b\ge10^6t$. Also $t\le\varepsilon b\le\varepsilon p$ and
+$\varepsilon\le\beta/1000$, so
+\[
+ c=p-\abs{A+B}
+ \ge\beta p+1-t\ge999t+1\ge100t.
+\]
+Proposition~\ref{prop:quantitative} supplies common-difference covers
+with at most $15t$ and $63t$ holes. Both are at most
+$63\varepsilon b\le\gamma b$, proving the theorem.
+\end{proof}
+
+\begin{remark}[Scope of the argument]
+The proof gives the hole bounds needed for the qualitative stability
+statement. It does not claim the sharp bound of $t$ holes for general
+modular pairs. All ingredients have been proved above. In particular,
+the two elementary lemmas in Section~\ref{sec:integer} replace every
+use of the integer $3k-4$ theorem, and no modular inverse theorem is
+needed.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{BLT}
+B.~Bollob\'as, I.~Leader and M.~Tiba,
+\emph{Large sumsets from small subsets},
+Israel J. Math. \textbf{268} (2025), 253--314.
+\href{https://doi.org/10.1007/s11856-025-2736-z}{doi:10.1007/s11856-025-2736-z}.
+See Corollary~24.
+
+\bibitem{Petridis}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \textbf{32} (2012), no.~6, 721--733.
+\href{https://doi.org/10.1007/s00493-012-2818-5}{doi:10.1007/s00493-012-2818-5}.
+
+\bibitem{SZ2000}
+O.~Serra and G.~Z\'emor,
+\emph{On a generalization of a theorem by Vosper},
+Integers \textbf{0} (2000), Paper A10, 10 pp.
+\href{https://ftp.gwdg.de/pub/misc/EMIS/journals/INTEGERS/papers/a10/a10.pdf}{Full text}.
+
+\bibitem{SZ2009}
+O.~Serra and G.~Z\'emor,
+\emph{Large sets with small doubling modulo $p$ are well covered by an
+arithmetic progression},
+Ann. Inst. Fourier (Grenoble) \textbf{59} (2009), no.~5, 2043--2060.
+\href{https://doi.org/10.5802/aif.2482}{doi:10.5802/aif.2482}.
+\end{thebibliography}
+\end{document}
