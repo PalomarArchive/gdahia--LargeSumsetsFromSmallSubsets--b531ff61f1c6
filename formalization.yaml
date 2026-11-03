@@ -4,9 +4,10 @@ version: "v0.4"
 project:
   name: "Large sumsets from small subsets"
   description: >-
-    Lean 4 formalization of Theorems 8 and 8' of Bollobás, Leader and Tiba, Large sumsets from
-    small subsets (arXiv:2204.07559), in abelian groups and with an explicit number of
-    translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are A' ⊆ A and
+    Lean 4 formalization of all the main results of Bollobás, Leader and Tiba, Large sumsets from
+    small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1,
+    with explicit constants. Theorems 8 and 8' are proved in abelian groups and with an explicit
+    number of translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are A' ⊆ A and
     B' ⊆ B containing all but an ε proportion of A and B such that c = C(K, ε, ε/4) random points
     b₁, …, b_c of B satisfy E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|), and there are
     such A' and B' for which c = C(K, ε, ε²/(100K)) random points of B' satisfy
@@ -168,6 +169,8 @@ automation:
         along the simpler arguments and to fix the numbering of the cited results. Later, one
         instruction to combine the notes into a single write-up that explains the differences
         from the paper, to point the formalization to it, and to remove the separate notes.
+        Later, one instruction to say in the README that the project formalizes all the main
+        results of the paper.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
@@ -185,8 +188,9 @@ automation:
     integers, a
     difference set lemma and a sparse interval lemma for Theorem 5, a reduction modulo a large prime for Theorem 2, a periodization for Corollary 10 and a
     discretization by arcs for Corollary 11. Later, the agent combined the notes into
-    simplified_proofs.tex, which describes the arguments the Lean code follows. Every proof is
-    checked by Lean.
+    simplified_proofs.tex, which describes the arguments the Lean code follows. Later, the agent
+    rewrote the introduction of the README and the description of this file to name all the main
+    results of the paper. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

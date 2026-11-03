@@ -1,35 +1,11 @@
 # Large sumsets from small subsets
 
-Lean 4 formalization of Theorems 8 and 8' of Béla Bollobás, Imre Leader and Marius Tiba,
+Lean 4 formalization of all the main results of Béla Bollobás, Imre Leader and Marius Tiba,
 [*Large sumsets from small subsets*](https://arxiv.org/abs/2204.07559), Israel Journal of
-Mathematics 268 (2025), 253–314, in finite abelian groups and with an explicit number of
-translates. Both theorems say that a few random translates of $B$ already enlarge $A$ about as much
-as the whole of $B$ does, after discarding a small proportion of $A$ and $B$.
+Mathematics 268 (2025), 253–314: Theorems 1 to 9 and Corollaries 10 and 11 of Section 1.
 
 The proofs follow the write-up [*Simplified proofs for Large sumsets from small
-subsets*](simplified_proofs.tex), which explains where they differ from the paper. Each of
-Theorems 8 and 8' uses one application of an almost-all Balog–Szemerédi–Gowers theorem, the
-unequal-size form of a theorem of Xuancheng Shao that the paper records as Theorem 12. The
-formalization proves this theorem with an explicit modulus from the triangle removal lemma of
-Mathlib, through an arithmetic removal lemma in a set of small doubling proved with the tripartite
-graph of Král, Serra and Vena.
-
-The project also proves the other results of Section 1 of the paper, with explicit constants:
-Theorems 1 and 2 on few translates in $\mathbb{Z}$, Theorems 3 to 7 on few translates in
-$\mathbb{Z}_p$, Theorem 9 on restricted sums, and Corollaries 10 and 11 on compact sets in
-$\mathbb{R}$ and in the circle. The write-up replaces Section 6 of the paper by a shorter proof of
-its Theorem 27, proves the stability result for the Cauchy–Davenport theorem used there,
-Corollary 24 of the paper, and gives shorter proofs of the three-translates theorems, Theorems 1,
-5 and 6, through a lemma on residue classes in $\mathbb{Z}$ and a sparse window lemma that
-reduces sums in $\mathbb{Z}_p$ to sums in $\mathbb{Z}$ (the cutting lemma of the Lean files).
-
-For finite sets $A$ and $B$ in an abelian group, $B$ nonempty, and $c \ge 1$, let
-
-$$F_c(A, B) = \mathbb{E}\, |A + \{b_1, \dots, b_c\}|,$$
-
-where $b_1, \dots, b_c$ are chosen independently and uniformly at random from $B$. In Lean this is
-the average over the functions $f : \mathrm{Fin}\ c \to B$ of the size of $A$ plus the image of
-$f$.
+subsets*](simplified_proofs.tex), which explains where they differ from the paper.
 
 ## Results
 
