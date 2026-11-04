@@ -16,6 +16,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
 
+# The almost-all Balog–Szemerédi–Gowers theorem, the arithmetic removal lemma and the cleanup lemma.
+[[require]]
+name = "AlmostAllBSG"
+path = "../AlmostAllBSG"
+
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
 name = "LargeSumsetsFromSmallSubsets"

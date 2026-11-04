@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromSmallSubsets.AlmostAllBSG
+public import AlmostAllBSG.AbelianGroup
 public import LargeSumsetsFromSmallSubsets.Sampling
 
 /-!
@@ -34,6 +34,7 @@ an `η` proportion at most, whose sumset is at most
 
 open Finset Real
 open scoped Pointwise
+open AlmostAllBSG (delta delta_le delta_pos exists_subset_card_sdiff_le_card_add_le_of_card_le)
 
 namespace LargeSumsetsFromSmallSubsets
 

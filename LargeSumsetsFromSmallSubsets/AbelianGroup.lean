@@ -37,6 +37,7 @@ minimizing the capped sumset size with a deletion penalty of
 
 open Finset
 open scoped Pointwise
+open AlmostAllBSG (sub_mul_le_card_of_card_sdiff_le)
 
 namespace LargeSumsetsFromSmallSubsets
 

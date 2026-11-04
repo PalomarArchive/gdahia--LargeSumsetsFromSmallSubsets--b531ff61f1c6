@@ -12,11 +12,13 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 # Large sumsets from small subsets
 
 Theorems 8 and 8' of Bollobás, Leader and Tiba, *Large sumsets from small subsets*,
-[arXiv:2204.07559](https://arxiv.org/abs/2204.07559), with an explicit number of translates, and
-the results used in their proof: an almost-all Balog–Szemerédi–Gowers theorem with an explicit
-modulus, the arithmetic removal lemma in a set of small doubling and the cleanup lemma. The number
-of translates is defined through the modulus `delta`, which is defined through the threshold
-`ArithmeticRemoval.removalConst`, a fixed multiple of Mathlib's `triangleRemovalBound`.
+[arXiv:2204.07559](https://arxiv.org/abs/2204.07559), with an explicit number of translates. The
+number of translates is defined through the almost-all Balog–Szemerédi–Gowers modulus
+`AlmostAllBSG.delta`, which is defined through the threshold
+`AlmostAllBSG.ArithmeticRemoval.removalConst`, a fixed multiple of Mathlib's
+`triangleRemovalBound`. Both definitions are restated here from the `AlmostAllBSG` library, which
+proves the almost-all Balog–Szemerédi–Gowers theorem, the arithmetic removal lemma and the cleanup
+lemma.
 
 The expected size of `A + {b₁, …, b_c}`, for `b₁, …, b_c` chosen independently and uniformly at
 random from `B`, is the average over the functions `f : Fin c → B` of the size of the sumset of `A`
@@ -34,24 +36,29 @@ The proofs are in `Solution.lean`.
 open Finset
 open scoped BigOperators Pointwise
 
-namespace LargeSumsetsFromSmallSubsets
+namespace AlmostAllBSG
 
 namespace ArithmeticRemoval
 
-/-- The threshold below which the number of solutions of `a + b = c` must lie in the arithmetic
-removal lemma, `exists_subset_card_sdiff_le_forall_add_ne'`. It is a fixed multiple of the
-triangle removal bound. The numerals are natural numbers, so that the definition contains no
-proofs. -/
+/-- The threshold of the arithmetic removal lemma of the `AlmostAllBSG` library. It is a fixed
+multiple of the triangle removal bound. The numerals are natural numbers, so that the definition
+contains no proofs. -/
 noncomputable def removalConst (K ε : ℝ) : ℝ :=
   SimpleGraph.triangleRemovalBound (ε / ((36 : ℕ) * (1 + K) ^ 2)) / (2 : ℕ)
 
 end ArithmeticRemoval
 
-/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)`: the proportion of pairs whose sum may
-lie outside `P` in `exists_subset_card_sdiff_le_card_add_le_of_card_le'`. -/
+/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)` of the `AlmostAllBSG` library. The
+numerals are natural numbers, so that the definition contains no proofs. -/
 noncomputable def delta (L η : ℝ) : ℝ :=
   min (η / (16 : ℕ)) (ArithmeticRemoval.removalConst ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7)
     (η / ((8 : ℕ) * L ^ 3)) / (4 : ℕ))
+
+end AlmostAllBSG
+
+namespace LargeSumsetsFromSmallSubsets
+
+open AlmostAllBSG (delta)
 
 /-- The number of translates `𝒞(K, ε; η) = ⌈4 * K / Δ(2 * K, η) * log (4 / ε)⌉`. -/
 noncomputable def C (K ε η : ℝ) : ℕ :=
@@ -105,62 +112,6 @@ theorem exists_forall_exists_subset_min_le_expectCardAdd_subset' (K : ℝ) {ε :
         min (min ((1 - ε) * #(A' + B')) (K * #A')) (K * #B') ≤
           𝔼 f : Fin c → B', (#(A' + univ.image fun i ↦ (f i : G)) : ℝ) :=
   sorry
-
-/-- The almost-all Balog–Szemerédi–Gowers modulus is positive. -/
-theorem delta_pos' {L η : ℝ} (hL : 1 ≤ L) (hη : 0 < η) : 0 < delta L η :=
-  sorry
-
-/-- **The almost-all Balog–Szemerédi–Gowers theorem.** Let `X` and `Y` be finite nonempty subsets
-of an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a finite set with
-`#P ≤ L * min #X #Y`. If at most `delta L η * #X * #Y` pairs of `X ×ˢ Y` have their sum outside
-`P`, then one can remove at most `η * #X` elements from `X` and at most `η * #Y` elements from `Y`
-so that the sumset of the remaining sets has at most `#P + η * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le_of_card_le' {L η : ℝ} {X Y P : Finset G}
-    (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1)
-    (hP : #P ≤ L * min (#X : ℝ) #Y)
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ delta L η * (#X * #Y)) :
-    ∃ X' ⊆ X, ∃ Y' ⊆ Y, #(X \ X') ≤ η * #X ∧ #(Y \ Y') ≤ η * #Y ∧
-      #(X' + Y') ≤ #P + η * min (#X : ℝ) #Y :=
-  sorry
-
-namespace ArithmeticRemoval
-
-/-- The threshold of the arithmetic removal lemma is positive. -/
-theorem removalConst_pos' {K ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε) : 0 < removalConst K ε :=
-  sorry
-
-/-- **Arithmetic removal lemma in a set of small doubling.** Let `X` be a finite subset of an
-abelian group with `#(X + X) ≤ K * #X`, and let `A`, `B`, `C ⊆ X`. If `a + b = c` has at most
-`δ * #X ^ 2` solutions with `a ∈ A`, `b ∈ B`, `c ∈ C`, where `0 ≤ δ ≤ removalConst K ε`, then one
-can remove at most `ε * #X` elements from each of `A`, `B` and `C` so that no solution remains. -/
-theorem exists_subset_card_sdiff_le_forall_add_ne' {X A B C : Finset G} {K ε δ : ℝ}
-    (hA : A ⊆ X) (hB : B ⊆ X) (hC : C ⊆ X) (hK : 0 ≤ K) (hXX : #(X + X) ≤ K * #X) (hε : 0 < ε)
-    (hδ : 0 ≤ δ) (hδ' : δ ≤ removalConst K ε)
-    (hsol : #{x ∈ A ×ˢ B ×ˢ C | x.1 + x.2.1 = x.2.2} ≤ δ * #X ^ 2) :
-    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ C' ⊆ C, #(A \ A') ≤ ε * #X ∧ #(B \ B') ≤ ε * #X ∧ #(C \ C') ≤ ε * #X ∧
-      ∀ a ∈ A', ∀ b ∈ B', ∀ c ∈ C', a + b ≠ c :=
-  sorry
-
-end ArithmeticRemoval
-
-namespace Cleanup
-
-/-- **The cleanup lemma.** Let `X` and `Y` be finite nonempty subsets of an abelian group with
-`#(X + Y) ≤ D * min #X #Y`, where `D ≥ 1`, and let `P` be a finite set. If at most
-`δ * #X * #Y` pairs of `X ×ˢ Y` have their sum outside `P`, where
-`0 ≤ δ ≤ removalConst (16 * D ^ 7) (ρ / D)`, then one can remove at most `ρ * min #X #Y`
-elements from each of `X` and `Y` so that the sumset of the remaining sets has at most
-`#P + ρ * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le' {X Y P : Finset G} (hX : X.Nonempty)
-    (hY : Y.Nonempty) {D ρ δ : ℝ} (hD : 1 ≤ D) (hρ : 0 < ρ)
-    (hS : #(X + Y) ≤ D * min (#X : ℝ) #Y) (hδ : 0 ≤ δ)
-    (hδ' : δ ≤ ArithmeticRemoval.removalConst (16 * D ^ 7) (ρ / D))
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
-    ∃ X₀ ⊆ X, ∃ Y₀ ⊆ Y, #(X \ X₀) ≤ ρ * min (#X : ℝ) #Y ∧ #(Y \ Y₀) ≤ ρ * min (#X : ℝ) #Y ∧
-      #(X₀ + Y₀) ≤ #P + ρ * min (#X : ℝ) #Y :=
-  sorry
-
-end Cleanup
 
 namespace FewTranslates
 

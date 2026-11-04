@@ -11,7 +11,6 @@ public import LargeSumsetsFromSmallSubsets.PopularSums
 public import LargeSumsetsFromSmallSubsets.ZMod
 import LargeSumsetsFromSmallSubsets.AbelianGroup
 import LargeSumsetsFromSmallSubsets.AddCircle
-import LargeSumsetsFromSmallSubsets.Cleanup
 import LargeSumsetsFromSmallSubsets.Int
 import LargeSumsetsFromSmallSubsets.Real
 
@@ -19,8 +18,9 @@ import LargeSumsetsFromSmallSubsets.Real
 # Large sumsets from small subsets
 
 The statements of `Challenge.lean`, which are the results of the library with the same names
-without the primes. The definitions `ArithmeticRemoval.removalConst`, `delta`, `C`,
-`FewTranslates.epsilon` and `FewTranslates.c` are those of the library.
+without the primes. The definitions `AlmostAllBSG.ArithmeticRemoval.removalConst` and
+`AlmostAllBSG.delta` are those of the `AlmostAllBSG` library, and `C`, `FewTranslates.epsilon` and
+`FewTranslates.c` are those of this library.
 -/
 
 public section
@@ -78,62 +78,6 @@ theorem exists_forall_exists_subset_min_le_expectCardAdd_subset' (K : ℝ) {ε :
         min (min ((1 - ε) * #(A' + B')) (K * #A')) (K * #B') ≤
           𝔼 f : Fin c → B', (#(A' + univ.image fun i ↦ (f i : G)) : ℝ) :=
   exists_forall_exists_subset_min_le_expectCardAdd_subset K hε
-
-/-- The almost-all Balog–Szemerédi–Gowers modulus is positive. -/
-theorem delta_pos' {L η : ℝ} (hL : 1 ≤ L) (hη : 0 < η) : 0 < delta L η :=
-  delta_pos hL hη
-
-/-- **The almost-all Balog–Szemerédi–Gowers theorem.** Let `X` and `Y` be finite nonempty subsets
-of an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a finite set with
-`#P ≤ L * min #X #Y`. If at most `delta L η * #X * #Y` pairs of `X ×ˢ Y` have their sum outside
-`P`, then one can remove at most `η * #X` elements from `X` and at most `η * #Y` elements from `Y`
-so that the sumset of the remaining sets has at most `#P + η * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le_of_card_le' {L η : ℝ} {X Y P : Finset G}
-    (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1)
-    (hP : #P ≤ L * min (#X : ℝ) #Y)
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ delta L η * (#X * #Y)) :
-    ∃ X' ⊆ X, ∃ Y' ⊆ Y, #(X \ X') ≤ η * #X ∧ #(Y \ Y') ≤ η * #Y ∧
-      #(X' + Y') ≤ #P + η * min (#X : ℝ) #Y :=
-  exists_subset_card_sdiff_le_card_add_le_of_card_le hX hY hL hη hη₁ hP hbad
-
-namespace ArithmeticRemoval
-
-/-- The threshold of the arithmetic removal lemma is positive. -/
-theorem removalConst_pos' {K ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε) : 0 < removalConst K ε :=
-  removalConst_pos hK hε
-
-/-- **Arithmetic removal lemma in a set of small doubling.** Let `X` be a finite subset of an
-abelian group with `#(X + X) ≤ K * #X`, and let `A`, `B`, `C ⊆ X`. If `a + b = c` has at most
-`δ * #X ^ 2` solutions with `a ∈ A`, `b ∈ B`, `c ∈ C`, where `0 ≤ δ ≤ removalConst K ε`, then one
-can remove at most `ε * #X` elements from each of `A`, `B` and `C` so that no solution remains. -/
-theorem exists_subset_card_sdiff_le_forall_add_ne' {X A B C : Finset G} {K ε δ : ℝ}
-    (hA : A ⊆ X) (hB : B ⊆ X) (hC : C ⊆ X) (hK : 0 ≤ K) (hXX : #(X + X) ≤ K * #X) (hε : 0 < ε)
-    (hδ : 0 ≤ δ) (hδ' : δ ≤ removalConst K ε)
-    (hsol : #{x ∈ A ×ˢ B ×ˢ C | x.1 + x.2.1 = x.2.2} ≤ δ * #X ^ 2) :
-    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ C' ⊆ C, #(A \ A') ≤ ε * #X ∧ #(B \ B') ≤ ε * #X ∧ #(C \ C') ≤ ε * #X ∧
-      ∀ a ∈ A', ∀ b ∈ B', ∀ c ∈ C', a + b ≠ c :=
-  exists_subset_card_sdiff_le_forall_add_ne hA hB hC hK hXX hε hδ hδ' hsol
-
-end ArithmeticRemoval
-
-namespace Cleanup
-
-/-- **The cleanup lemma.** Let `X` and `Y` be finite nonempty subsets of an abelian group with
-`#(X + Y) ≤ D * min #X #Y`, where `D ≥ 1`, and let `P` be a finite set. If at most
-`δ * #X * #Y` pairs of `X ×ˢ Y` have their sum outside `P`, where
-`0 ≤ δ ≤ removalConst (16 * D ^ 7) (ρ / D)`, then one can remove at most `ρ * min #X #Y`
-elements from each of `X` and `Y` so that the sumset of the remaining sets has at most
-`#P + ρ * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le' {X Y P : Finset G} (hX : X.Nonempty)
-    (hY : Y.Nonempty) {D ρ δ : ℝ} (hD : 1 ≤ D) (hρ : 0 < ρ)
-    (hS : #(X + Y) ≤ D * min (#X : ℝ) #Y) (hδ : 0 ≤ δ)
-    (hδ' : δ ≤ ArithmeticRemoval.removalConst (16 * D ^ 7) (ρ / D))
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
-    ∃ X₀ ⊆ X, ∃ Y₀ ⊆ Y, #(X \ X₀) ≤ ρ * min (#X : ℝ) #Y ∧ #(Y \ Y₀) ≤ ρ * min (#X : ℝ) #Y ∧
-      #(X₀ + Y₀) ≤ #P + ρ * min (#X : ℝ) #Y :=
-  exists_subset_card_sdiff_le_card_add_le hX hY hD hρ hS hδ hδ' hbad
-
-end Cleanup
 
 section ZMod
 
