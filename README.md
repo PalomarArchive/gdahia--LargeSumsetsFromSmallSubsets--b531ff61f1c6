@@ -12,16 +12,18 @@ subsets*](simplified_proofs.tex), which explains where they differ from the pape
 **Theorem 1** (`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd`, Theorem 8 of the
 paper). Let $A$ and $B$ be finite nonempty subsets of an abelian group, $K \ge 1$ and
 $0 < \varepsilon \le 1/2$. Then there are $A' \subseteq A$ and $B' \subseteq B$ with
-$|A'| \ge (1 - \varepsilon)|A|$ and $|B'| \ge (1 - \varepsilon)|B|$ such that
+$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
+$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ such that
 
-$$F_c(A, B) \ge \min\{(1 - \varepsilon)|A' + B'|,\ K|A|,\ K|B|\}, \qquad
+$$F_c(A, B) \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace, \qquad
 c = \mathcal{C}(K, \varepsilon, \varepsilon/4),$$
 
 where
 
 $$\mathcal{C}(K, \varepsilon, \eta) = \left\lceil \frac{4K}{\Delta(2K, \eta)} \log \frac{4}{\varepsilon}
-\right\rceil, \qquad \Delta(L, \eta) = \min\left\{\frac{\eta}{16},\ \frac{1}{4}\,
-R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\},$$
+\right\rceil, \qquad \Delta(L, \eta) = \min\left\lbrace\frac{\eta}{16},\ \frac{1}{4}\thinspace
+R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace,$$
 
 $R(K, \varepsilon) = \tau(\varepsilon / (36 (1 + K)^2)) / 2$, and $\tau$ is the bound
 `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in Mathlib. In Lean these are
@@ -30,17 +32,21 @@ from the AlmostAllBSG library.
 
 **Theorem 2** (`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset`, Theorem 8'
 of the paper). Under the hypotheses of Theorem 1, there are $A' \subseteq A$ and $B' \subseteq B$
-with $|A'| \ge (1 - \varepsilon)|A|$ and $|B'| \ge (1 - \varepsilon)|B|$ such that
+with $\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
+$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ such that
 
-$$F_c(A', B') \ge \min\{(1 - \varepsilon)|A' + B'|,\ K|A'|,\ K|B'|\}, \qquad
+$$F_c(A', B') \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A'\right\rvert,\ K\left\lvert B'\right\rvert\rbrace, \qquad
 c = \mathcal{C}\left(K, \varepsilon, \frac{\varepsilon^2}{100K}\right).$$
 
-**Theorem 3** (`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd`).
-Let $K$ be real and $\varepsilon > 0$. Then there is $c$ such that for all finite nonempty subsets
-$A$ and $B$ of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$ with
-$|A'| \ge (1 - \varepsilon)|A|$ and $|B'| \ge (1 - \varepsilon)|B|$ and
+**Theorem 3** (`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd`). Let
+$K$ be real and $\varepsilon > 0$. Then there is $c$ such that for all finite nonempty subsets $A$
+and $B$ of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$ with
+$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
+$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ and
 
-$$F_c(A, B) \ge \min\{(1 - \varepsilon)|A' + B'|,\ K|A|,\ K|B|\}.$$
+$$F_c(A, B) \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace.$$
 
 This is Theorem 8 as stated in the paper.
 
@@ -48,9 +54,11 @@ This is Theorem 8 as stated in the paper.
 (`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset`). Let $K$ be
 real and $\varepsilon > 0$. Then there is $c$ such that for all finite nonempty subsets $A$ and $B$
 of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$ with
-$|A'| \ge (1 - \varepsilon)|A|$ and $|B'| \ge (1 - \varepsilon)|B|$ and
+$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
+$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ and
 
-$$F_c(A', B') \ge \min\{(1 - \varepsilon)|A' + B'|,\ K|A'|,\ K|B'|\}.$$
+$$F_c(A', B') \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A'\right\rvert,\ K\left\lvert B'\right\rvert\rbrace.$$
 
 This is Theorem 8' as stated in the paper.
 
@@ -63,89 +71,104 @@ certifies these results itself.
 In the rest of this section, $p$ is a prime.
 
 **Theorem 5** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add`, Theorem 4 of
-the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}_p$ with
-$\alpha |B| \le |A|$, $\alpha |A| \le |B|$ and $|A| + |B| \le (1 - \beta) p$. Then there is
-$D \subseteq B$ with $|D| \le c(\alpha, \beta)$ and
+the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with
+$\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$,
+$\alpha \left\lvert A\right\rvert \le \left\lvert B\right\rvert$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$. Then there is
+$D \subseteq B$ with $\left\lvert D\right\rvert \le c(\alpha, \beta)$ and
 
-$$|A + D| \ge |A| + |B| - 1,$$
+$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1,$$
 
 where
 
 $$c(\alpha, \beta) = \mathcal{C}\left(\frac{4}{\alpha}, \mu, \frac{\alpha \mu^2}{400}\right) +
 \left\lceil \frac{64}{\alpha} \right\rceil^2 + 2 \left\lceil \frac{32}{\alpha\beta} \right\rceil +
-11, \qquad \mu = \frac{\alpha\, \varepsilon(\beta)}{100}, \qquad
+11, \qquad \mu = \frac{\alpha\thinspace \varepsilon(\beta)}{100}, \qquad
 \varepsilon(\beta) = \frac{\beta}{10^7}.$$
 
 In Lean these are `FewTranslates.c` and `FewTranslates.epsilon`.
 
 **Theorem 6** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq`,
-Theorem 3 of the paper). Let $A, B \subseteq \mathbb{Z}_p$ with $|A| = |B|$ and $3|B| \le p$. Then
-there is $D \subseteq B$ with $|D| \le c(1, 1/3)$ and
+Theorem 3 of the paper). Let $A, B \subseteq \mathbb{Z}\_p$ with
+$\left\lvert A\right\rvert = \left\lvert B\right\rvert$ and $3\left\lvert B\right\rvert \le p$. Then
+there is $D \subseteq B$ with $\left\lvert D\right\rvert \le c(1, 1/3)$ and
 
-$$|A + D| \ge |A| + |B| - 1.$$
+$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
 **Theorem 7**
-(`LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card`, Theorem 7
-of the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}_p$ with $|A|, |B| \ge 2$,
-$\alpha |B| \le |A|$, $\alpha |A| \le |B|$ and $|A| + |B| \le (1 - \beta) p$, and let $r$ be an
-integer with $r \le \alpha\, \varepsilon(\beta) |B|$. If every $D \subseteq B$ with
-$|D| \le c(\alpha, \beta)$ has
+(`LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card`, Theorem 7 of
+the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with
+$\left\lvert A\right\rvert, \left\lvert B\right\rvert \ge 2$,
+$\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$,
+$\alpha \left\lvert A\right\rvert \le \left\lvert B\right\rvert$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$, and let $r$ be an integer
+with $r \le \alpha\thinspace \varepsilon(\beta) \left\lvert B\right\rvert$. If every $D \subseteq B$
+with $\left\lvert D\right\rvert \le c(\alpha, \beta)$ has
 
-$$|A + D| \le |A| + |B| - 1 + r,$$
+$$\left\lvert A + D\right\rvert \le \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1 + r,$$
 
-then $B$ lies in an arithmetic progression of $|B| + r$ terms.
+then $B$ lies in an arithmetic progression of $\left\lvert B\right\rvert + r$ terms.
 
 **Theorem 8**
-(`LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset`,
-Theorem 9 of the paper). Let $\beta > 0$, let $d \ge 0$ be an integer and let
-$A \subseteq \mathbb{Z}_p$ with $2|A| \le (1 - \beta) p$ and
-$c(1, \beta)\, d + 1 \le \varepsilon(\beta) |A|$. Suppose that for each $a \in A$ a set $F(a)$ of
-at most $d$ elements is forbidden. Then
+(`LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset`, Theorem
+9 of the paper). Let $\beta > 0$, let $d \ge 0$ be an integer and let $A \subseteq \mathbb{Z}\_p$
+with $2\left\lvert A\right\rvert \le (1 - \beta) p$ and
+$c(1, \beta)\thinspace d + 1 \le \varepsilon(\beta) \left\lvert A\right\rvert$. Suppose that for
+each $a \in A$ a set $F(a)$ of at most $d$ elements is forbidden. Then
 
-$$|\{a + b : a, b \in A,\ b \notin F(a)\}| \ge 2|A| - 1 - 2d.$$
+$$\left\lvert \lbrace a + b : a, b \in A,\ b \notin F(a)\rbrace\right\rvert \ge
+2\left\lvert A\right\rvert - 1 - 2d.$$
 
-**Theorem 9** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le`, Theorem 5
-of the paper). Let $\beta > 0$ and let $A, B \subseteq \mathbb{Z}_p$ with $B$ nonempty,
-$2 \cdot 10^7 |B| \le \beta |A|$ and $|A| + |B| \le (1 - \beta) p$. Then there are
+**Theorem 9** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le`, Theorem 5 of
+the paper). Let $\beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with $B$ nonempty,
+$2 \cdot 10^7 \left\lvert B\right\rvert \le \beta \left\lvert A\right\rvert$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$. Then there are
 $b_1, b_2, b_3 \in B$ with
 
-$$|A + \{b_1, b_2, b_3\}| \ge |A| + |B| - 1.$$
+$$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
+\left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 10** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range`,
-Theorem 6 of the paper). Let $B = \{x, x + 1, \dots, x + n - 1\} \subseteq \mathbb{Z}_p$ with
-$n \ge 1$, and let $A \subseteq \mathbb{Z}_p$ with $|B| \le |A|$ and $72|A| \le p$. Then there are
-$b_1, b_2, b_3 \in B$ with
+**Theorem 10** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range`, Theorem 6
+of the paper). Let $B = \lbrace x, x + 1, \dots, x + n - 1\rbrace \subseteq \mathbb{Z}\_p$ with
+$n \ge 1$, and let $A \subseteq \mathbb{Z}\_p$ with
+$\left\lvert B\right\rvert \le \left\lvert A\right\rvert$ and $72\left\lvert A\right\rvert \le p$.
+Then there are $b_1, b_2, b_3 \in B$ with
 
-$$|A + \{b_1, b_2, b_3\}| \ge |A| + |B| - 1.$$
+$$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
+\left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
 **Theorem 11** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le`, Theorem 1 of
 the paper). Let $A$ and $B$ be finite subsets of $\mathbb{Z}$ with $B$ nonempty and
-$|B| \le |A|$. Then there are $b_1, b_2, b_3 \in B$ with
+$\left\lvert B\right\rvert \le \left\lvert A\right\rvert$. Then there are $b_1, b_2, b_3 \in B$ with
 
-$$|A + \{b_1, b_2, b_3\}| \ge |A| + |B| - 1.$$
+$$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
+\left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
 **Theorem 12**
-(`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int`,
-Theorem 2 of the paper). Let $\alpha > 0$ and let $A$ and $B$ be finite subsets of $\mathbb{Z}$
-with $B$ nonempty and $\alpha |B| \le |A|$. Then there is $D \subseteq B$ with
-$|D| \le c(\alpha, 1/2)$ and
+(`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int`, Theorem 2
+of the paper). Let $\alpha > 0$ and let $A$ and $B$ be finite subsets of $\mathbb{Z}$ with $B$
+nonempty and $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$. Then there is
+$D \subseteq B$ with $\left\lvert D\right\rvert \le c(\alpha, 1/2)$ and
 
-$$|A + D| \ge |A| + |B| - 1.$$
+$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 13** (`LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le`,
-Corollary 10 of the paper). Let $A \subseteq \mathbb{R}$ be bounded and measurable and
-$B \subseteq \mathbb{R}$ compact and nonempty, with $|B| \le |A|$ for the Lebesgue measure. Then
-there are $b_1, b_2, b_3 \in B$ with
+**Theorem 13** (`LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le`, Corollary 10
+of the paper). Let $A \subseteq \mathbb{R}$ be bounded and measurable and $B \subseteq \mathbb{R}$
+compact and nonempty, with $\left\lvert B\right\rvert \le \left\lvert A\right\rvert$ for the
+Lebesgue measure. Then there are $b_1, b_2, b_3 \in B$ with
 
-$$|A + \{b_1, b_2, b_3\}| \ge |A| + |B|.$$
+$$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
+\left\lvert A\right\rvert + \left\lvert B\right\rvert.$$
 
 **Theorem 14** (`LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add`, Corollary 11 of the
 paper). Let $\alpha, \beta > 0$ and let $A$ and $B$ be compact subsets of the circle
-$\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with $B$ nonempty, $\alpha |B| \le |A|$ and
-$|A| + |B| \le 1 - \beta$ for the Haar probability measure. Then there is a finite
-$D \subseteq B$ with $|D| \le c(\min(\alpha/2, \beta/(4 \cdot 10^7)), \beta/2)$ and
+$\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with $B$ nonempty,
+$\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le 1 - \beta$ for the Haar probability
+measure. Then there is a finite $D \subseteq B$ with
+$\left\lvert D\right\rvert \le c(\min(\alpha/2, \beta/(4 \cdot 10^7)), \beta/2)$ and
 
-$$|A + D| \ge |A| + |B|.$$
+$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert.$$
 
 [Solution.lean](LargeSumsetsFromSmallSubsetsPalomar/Solution.lean) proves the statements of
 [Challenge.lean](LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean), which use the library names
@@ -159,13 +182,13 @@ with a prime, by the library theorems.
 | `PopularSums.lean` | $\mathcal{C}(K, \varepsilon, \eta)$ and the application of the almost-all Balog–Szemerédi–Gowers theorem to the popular sums |
 | `Potential.lean` | The minimization of a capped sumset size with a deletion penalty, used for Theorem 2 |
 | `AbelianGroup.lean` | Theorems 1, 2, 3 and 4 |
-| `NearCauchyDavenport/Progression.lean` | Arithmetic progressions in a commutative ring and the run lemma in $\mathbb{Z}_p$ |
+| `NearCauchyDavenport/Progression.lean` | Arithmetic progressions in a commutative ring and the run lemma in $\mathbb{Z}\_p$ |
 | `NearCauchyDavenport/Atom.lean` | Atoms of a set in a finite abelian group |
-| `NearCauchyDavenport/Vosper.lean` | Atoms in $\mathbb{Z}_p$ and Vosper's theorem |
-| `NearCauchyDavenport/Fourier.lean` | A large Fourier coefficient of a set with small doubling in $\mathbb{Z}_p$ |
+| `NearCauchyDavenport/Vosper.lean` | Atoms in $\mathbb{Z}\_p$ and Vosper's theorem |
+| `NearCauchyDavenport/Fourier.lean` | A large Fourier coefficient of a set with small doubling in $\mathbb{Z}\_p$ |
 | `NearCauchyDavenport/Semicircle.lean` | The semicircle bound |
 | `NearCauchyDavenport/IntegerInverse.lean` | Two weak inverse theorems for sumsets of integers |
-| `NearCauchyDavenport/Lift.lean` | Lifting subsets of $\mathbb{Z}_p$ to the integers |
+| `NearCauchyDavenport/Lift.lean` | Lifting subsets of $\mathbb{Z}\_p$ to the integers |
 | `NearCauchyDavenport/Rectification.lean` | Rectification of a sparse set with doubling close to two |
 | `NearCauchyDavenport/Transfer.lean` | Transferring the direction of a progression |
 | `NearCauchyDavenport.lean` | Near equality in the Cauchy–Davenport theorem |
@@ -177,7 +200,7 @@ with a prime, by the library theorems.
 | `FewTranslates/RestrictedSum.lean` | The counting steps of Theorem 8 |
 | `ThreeTranslates/Residues.lean` | Sums of a set of integers with three translates, counted by residue classes |
 | `ThreeTranslates/Window.lean` | The sparse window lemma in the integers |
-| `ThreeTranslates/Cutting.lean` | The sparse window lemma in $\mathbb{Z}_p$ |
+| `ThreeTranslates/Cutting.lean` | The sparse window lemma in $\mathbb{Z}\_p$ |
 | `ThreeTranslates/DifferenceSet.lean` | Translates of a set and the difference set lemma |
 | `ThreeTranslates/SparseInterval.lean` | The sparse interval lemma |
 | `ThreeTranslates/Structure.lean` | The reduction of Theorem 9 to the sparse window lemma |
