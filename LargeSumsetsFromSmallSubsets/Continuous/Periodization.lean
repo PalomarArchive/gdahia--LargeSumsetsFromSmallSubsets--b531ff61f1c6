@@ -113,7 +113,7 @@ lemma volume_periodization_inter_Ioc_le {A : Set ℝ} (hA : IsBounded A) {m : �
 lemma volume_Icc_inter_preimage_periodization {A : Set ℝ} (hA : MeasurableSet A) {m : ℝ}
     (hm : 0 < m) (a : ℝ) :
     volume (Icc 0 m ∩ (a + ·) ⁻¹' periodization A m) = volume (periodization A m ∩ Ioc 0 m) := by
-  rw [← measure_congr (Ioc_ae_eq_Icc.inter (ae_eq_refl _)),
+  rw [← measure_congr (Ioc_ae_eq_Icc.inter .rfl),
     (by simp [preimage_const_add_Ioc] :
       Ioc 0 m ∩ (a + ·) ⁻¹' periodization A m = (a + ·) ⁻¹' (Ioc a (a + m) ∩ periodization A m)),
     measure_preimage_add, inter_comm,

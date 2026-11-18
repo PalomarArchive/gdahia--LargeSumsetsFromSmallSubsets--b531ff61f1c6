@@ -73,7 +73,7 @@ lemma card_add_pair (A : Finset G) (x y : G) : #(A + {x, y}) = #A + #((A + {y - 
 /-- **Subadditivity.** `#((A + {c + c'}) \ A) ≤ #((A + {c}) \ A) + #((A + {c'}) \ A)`. -/
 lemma card_add_singleton_add_sdiff_le (A : Finset G) (c c' : G) :
     #((A + {c + c'}) \ A) ≤ #((A + {c}) \ A) + #((A + {c'}) \ A) := by
-  grw [card_le_card (sdiff_triangle (A + {c + c'}) (A + {c'}) A), sup_eq_union, card_union_le,
+  grw [card_le_card (sdiff_triangle (A + {c + c'}) (A + {c'}) A), card_union_le,
     card_add_singleton_sdiff_add_singleton, add_sub_cancel_right]
 
 /-- **Complements.** `A` and its complement have the same number of points outside their
