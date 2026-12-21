@@ -38,19 +38,8 @@ $$\mathbb{E}\left\lvert A' + \lbrace b_1, \dots, b_c\rbrace\right\rvert \ge
 
 where $b_1, \dots, b_c$ are chosen from $B'$.
 
-The library also proves both theorems with an explicit $c$, as
-`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd` and
-`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset`.
-
-The almost-all Balog–Szemerédi–Gowers theorem behind Theorems 1 and 2 comes from the
-[AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG) library
-(`AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le`), together with the arithmetic
-removal lemma in a set of small doubling and the cleanup lemma it rests on. That library states and
-certifies these results itself.
-
 In the rest of this section, $p$ is a prime, and the $c$ and $\varepsilon$ that a theorem provides
-depend only on the parameters it names before them, not on $p$ or on the sets. The Lean theorems
-give $c$ and $\varepsilon$ explicitly.
+depend only on the parameters it names before them, not on $p$ or on the sets.
 
 **Theorem 3** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add`, Theorem 4 of
 the paper). Let $\alpha, \beta > 0$. Then there is $c$ such that for all
@@ -156,8 +145,8 @@ with a prime, by the library theorems.
 | --- | --- |
 | `Sampling.lean` | The expected size of $X + \lbrace b_1, \dots, b_c\rbrace$ as a sum over $X + Y$ of the probability that a sum is seen, and the bounds on popular and unpopular sums |
 | `PopularSums.lean` | The number of translates and the application of the almost-all Balog–Szemerédi–Gowers theorem to the popular sums |
-| `Potential.lean` | The minimization of a capped sumset size with a deletion penalty, used for the explicit form of Theorem 2 |
-| `AbelianGroup.lean` | Theorems 1 and 2, and their explicit forms |
+| `Potential.lean` | The minimization of a capped sumset size with a deletion penalty, used for Theorem 2 |
+| `AbelianGroup.lean` | Theorems 1 and 2 |
 | `NearCauchyDavenport/Progression.lean` | Arithmetic progressions in a commutative ring and the run lemma in $\mathbb{Z}\_p$ |
 | `NearCauchyDavenport/Atom.lean` | Atoms of a set in a finite abelian group |
 | `NearCauchyDavenport/Vosper.lean` | Atoms in $\mathbb{Z}\_p$ and Vosper's theorem |
@@ -168,7 +157,7 @@ with a prime, by the library theorems.
 | `NearCauchyDavenport/Rectification.lean` | Rectification of a sparse set with doubling close to two |
 | `NearCauchyDavenport/Transfer.lean` | Transferring the direction of a progression |
 | `NearCauchyDavenport.lean` | Near equality in the Cauchy–Davenport theorem |
-| `FewTranslates/Approximation.lean` | Approximation of $A$ and $B$ by progressions from one application of the explicit form of Theorem 2 |
+| `FewTranslates/Approximation.lean` | Approximation of $A$ and $B$ by progressions from one application of Theorem 2 |
 | `FewTranslates/ResidueClass.lean` | Sums of a set of integers with residue classes |
 | `FewTranslates/ThreeBlocks.lean` | Sums of sets of integers close to intervals |
 | `FewTranslates/Exterior.lean` | Sums falling outside the sum of two intervals |
@@ -180,7 +169,7 @@ with a prime, by the library theorems.
 | `ThreeTranslates/DifferenceSet.lean` | Translates of a set and the difference set lemma |
 | `ThreeTranslates/SparseInterval.lean` | The sparse interval lemma |
 | `ThreeTranslates/Structure.lean` | The reduction of Theorem 7 to the sparse window lemma |
-| `ZMod.lean` | The explicit constants of Theorems 3 to 8, and those theorems |
+| `ZMod.lean` | Theorems 3 to 8 and the constants they provide |
 | `Int.lean` | Theorems 9 and 10 |
 | `Continuous/Periodization.lean` | The periodization of a set of reals |
 | `Real.lean` | Theorem 11 |

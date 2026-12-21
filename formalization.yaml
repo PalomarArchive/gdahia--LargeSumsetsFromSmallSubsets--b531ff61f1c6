@@ -5,21 +5,17 @@ project:
   name: "Large sumsets from small subsets"
   description: >-
     Lean 4 formalization of all the main results of Bollobás, Leader and Tiba, Large sumsets from
-    small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1,
-    with explicit constants. Theorems 8 and 8' are proved in abelian groups and with an explicit
-    number of translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are
-    A' ⊆ A and B' ⊆ B containing all but an ε proportion of A and B such that c = C(K, ε, ε/4)
-    random points b₁, …, b_c of B satisfy E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|),
-    and there are such A' and B' for which c = C(K, ε, ε²/(100K)) random points of B' satisfy
-    E|A' + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A'|, K|B'|). Both theorems are also stated in
-    the form of the paper, with a number of translates that exists. The proof uses one
-    application of an almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus, which
-    the AlmostAllBSG library proves together with the arithmetic removal lemma in a set of small
-    doubling and the cleanup lemma it rests on. The project also proves the other results of
-    Section 1 of the paper with explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 in Z_p
-    (for instance, if α|B| ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c(α, β)
-    points has |A + D| ≥ |A| + |B| - 1), Theorem 9 on restricted sums in Z_p, Corollary 10 in R
-    and Corollary 11 in the circle.
+    small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1.
+    Theorems 8 and 8' are proved in abelian groups. For K real and ε > 0 there is c such that for
+    all finite nonempty sets A and B there are A' ⊆ A and B' ⊆ B containing all but an ε
+    proportion of A and B for which c random points b₁, …, b_c of B satisfy
+    E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|), and there are such A' and B' for
+    which c random points of B' satisfy E|A' + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A'|, K|B'|).
+    The project also proves the other results of Section 1 of the paper: Theorems 1 and 2 in Z,
+    Theorems 3 to 7 in Z_p (for instance, for α, β > 0 there is c such that if α|B| ≤ |A|,
+    α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c points has
+    |A + D| ≥ |A| + |B| - 1), Theorem 9 on restricted sums in Z_p, Corollary 10 in R and
+    Corollary 11 in the circle.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
