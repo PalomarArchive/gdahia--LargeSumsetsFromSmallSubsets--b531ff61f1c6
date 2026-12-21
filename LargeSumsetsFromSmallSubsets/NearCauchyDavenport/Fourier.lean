@@ -45,10 +45,7 @@ private lemma sum_mul_stdAddChar_mul_conj (f : ZMod p → ℂ) (u v : ZMod p) :
     rw [(by ring : ξ * (u - v) = ξ * u + -(ξ * v)), AddChar.map_add_eq_mul]
     ring
   simp_rw [this, ← mul_sum, sum_stdAddChar_mul, sub_eq_zero]
-  split_ifs with huv
-  · rw [huv, Complex.mul_conj']
-    ring
-  · simp
+  grind [Complex.mul_conj']
 
 /-- **Parseval's identity** in `ZMod p`. -/
 lemma sum_norm_sq_sum_mul_stdAddChar (f : ZMod p → ℂ) :
@@ -57,13 +54,12 @@ lemma sum_norm_sq_sum_mul_stdAddChar (f : ZMod p → ℂ) :
   push_cast
   simp_rw [← Complex.mul_conj', map_sum, map_mul, ← AddChar.map_neg_eq_conj, sum_mul_sum]
   rw [sum_comm, mul_sum]
-  refine sum_congr rfl ?_
-  intro u _
+  congr with u
   rw [sum_comm]
   simp_rw [sum_mul_stdAddChar_mul_conj]
   simp [Complex.mul_conj']
 
-lemma sum_norm_sq_sum_stdAddChar (X : Finset (ZMod p)) :
+private lemma sum_norm_sq_sum_stdAddChar (X : Finset (ZMod p)) :
     ∑ ξ : ZMod p, ‖∑ x ∈ X, stdAddChar (ξ * x)‖ ^ 2 = p * #X := by
   have := sum_norm_sq_sum_mul_stdAddChar (fun u ↦ if u ∈ X then (1 : ℂ) else 0)
   simp only [ite_mul, one_mul, zero_mul, sum_ite_mem, univ_inter] at this
@@ -72,19 +68,18 @@ lemma sum_norm_sq_sum_stdAddChar (X : Finset (ZMod p)) :
 
 private lemma sq_sum_stdAddChar (X : Finset (ZMod p)) (ξ : ZMod p) :
     (∑ x ∈ X, stdAddChar (ξ * x)) ^ 2 =
-      ∑ u, (#{xy ∈ X ×ˢ X | xy.1 + xy.2 = u} : ℂ) * stdAddChar (ξ * u) := by
-  rw [sq, sum_mul_sum, ← sum_product', ← sum_fiberwise (X ×ˢ X) (fun xy ↦ xy.1 + xy.2)]
-  refine sum_congr rfl ?_
-  intro u _
-  rw [← nsmul_eq_mul, ← sum_const]
-  refine sum_congr rfl ?_
-  intro xy hxy
-  rw [← (mem_filter.1 hxy).2, mul_add, AddChar.map_add_eq_mul]
+      ∑ u, (#((X ×ˢ X).filter fun (x, y) ↦ x + y = u) : ℂ) * stdAddChar (ξ * u) := by
+  rw [sq, sum_mul_sum, ← sum_product', ← sum_fiberwise (X ×ˢ X) (fun (x, y) ↦ x + y)]
+  congr with u
+  rw [← nsmul_eq_mul, ← sum_const, sum_filter, sum_filter]
+  congr with ⟨x, y⟩
+  rw [← AddChar.map_add_eq_mul, ← mul_add]
+  grind
 
-lemma sum_norm_pow_four_sum_stdAddChar (X : Finset (ZMod p)) :
+private lemma sum_norm_pow_four_sum_stdAddChar (X : Finset (ZMod p)) :
     ∑ ξ : ZMod p, ‖∑ x ∈ X, stdAddChar (ξ * x)‖ ^ 4 = p * addEnergy X X := by
   have := sum_norm_sq_sum_mul_stdAddChar
-    (fun u ↦ (#{xy ∈ X ×ˢ X | xy.1 + xy.2 = u} : ℂ))
+    (fun u ↦ (#((X ×ˢ X).filter fun (x, y) ↦ x + y = u) : ℂ))
   simp_rw [← sq_sum_stdAddChar, norm_pow, ← pow_mul, Complex.norm_natCast] at this
   rw [this, addEnergy_eq_sum_sq]
   push_cast
@@ -113,17 +108,14 @@ lemma exists_ne_zero_mul_le_norm_sq (X : Finset (ZMod p)) :
     exact mul_le_mul_of_nonneg_right (hmax ξ hξ) (by positivity)
   have hE : ((#X : ℝ) ^ 2 * #X ^ 2) ≤ #(X + X) * addEnergy X X := by
     exact_mod_cast le_card_add_mul_addEnergy X X
-  have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hF₀ : 0 ≤ F ξ₀ := by positivity
-  have hs : (0 : ℝ) ≤ #(X + X) := by positivity
   rcases X.eq_empty_or_nonempty with rfl | hX
   · simp
-  have hn : (0 : ℝ) < #X := by exact_mod_cast hX.card_pos
-  refine le_of_mul_le_mul_left ?_ hn
+  refine le_of_mul_le_mul_left ?_ (by exact_mod_cast hX.card_pos : (0 : ℝ) < #X)
   rw [hF0] at h2 h4'
   have hξ : ‖∑ x ∈ X, stdAddChar (ξ₀ * x)‖ ^ 2 = F ξ₀ := rfl
   rw [hξ]
-  linear_combination mul_le_mul_of_nonneg_left hle hs + mul_le_mul_of_nonneg_left hE hp.le +
+  linear_combination mul_le_mul_of_nonneg_left hle (by positivity : (0 : ℝ) ≤ #(X + X)) +
+    mul_le_mul_of_nonneg_left hE (by positivity : (0 : ℝ) ≤ p) +
     (#(X + X) : ℝ) * F ξ₀ * h2 - (#(X + X) : ℝ) * h4'
 
 end LargeSumsetsFromSmallSubsets.NearCauchyDavenport

@@ -37,9 +37,9 @@ namespace LargeSumsetsFromSmallSubsets
 
 /-- If `B ⊆ Icc 0 m` has positive measure at most `volume A`, then
 `volume A + volume B ≤ volume (A + {0, b, m})` for some `b ∈ B`. -/
-lemma exists_le_volume_add_zero_insert_of_subset_Icc {A B : Set ℝ} {m : ℝ} (hA : MeasurableSet A)
-    (hAb : IsBounded A) (hB : MeasurableSet B) (hBm : B ⊆ Icc 0 m) (hB0 : volume B ≠ 0)
-    (hBA : volume B ≤ volume A) :
+private lemma exists_le_volume_add_zero_insert_of_subset_Icc {A B : Set ℝ} {m : ℝ}
+    (hA : MeasurableSet A) (hAb : IsBounded A) (hB : MeasurableSet B) (hBm : B ⊆ Icc 0 m)
+    (hB0 : volume B ≠ 0) (hBA : volume B ≤ volume A) :
     ∃ b ∈ B, volume A + volume B ≤ volume (A + {0, b, m}) := by
   have hm : 0 < m := by
     by_contra! h
@@ -57,7 +57,8 @@ lemma exists_le_volume_add_zero_insert_of_subset_Icc {A B : Set ℝ} {m : ℝ} (
   grw [← hBA, ENNReal.mul_div_cancel_right hB0 hBt]
   exact le_add_tsub
 
-lemma volume_add_add_singleton (A C : Set ℝ) (c : ℝ) : volume (A + (C + {c})) = volume (A + C) := by
+private lemma volume_add_add_singleton (A C : Set ℝ) (c : ℝ) :
+    volume (A + (C + {c})) = volume (A + C) := by
   rw [← add_assoc, add_singleton, image_add_right, measure_preimage_add_right]
 
 /-- **Corollary 10** of Bollobás, Leader and Tiba. If `A ⊆ ℝ` is bounded and measurable, `B ⊆ ℝ`

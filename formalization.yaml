@@ -7,17 +7,17 @@ project:
     Lean 4 formalization of all the main results of Bollobás, Leader and Tiba, Large sumsets from
     small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1,
     with explicit constants. Theorems 8 and 8' are proved in abelian groups and with an explicit
-    number of translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are A' ⊆ A and
-    B' ⊆ B containing all but an ε proportion of A and B such that c = C(K, ε, ε/4) random points
-    b₁, …, b_c of B satisfy E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|), and there are
-    such A' and B' for which c = C(K, ε, ε²/(100K)) random points of B' satisfy
+    number of translates. For finite nonempty sets A and B, K ≥ 1 and 0 < ε ≤ 1/2, there are
+    A' ⊆ A and B' ⊆ B containing all but an ε proportion of A and B such that c = C(K, ε, ε/4)
+    random points b₁, …, b_c of B satisfy E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|),
+    and there are such A' and B' for which c = C(K, ε, ε²/(100K)) random points of B' satisfy
     E|A' + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A'|, K|B'|). Both theorems are also stated in
     the form of the paper, with a number of translates that exists. The proof uses one
-    application of an almost-all Balog–Szemerédi–Gowers theorem, which the project proves with
-    an explicit modulus, together with the arithmetic removal lemma in a set of small doubling
-    and the cleanup lemma it rests on. The project also proves the other results of Section 1 of
-    the paper with explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 in Z_p (for
-    instance, if α|B| ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c(α, β)
+    application of an almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus, which
+    the AlmostAllBSG library proves together with the arithmetic removal lemma in a set of small
+    doubling and the cleanup lemma it rests on. The project also proves the other results of
+    Section 1 of the paper with explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 in Z_p
+    (for instance, if α|B| ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c(α, β)
     points has |A + D| ≥ |A| + |B| - 1), Theorem 9 on restricted sums in Z_p, Corollary 10 in R
     and Corollary 11 in the circle.
   authors:
@@ -47,10 +47,10 @@ sources:
       an iteration. The Lean proof follows the write-up below instead. The project also proves
       the other results of Section 1: Theorems 3, 4 and 7, on few translates in Z_p, following
       the write-up's replacement of Section 6; Theorems 1, 5 and 6, on three translates, through
-      the write-up's lemma on residue classes and sparse window lemma; Theorem 2 by reduction modulo a large prime and Theorem 4;
-      Theorem 9 from Theorem 7 as in the paper; Corollary 10 by a periodization argument in R
-      instead of a reduction to Theorem 1; and Corollary 11 by a discretization of the circle
-      and Theorems 4 and 5, as in the paper.
+      the write-up's lemma on residue classes and sparse window lemma; Theorem 2 by reduction
+      modulo a large prime and Theorem 4; Theorem 9 from Theorem 7 as in the paper; Corollary 10
+      by a periodization argument in R instead of a reduction to Theorem 1; and Corollary 11 by a
+      discretization of the circle and Theorems 4 and 5, as in the paper.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "Simplified proofs for Large sumsets from small subsets"
@@ -114,7 +114,7 @@ related_formalizations:
       its triangle removal lemma, tripartite graphs, the Plünnecke–Ruzsa inequality, the
       Cauchy–Davenport theorem, and the continuity of measure under closed thickenings of compact
       sets. Mathlib has none of the theorems of the sources.
-  - id: "AlmostAllBSG (sibling repository ../AlmostAllBSG, not yet published)"
+  - id: "https://github.com/gdahia/AlmostAllBSG"
     relationship: "builds-on"
     note: >-
       The formalization of Shao's almost-all Balog–Szemerédi–Gowers theorem by the same
@@ -129,12 +129,12 @@ status:
     abelian group, each with an explicit number of translates and in the form of the paper. The
     almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus that they use, with the
     arithmetic removal lemma and the cleanup lemma behind it, comes from the AlmostAllBSG library.
-    It also proves the other results of Section 1 of the paper with
-    explicit constants: Theorems 1 and 2 in Z, Theorems 3 to 7 and 9 in Z_p, Corollary 10 in R
-    and Corollary 11 in the circle, together with the stability result for the Cauchy–Davenport
-    theorem they use. Results of the later sections of the paper are formalized only in the forms
-    these proofs need, and some are replaced by the write-up's arguments. The sorry counts refer to the
-    library and LargeSumsetsFromSmallSubsetsPalomar/Solution.lean;
+    The project also proves the other results of Section 1 of the paper with explicit constants:
+    Theorems 1 and 2 in Z, Theorems 3 to 7 and 9 in Z_p, Corollary 10 in R and Corollary 11 in the
+    circle, together with the stability result for the Cauchy–Davenport theorem they use. Results
+    of the later sections of the paper are formalized only in the forms these proofs need, and
+    some are replaced by the write-up's arguments. The sorry counts refer to the library and
+    LargeSumsetsFromSmallSubsetsPalomar/Solution.lean;
     LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean has fourteen placeholders, one for each
     statement.
   sorry_count: 0
@@ -165,47 +165,59 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction to formalize Large sumsets from small subsets for submission to Palomar,
-        following the route of a note on Theorems 8 and 8' and copying the machinery of a
-        sibling repository instead
-        of importing it. The maintainer chose Theorems 8 and 8' in abelian groups, explicit
-        constants together with the forms of the paper, and the restatement of the almost-all
-        Balog–Szemerédi–Gowers theorem, the arithmetic removal lemma and the cleanup lemma in
-        Challenge.lean. Later, one instruction to formalize Section 6 of the paper along a
-        simplified note, and to look in parallel for similar simplifications of the other parts
-        of the proof; the maintainer then chose to state Theorems 3, 4 and 7 in Challenge.lean
-        with explicit constants only. Later, one instruction to formalize the rest of the paper
-        along the simpler arguments and to fix the numbering of the cited results. Later, one
-        instruction to combine the notes into a single write-up that explains the differences
-        from the paper, to point the formalization to it, and to remove the separate notes.
-        Later, one instruction to say in the README that the project formalizes all the main
-        results of the paper. Later, one instruction to import the AlmostAllBSG repository once
-        it had formalized the almost-all Balog–Szemerédi–Gowers part, removing the redundant
-        modules; the maintainer chose to drop those statements from Challenge.lean, since that
-        repository certifies them.
+        Eight instructions in turn. The first asked the agent to formalize Large sumsets from
+        small subsets for submission to Palomar, following the route of a note on Theorems 8 and
+        8' and copying the machinery of a sibling repository instead of importing it. The
+        maintainer chose Theorems 8 and 8' in abelian groups, explicit constants together with
+        the forms of the paper, and the restatement of the almost-all Balog–Szemerédi–Gowers
+        theorem, the arithmetic removal lemma and the cleanup lemma in Challenge.lean. The second
+        asked to formalize Section 6 of the paper along a simplified note, and to look in
+        parallel for similar simplifications of the other parts of the proof; the maintainer then
+        chose to state Theorems 3, 4 and 7 in Challenge.lean with explicit constants only. The
+        third asked to formalize the rest of the paper along the simpler arguments and to fix the
+        numbering of the cited results. The fourth asked to combine the notes into a single
+        write-up that explains the differences from the paper, to point the formalization to it,
+        and to remove the separate notes. The fifth asked to say in the README that the project
+        formalizes all the main results of the paper. The sixth asked to import the AlmostAllBSG
+        repository once it had formalized the almost-all Balog–Szemerédi–Gowers part, removing
+        the redundant modules; the maintainer chose to drop those statements from Challenge.lean,
+        since that repository certifies them. The seventh asked to update the project to the
+        latest stable Lean toolchain and to make it follow the maintainer's Lean and Palomar
+        standards; the maintainer made the AlmostAllBSG repository public so that it could be a
+        git dependency. The eighth asked again to make the project follow those standards.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
     arithmetic removal lemma and the cleanup lemma come from the LargeSumsetsFromSubsets
     repository, whose formalization.yaml records how they were written. The agent replaced the
     original note's derivation of the almost-all Balog–Szemerédi–Gowers theorem by the cleanup
-    lemma after a covering bound, and chose the modulus delta accordingly. Later, the
-    agent split long proofs into named lemmas and minimized the imports with lake shake. Later,
-    the agent proved Theorems 3, 4 and 7 of the paper in the library through Theorem 27, removing
-    Lemmas 28 and 29 by one application of Theorem 8' and replacing the proof of Theorem 31
-    (Lemmas 32 to 34 and Appendix 2) by a residue-class lemma, three grid blocks and a greedy
-    choice of exterior points. Later, the agent corrected the citation of Corollary 24 of the
-    paper. Later, the agent proved Theorems 1, 2, 5, 6 and 9 and Corollaries 10 and 11 of the
-    paper, with a sparse window (cutting) lemma that reduces three translates in Z_p to the
-    integers, a
-    difference set lemma and a sparse interval lemma for Theorem 5, a reduction modulo a large prime for Theorem 2, a periodization for Corollary 10 and a
-    discretization by arcs for Corollary 11. Later, the agent combined the notes into
-    simplified_proofs.tex, which describes the arguments the Lean code follows. Later, the agent
-    rewrote the introduction of the README and the description of this file to name all the main
-    results of the paper. Later, the agent replaced the modules AlmostAllBSG, Cleanup,
-    ArithmeticRemoval and ArithmeticRemoval.TripartiteGraph by a dependency on the AlmostAllBSG
-    library, which another agent session wrote from them, and removed their five statements from
-    Challenge.lean, Solution.lean and comparator.json. Every proof is checked by Lean.
+    lemma after a covering bound, and chose the modulus delta accordingly. It then split long
+    proofs into named lemmas and minimized the imports with lake shake. For Section 6, it proved
+    Theorems 3, 4 and 7 of the paper through Theorem 27, removing Lemmas 28 and 29 by one
+    application of Theorem 8' and replacing the proof of Theorem 31 (Lemmas 32 to 34 and
+    Appendix 2) by a residue-class lemma, three grid blocks and a greedy choice of exterior
+    points, and corrected the citation of Corollary 24 of the paper. For the rest of Section 1,
+    it proved Theorems 1, 2, 5, 6 and 9 and Corollaries 10 and 11, with a sparse window (cutting)
+    lemma that reduces three translates in Z_p to the integers, a difference set lemma and a
+    sparse interval lemma for Theorem 5, a reduction modulo a large prime for Theorem 2, a
+    periodization for Corollary 10 and a discretization by arcs for Corollary 11. It then
+    combined the notes into simplified_proofs.tex, which describes the arguments the Lean code
+    follows, and rewrote the introduction of the README and the description of this file to name
+    all the main results of the paper. Once another agent session had written the AlmostAllBSG
+    library from the modules AlmostAllBSG, Cleanup, ArithmeticRemoval and
+    ArithmeticRemoval.TripartiteGraph, the agent replaced them by a dependency on that library
+    and removed their five statements from Challenge.lean, Solution.lean and comparator.json.
+    After the maintainer published the AlmostAllBSG repository, the agent moved the project to
+    Lean and Mathlib v4.37.1 with AlmostAllBSG as a git dependency. In the restyle that followed,
+    it replaced omega by grind and transitivity steps by grw, kept theorem only for the headline
+    results, destructured hypotheses in place of projections, removed slogans from the
+    docstrings, made the helper lemmas private, minimized the imports again with lake shake, and
+    put the README sections in the standard order. It then split the remaining long proofs along
+    the argument, so that each main proof combines named intermediate results, such as the atom
+    bounds of Vosper's theorem, the run of a set in a progression, the cores in progressions of
+    Theorem 8' and the dense part of the transfer lemma, and it turned the grid of multiples and
+    the residues missed by a set in the residue-class lemma into definitions. Every proof is
+    checked by Lean.
 
 fidelity:
   divergences: >-

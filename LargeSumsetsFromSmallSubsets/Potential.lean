@@ -47,7 +47,7 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
 /-- The potential `Φ(X, Y)`: the size of `X + Y` capped at `2 * K * min #A #B`, plus
 `4 * K * min #A #B / ε` times the proportions of `A` and `B` deleted. -/
-noncomputable def potential (K ε : ℝ) (A B X Y : Finset G) : ℝ :=
+private noncomputable def potential (K ε : ℝ) (A B X Y : Finset G) : ℝ :=
   min (#(X + Y) : ℝ) (2 * K * min (#A : ℝ) #B) +
     4 * K * min (#A : ℝ) #B / ε * (#(A \ X) / #A + #(B \ Y) / #B)
 
@@ -63,18 +63,17 @@ private lemma exists_subset_le_potential {A B : Finset G} (hA : A.Nonempty) (hB 
   have hN : 0 < min (#A : ℝ) #B := lt_min (by exact_mod_cast hA.card_pos)
     (by exact_mod_cast hB.card_pos)
   obtain ⟨⟨X, Y⟩, hXY, hmin⟩ := exists_min_image (A.powerset ×ˢ B.powerset)
-    (fun p ↦ potential K ε A B p.1 p.2) ⟨(A, B), by simp⟩
+    (fun (X, Y) ↦ potential K ε A B X Y) ⟨(A, B), by simp⟩
   simp only [mem_product, mem_powerset] at hXY hmin
   obtain ⟨hXA, hYB⟩ := hXY
   refine ⟨X, hXA, Y, hYB, ?_, ?_⟩
   · have h := hmin (A, B) ⟨subset_rfl, subset_rfl⟩
     simp only [potential, sdiff_self, bot_eq_empty, card_empty, Nat.cast_zero, zero_div,
       add_zero, mul_zero, div_mul_eq_mul_div] at h
-    have hcap := min_le_right (#(A + B) : ℝ) (2 * K * min (#A : ℝ) #B)
-    have hcap' : 0 ≤ min (#(X + Y) : ℝ) (2 * K * min (#A : ℝ) #B) :=
-      le_min (by positivity) (by positivity)
+    have hcap : 0 ≤ min (#(X + Y) : ℝ) (2 * K * min (#A : ℝ) #B) := by positivity
     have hΛ : 4 * K * min (#A : ℝ) #B * (#(A \ X) / #A + #(B \ Y) / #B) / ε ≤
-        2 * K * min (#A : ℝ) #B := by linarith
+        2 * K * min (#A : ℝ) #B := by
+      linarith [min_le_right (#(A + B) : ℝ) (2 * K * min (#A : ℝ) #B)]
     rw [div_le_iff₀ hε] at hΛ
     nlinarith [mul_pos hK hN]
   · intro X' hX' Y' hY'
@@ -88,7 +87,7 @@ private lemma exists_subset_le_potential {A B : Finset G} (hA : A.Nonempty) (hB 
           (4 * K * min (#A : ℝ) #B / ε) * ((#A - #X) / #A + (#B - #Y) / #B) := by ring
     linarith
 
-/-- **The minimizing pair.** Let `A` and `B` be finite nonempty subsets of an abelian group and let
+/-- The minimizing pair. Let `A` and `B` be finite nonempty subsets of an abelian group and let
 `K > 0` and `ε > 0`. There are `X ⊆ A` and `Y ⊆ B` with `#X ≥ (1 - ε / 2) * #A` and
 `#Y ≥ (1 - ε / 2) * #B` such that, whenever `X' ⊆ X` and `Y' ⊆ Y` miss at most `η * #X` and
 `η * #Y` elements, `min #(X + Y) (2 * K * min #A #B) ≤ #(X' + Y') + 8 * K * η * min #A #B / ε`. -/
@@ -101,13 +100,13 @@ lemma exists_subset_min_card_add_le_card_add_add {A B : Finset G} (hA : A.Nonemp
   have hApos : (0 : ℝ) < #A := by exact_mod_cast hA.card_pos
   have hBpos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
   obtain ⟨X, hXA, Y, hYB, hd, hmin⟩ := exists_subset_le_potential hA hB hK hε
-  have hdA : 0 ≤ (#(A \ X) : ℝ) / #A := by positivity
-  have hdB : 0 ≤ (#(B \ Y) : ℝ) / #B := by positivity
   refine ⟨X, hXA, Y, hYB, ?_, ?_, ?_⟩
-  · have h := (div_le_iff₀ hApos).1 (by linarith : (#(A \ X) : ℝ) / #A ≤ ε / 2)
+  · have h := (div_le_iff₀ hApos).1
+      (by linarith [(by positivity : 0 ≤ (#(B \ Y) : ℝ) / #B)] : (#(A \ X) : ℝ) / #A ≤ ε / 2)
     rw [cast_card_sdiff hXA] at h
     linarith
-  · have h := (div_le_iff₀ hBpos).1 (by linarith : (#(B \ Y) : ℝ) / #B ≤ ε / 2)
+  · have h := (div_le_iff₀ hBpos).1
+      (by linarith [(by positivity : 0 ≤ (#(A \ X) : ℝ) / #A)] : (#(B \ Y) : ℝ) / #B ≤ ε / 2)
     rw [cast_card_sdiff hYB] at h
     linarith
   intro X' hX' Y' hY' η hη hXd hYd
@@ -117,9 +116,8 @@ lemma exists_subset_min_card_add_le_card_add_add {A B : Finset G} (hA : A.Nonemp
   have hYY' : (#(Y \ Y') : ℝ) / #B ≤ η := by
     rw [div_le_iff₀ hBpos]
     linarith [mul_le_mul_of_nonneg_left (by exact_mod_cast card_le_card hYB : (#Y : ℝ) ≤ #B) hη]
-  refine (hmin X' hX' Y' hY').trans (add_le_add (min_le_left _ _)
-    ((mul_le_mul_of_nonneg_left (add_le_add hXX' hYY') (by positivity)).trans_eq ?_))
+  grw [hmin X' hX' Y' hY', min_le_left, hXX', hYY']
   field_simp
-  ring
+  linarith
 
 end LargeSumsetsFromSmallSubsets

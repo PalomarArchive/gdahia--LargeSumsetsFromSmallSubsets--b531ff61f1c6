@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # The semicircle bound
@@ -41,10 +42,10 @@ namespace LargeSumsetsFromSmallSubsets.NearCauchyDavenport
 /-- The angle `x` lies in `[-π / 2, π / 2)` modulo `2 * π`. -/
 def InSemicircle (x : ℝ) : Prop := 0 < cos x ∨ (cos x = 0 ∧ sin x < 0)
 
-lemma inSemicircle_sub_two_pi {x : ℝ} : InSemicircle (x - 2 * π) ↔ InSemicircle x := by
+private lemma inSemicircle_sub_two_pi {x : ℝ} : InSemicircle (x - 2 * π) ↔ InSemicircle x := by
   simp [InSemicircle, cos_sub_two_pi, sin_sub_two_pi]
 
-lemma inSemicircle_sub_pi {x : ℝ} : InSemicircle (x - π) ↔ ¬ InSemicircle x := by
+private lemma inSemicircle_sub_pi {x : ℝ} : InSemicircle (x - π) ↔ ¬ InSemicircle x := by
   have := sin_sq_add_cos_sq x
   simp only [InSemicircle, cos_sub_pi, sin_sub_pi]
   constructor
@@ -64,7 +65,7 @@ lemma inSemicircle_sub_pi {x : ℝ} : InSemicircle (x - π) ↔ ¬ InSemicircle 
 
 /-- An angle in the semicircle differs from an integer multiple of `2 * π` by an element of
 `[-π / 2, π / 2)`. -/
-lemma InSemicircle.exists_int {x : ℝ} (hx : InSemicircle x) :
+private lemma InSemicircle.exists_int {x : ℝ} (hx : InSemicircle x) :
     ∃ k : ℤ, -(π / 2) ≤ x - k * (2 * π) ∧ x - k * (2 * π) < π / 2 := by
   have hpi := pi_pos
   have h1 := Int.floor_le ((x + π / 2) / (2 * π))
@@ -140,10 +141,7 @@ private lemma integral_semicircleCos (ψ α : ℝ) :
 
 private lemma semicircleCos_self (α θ : ℝ) : semicircleCos α α θ = |cos (θ - α)| := by
   rw [semicircleCos, ← cos_neg, neg_sub]
-  split_ifs with h
-  · rcases h with h | ⟨h, -⟩ <;> exact (abs_of_nonneg (by linarith)).symm
-  · simp only [InSemicircle, not_or] at h
-    exact (abs_of_nonpos (not_lt.1 h.1)).symm
+  grind [InSemicircle, abs_of_nonneg, abs_of_nonpos]
 
 open Classical in
 /-- The number of angles `ψ i`, `i ∈ s`, in the semicircle centered at `θ`. -/
@@ -174,7 +172,7 @@ private lemma sum_semicircleCos {ι : Type*} (s : Finset ι) (ψ : ι → ℝ) (
 open Classical in
 /-- **The semicircle bound.** For angles `ψ i`, `i ∈ s`, and any `α`, some semicircle contains at
 least `(#s + ∑ i ∈ s, cos (ψ i - α)) / 2` of them. -/
-theorem exists_card_add_sum_cos_le {ι : Type*} (s : Finset ι) (ψ : ι → ℝ) (α : ℝ) :
+lemma exists_card_add_sum_cos_le {ι : Type*} (s : Finset ι) (ψ : ι → ℝ) (α : ℝ) :
     ∃ θ, #s + ∑ i ∈ s, cos (ψ i - α) ≤ 2 * #(s.filter fun i ↦ InSemicircle (ψ i - θ)) := by
   classical
   have hbdd : BddAbove (Set.range (semicircleCount s ψ)) :=
@@ -192,8 +190,8 @@ theorem exists_card_add_sum_cos_le {ι : Type*} (s : Finset ι) (ψ : ι → ℝ
       exact_mod_cast semicircleCount_add_pi s ψ θ
     have habs : |2 * (semicircleCount s ψ θ : ℝ) - #s| ≤ 2 * semicircleCount s ψ θ₀ - #s :=
       abs_le.2 ⟨by linarith, by linarith⟩
-    exact (le_abs_self _).trans ((abs_mul _ _).trans_le
-      (mul_le_mul_of_nonneg_right habs (abs_nonneg _)))
+    grw [← habs, ← abs_mul]
+    exact le_abs_self _
   have hsum : IntervalIntegrable (fun θ ↦ ∑ i ∈ s, semicircleCos (ψ i) α θ) volume 0 (2 * π) := by
     have := IntervalIntegrable.sum s
       (fun i _ ↦ intervalIntegrable_semicircleCos (ψ i) α 0 (2 * π))
@@ -206,46 +204,52 @@ theorem exists_card_add_sum_cos_le {ι : Type*} (s : Finset ι) (ψ : ι → ℝ
   rw [semicircleCount] at hint
   linarith
 
+/-- Rescaling a half-turn: if `x - r = q / (2 * π) * (φ + π / 2)` with `q > 0` and
+`-(π / 2) ≤ φ < π / 2`, then `r ≤ x < r + q / 2`. -/
+private lemma le_and_lt_add_of_sub_eq {q x r φ : ℝ} (hq : 0 < q)
+    (hx : x - r = q / (2 * π) * (φ + π / 2)) (h₁ : -(π / 2) ≤ φ) (h₂ : φ < π / 2) :
+    r ≤ x ∧ x < r + q / 2 := by
+  have hpi := pi_pos
+  have : q / (2 * π) * (φ + π / 2) < q / (2 * π) * π :=
+    mul_lt_mul_of_pos_left (by linarith) (by positivity)
+  rw [(by field_simp : q / (2 * π) * π = q / 2)] at this
+  exact ⟨by nlinarith [mul_nonneg (by positivity : 0 ≤ q / (2 * π)) (by linarith : 0 ≤ φ + π / 2)],
+    by linarith⟩
+
+/-- For odd `p`, an integer `z` with `r ≤ z < r + p / 2` lies in `[⌈r⌉, ⌈r⌉ + (p - 1) / 2]`. -/
+private lemma mem_Icc_ceil_of_le_of_lt {p : ℕ} (hodd : p % 2 = 1) {r : ℝ} {z : ℤ} (h₁ : r ≤ z)
+    (h₂ : (z : ℝ) < r + p / 2) : z ∈ Icc ⌈r⌉ (⌈r⌉ + ((p - 1) / 2 : ℕ)) := by
+  have hceil := Int.le_ceil r
+  have h2 : 2 * (z - ⌈r⌉) < p := by
+    have : ((2 * (z - ⌈r⌉) : ℤ) : ℝ) < (p : ℤ) := by
+      push_cast
+      linarith
+    exact_mod_cast this
+  exact mem_Icc.2 ⟨Int.ceil_le.2 h₁, by grind⟩
+
 variable {p : ℕ} [Fact p.Prime]
 
 /-- A residue `y` whose angle `2 * π * y.val / p` lies in the semicircle centered at `θ` is the
 reduction of an integer in `[c, c + (p - 1) / 2]`, where `c = ⌈p * θ / (2 * π) - p / 4⌉`. -/
-lemma exists_mem_Icc_intCast_eq (hp : p ≠ 2) {θ : ℝ} {y : ZMod p}
+private lemma exists_mem_Icc_intCast_eq (hp : p ≠ 2) {θ : ℝ} {y : ZMod p}
     (hy : InSemicircle (2 * π * y.val / p - θ)) :
     ∃ z ∈ Icc ⌈p * θ / (2 * π) - p / 4⌉ (⌈p * θ / (2 * π) - p / 4⌉ + ((p - 1) / 2 : ℕ)),
       (z : ZMod p) = y := by
   obtain ⟨k, hk₁, hk₂⟩ := hy.exists_int
-  have hpi := pi_pos
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hodd : p % 2 = 1 := Nat.odd_iff.1 ((Fact.out : p.Prime).odd_of_ne_two hp)
-  set r := p * θ / (2 * π) - p / 4
-  have key : ((y.val - p * k : ℤ) : ℝ) - r =
+  have key : ((y.val - p * k : ℤ) : ℝ) - (p * θ / (2 * π) - p / 4) =
       p / (2 * π) * (2 * π * y.val / p - θ - k * (2 * π) + π / 2) := by
-    simp only [r]
     push_cast
     field_simp
     ring
-  have hz₁ : r ≤ ((y.val - p * k : ℤ) : ℝ) := by
-    have : 0 ≤ p / (2 * π) * (2 * π * y.val / p - θ - k * (2 * π) + π / 2) :=
-      mul_nonneg (by positivity) (by linarith)
-    linarith
-  have hz₂ : ((y.val - p * k : ℤ) : ℝ) < r + p / 2 := by
-    have : p / (2 * π) * (2 * π * y.val / p - θ - k * (2 * π) + π / 2) < p / (2 * π) * π :=
-      mul_lt_mul_of_pos_left (by linarith) (by positivity)
-    rw [(by field_simp : p / (2 * π) * π = p / 2)] at this
-    linarith
-  have hceil := Int.le_ceil r
-  have h2 : 2 * ((y.val - p * k : ℤ) - ⌈r⌉) < p := by
-    have : ((2 * ((y.val - p * k : ℤ) - ⌈r⌉) : ℤ) : ℝ) < (p : ℤ) := by
-      push_cast at hz₂ ⊢
-      linarith
-    exact_mod_cast this
-  refine ⟨y.val - p * k, mem_Icc.2 ⟨Int.ceil_le.2 hz₁, by omega⟩, by simp⟩
+  obtain ⟨hz₁, hz₂⟩ := le_and_lt_add_of_sub_eq hp0 key hk₁ hk₂
+  exact ⟨y.val - p * k, mem_Icc_ceil_of_le_of_lt
+    (Nat.odd_iff.1 ((Fact.out : p.Prime).odd_of_ne_two hp)) hz₁ hz₂, by simp⟩
 
 /-- **The semicircle bound in `ZMod p`.** For an odd prime `p` and `Y ⊆ ZMod p`, at least
 `(#Y + ‖∑ y ∈ Y, e y‖) / 2` elements of `Y` are reductions of integers in an interval
 `[c, c + (p - 1) / 2]`. -/
-theorem exists_card_add_norm_le_card_filter (hp : p ≠ 2) (Y : Finset (ZMod p)) :
+lemma exists_card_add_norm_le_card_filter (hp : p ≠ 2) (Y : Finset (ZMod p)) :
     ∃ c : ℤ, #Y + ‖∑ y ∈ Y, ZMod.stdAddChar y‖ ≤
       2 * #(Y.filter (· ∈ (Icc c (c + ((p - 1) / 2 : ℕ))).image (Int.cast : ℤ → ZMod p))) := by
   set W := ∑ y ∈ Y, ZMod.stdAddChar y with hW
@@ -260,8 +264,7 @@ theorem exists_card_add_norm_le_card_filter (hp : p ≠ 2) (Y : Finset (ZMod p))
             rw [Complex.norm_mul_exp_arg_mul_I]
         _ = _ := by
             rw [hW, sum_mul]
-            refine sum_congr rfl ?_
-            intro y _
+            congr with y
             rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply, ← Complex.exp_add]
             congr 1
             push_cast
@@ -272,7 +275,7 @@ theorem exists_card_add_norm_le_card_filter (hp : p ≠ 2) (Y : Finset (ZMod p))
   obtain ⟨θ, hθ⟩ := exists_card_add_sum_cos_le Y (fun y ↦ 2 * π * y.val / p) (Complex.arg W)
   refine ⟨⌈p * θ / (2 * π) - p / 4⌉, ?_⟩
   rw [hcos] at hθ
-  refine hθ.trans ?_
+  grw [hθ]
   gcongr with y _
   intro hyθ
   obtain ⟨z, hz, hzy⟩ := exists_mem_Icc_intCast_eq hp hyθ

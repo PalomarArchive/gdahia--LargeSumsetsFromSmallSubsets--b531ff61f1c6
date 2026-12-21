@@ -19,10 +19,12 @@ $$F_c(A, B) \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
 \ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace, \qquad
 c = \mathcal{C}(K, \varepsilon, \varepsilon/4),$$
 
-where
+where $F_c(X, Y)$ is the expected size of $X + \lbrace b_1, \dots, b_c\rbrace$ for points
+$b_1, \dots, b_c$ chosen independently and uniformly at random from $Y$,
 
-$$\mathcal{C}(K, \varepsilon, \eta) = \left\lceil \frac{4K}{\Delta(2K, \eta)} \log \frac{4}{\varepsilon}
-\right\rceil, \qquad \Delta(L, \eta) = \min\left\lbrace\frac{\eta}{16},\ \frac{1}{4}\thinspace
+$$\mathcal{C}(K, \varepsilon, \eta) = \left\lceil \frac{4K}{\Delta(2K, \eta)}
+\log \frac{4}{\varepsilon} \right\rceil, \qquad
+\Delta(L, \eta) = \min\left\lbrace\frac{\eta}{16},\ \frac{1}{4}\thinspace
 R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace,$$
 
 $R(K, \varepsilon) = \tau(\varepsilon / (36 (1 + K)^2)) / 2$, and $\tau$ is the bound
@@ -63,7 +65,7 @@ $$F_c(A', B') \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
 This is Theorem 8' as stated in the paper.
 
 The almost-all Balog–Szemerédi–Gowers theorem behind Theorems 1 to 4, with the modulus
-$\Delta(L, \eta)$, comes from the [AlmostAllBSG](../AlmostAllBSG) library
+$\Delta(L, \eta)$, comes from the [AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG) library
 (`AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le`), together with the arithmetic
 removal lemma in a set of small doubling and the cleanup lemma it rests on. That library states and
 certifies these results itself.
@@ -215,36 +217,11 @@ with a prime, by the library theorems.
 [formalization.yaml](formalization.yaml) records the sources, the differences from them, the scope,
 and the use of AI coding agents.
 
-## Verification
-
-`Challenge.lean` imports only the Mathlib modules
-`Mathlib.Combinatorics.SimpleGraph.Triangle.Removal` and
-`Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic`. It repeats the definitions
-`AlmostAllBSG.ArithmeticRemoval.removalConst` and `AlmostAllBSG.delta` of the AlmostAllBSG library
-and the library definitions of `C`, `FewTranslates.epsilon` and `FewTranslates.c`,
-writes $F_c$ as a `Finset.expect`, the progression of Theorem 7 and the interval of Theorem 10 as
-images of a range, and the restricted sumset of Theorem 8 as the image of a filtered product. It
-states Theorems 1 to 14 as `exists_subset_min_le_expectCardAdd'`,
-`exists_subset_min_le_expectCardAdd_subset'`, `exists_forall_exists_subset_min_le_expectCardAdd'`,
-`exists_forall_exists_subset_min_le_expectCardAdd_subset'`,
-`exists_subset_card_le_add_le_card_add'`, `exists_subset_card_le_add_le_card_add_of_card_eq'`,
-`exists_subset_arithProg_of_forall_card_add_le_mul_card'`,
-`two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset'`,
-`exists_le_card_add_three_of_mul_card_le'`, `exists_le_card_add_three_of_eq_image_range'`,
-`exists_le_card_add_three_of_card_le'`,
-`exists_subset_card_le_add_le_card_add_of_mul_card_le_int'`,
-`exists_le_volume_add_three_of_volume_le'` and `exists_finset_le_volume_add'` with `sorry`.
-The measures of Theorems 13 and 14 are `MeasureTheory.volume` on `ℝ` and on `UnitAddCircle`. `comparator.json` names these theorems,
-`LargeSumsetsFromSmallSubsetsPalomar.Challenge` and `LargeSumsetsFromSmallSubsetsPalomar.Solution`
-as the modules to compare, and `propext`, `Classical.choice` and `Quot.sound` as the permitted
-axioms. The two modules sit in `LargeSumsetsFromSmallSubsetsPalomar/` rather than at the root, so
-that they do not clash with the `Challenge` and `Solution` modules of other Palomar submissions.
-
 ## Build
 
 The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`. The library requires [AlmostAllBSG](../AlmostAllBSG) as a path dependency, so
-that repository must be checked out next to this one.
+`lake-manifest.json`. The library requires [AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG)
+as a git dependency, which `lake build` fetches.
 
 ```sh
 lake exe cache get
@@ -253,6 +230,31 @@ lake build
 
 The default build includes the library and the solution. `lake build Challenge` builds the
 statements, with the expected `sorry` warnings.
+
+## Verification
+
+`Challenge.lean` imports only the Mathlib modules
+`Mathlib.Combinatorics.SimpleGraph.Triangle.Removal` and
+`Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic`. It repeats the definitions
+`AlmostAllBSG.ArithmeticRemoval.removalConst` and `AlmostAllBSG.delta` of the AlmostAllBSG library
+and the library definitions of `C`, `FewTranslates.epsilon` and `FewTranslates.c`, writes $F_c$ as a
+`Finset.expect`, the progression of Theorem 7 and the interval of Theorem 10 as images of a range,
+and the restricted sumset of Theorem 8 as the image of a filtered product. It states Theorems 1 to
+14 as `exists_subset_min_le_expectCardAdd'`, `exists_subset_min_le_expectCardAdd_subset'`,
+`exists_forall_exists_subset_min_le_expectCardAdd'`,
+`exists_forall_exists_subset_min_le_expectCardAdd_subset'`,
+`exists_subset_card_le_add_le_card_add'`, `exists_subset_card_le_add_le_card_add_of_card_eq'`,
+`exists_subset_arithProg_of_forall_card_add_le_mul_card'`,
+`two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset'`,
+`exists_le_card_add_three_of_mul_card_le'`, `exists_le_card_add_three_of_eq_image_range'`,
+`exists_le_card_add_three_of_card_le'`, `exists_subset_card_le_add_le_card_add_of_mul_card_le_int'`,
+`exists_le_volume_add_three_of_volume_le'` and `exists_finset_le_volume_add'` with `sorry`. The
+measures of Theorems 13 and 14 are `MeasureTheory.volume` on `ℝ` and on `UnitAddCircle`.
+`comparator.json` names these theorems, `LargeSumsetsFromSmallSubsetsPalomar.Challenge` and
+`LargeSumsetsFromSmallSubsetsPalomar.Solution` as the modules to compare, and `propext`,
+`Classical.choice` and `Quot.sound` as the permitted axioms. The two modules sit in
+`LargeSumsetsFromSmallSubsetsPalomar/` rather than at the root, so that they do not clash with the
+`Challenge` and `Solution` modules of other Palomar submissions.
 
 CI also runs `scripts/check-lean-sources.py`, `scripts/validate-formalization.rb` and
 `scripts/verify-comparator.sh`. The last one needs Linux with `bwrap`.

@@ -52,12 +52,12 @@ noncomputable def gridArc (p : ℕ) [NeZero p] (k : ZMod p) : Set UnitAddCircle 
 noncomputable def discretization (p : ℕ) [NeZero p] (A : Set UnitAddCircle) : Finset (ZMod p) :=
   (toFinite {k | (gridArc p k ∩ A).Nonempty}).toFinset
 
-lemma mem_discretization {A : Set UnitAddCircle} {k : ZMod p} :
+private lemma mem_discretization {A : Set UnitAddCircle} {k : ZMod p} :
     k ∈ discretization p A ↔ (gridArc p k ∩ A).Nonempty := by
   simp [discretization]
 
 /-- The arcs `gridArc p k` cover the circle. -/
-lemma exists_mem_gridArc (x : UnitAddCircle) : ∃ k : ZMod p, x ∈ gridArc p k := by
+private lemma exists_mem_gridArc (x : UnitAddCircle) : ∃ k : ZMod p, x ∈ gridArc p k := by
   induction x using QuotientAddGroup.induction_on with | H t => ?_
   have hp : (0 : ℝ) < p := by simpa using NeZero.pos p
   refine ⟨(round (t * p) : ℤ), ?_⟩
@@ -67,12 +67,12 @@ lemma exists_mem_gridArc (x : UnitAddCircle) : ∃ k : ZMod p, x ∈ gridArc p k
     abs_div, Nat.abs_cast, div_le_iff₀ hp, mul_inv, mul_assoc, inv_mul_cancel₀ hp.ne']
   simpa using abs_sub_round (t * p)
 
-lemma measureReal_gridArc_le (k : ZMod p) : volume.real (gridArc p k) ≤ (p : ℝ)⁻¹ := by
+private lemma measureReal_gridArc_le (k : ZMod p) : volume.real (gridArc p k) ≤ (p : ℝ)⁻¹ := by
   rw [gridArc, measureReal_def, AddCircle.volume_closedBall, ENNReal.toReal_ofReal (by positivity),
     mul_inv, ← mul_assoc, mul_inv_cancel₀ two_ne_zero, one_mul]
   exact min_le_right _ _
 
-lemma measureReal_biUnion_gridArc_le (S : Finset (ZMod p)) :
+private lemma measureReal_biUnion_gridArc_le (S : Finset (ZMod p)) :
     volume.real (⋃ k ∈ S, gridArc p k) ≤ #S / p := by
   grw [measureReal_biUnion_finset_le, sum_le_card_nsmul _ _ _ fun k _ ↦ measureReal_gridArc_le k]
   simp [div_eq_mul_inv]
@@ -96,14 +96,14 @@ lemma measureReal_biUnion_gridArc (S : Finset (ZMod p)) :
   linarith [(by simp [Measure.real] : volume.real (univ : Set UnitAddCircle) = 1)]
 
 /-- The arcs of the discretization of `A` cover `A`. -/
-lemma subset_biUnion_gridArc_discretization (A : Set UnitAddCircle) :
+private lemma subset_biUnion_gridArc_discretization (A : Set UnitAddCircle) :
     A ⊆ ⋃ k ∈ discretization p A, gridArc p k := by
   intro x hx
   obtain ⟨k, hk⟩ := exists_mem_gridArc (p := p) x
   exact mem_biUnion (mem_discretization.2 ⟨x, hk, hx⟩) hk
 
 /-- The arcs of the discretization of `A` lie in the closed `p⁻¹`-thickening of `A`. -/
-lemma biUnion_gridArc_discretization_subset (A : Set UnitAddCircle) :
+private lemma biUnion_gridArc_discretization_subset (A : Set UnitAddCircle) :
     ⋃ k ∈ discretization p A, gridArc p k ⊆ cthickening (p : ℝ)⁻¹ A := by
   simp only [iUnion_subset_iff]
   intro k hk y hy
@@ -113,20 +113,20 @@ lemma biUnion_gridArc_discretization_subset (A : Set UnitAddCircle) :
   linarith [dist_triangle_right y a (ZMod.toAddCircle k),
     (by ring : (2 * (p : ℝ))⁻¹ + (2 * (p : ℝ))⁻¹ = (p : ℝ)⁻¹)]
 
-lemma measureReal_le_card_discretization_div (A : Set UnitAddCircle) :
+private lemma measureReal_le_card_discretization_div (A : Set UnitAddCircle) :
     volume.real A ≤ #(discretization p A) / p :=
   measureReal_biUnion_gridArc (discretization p A) ▸
     measureReal_mono (subset_biUnion_gridArc_discretization A) (measure_ne_top _ _)
 
-lemma card_discretization_div_le_measureReal_cthickening (A : Set UnitAddCircle) :
+private lemma card_discretization_div_le_measureReal_cthickening (A : Set UnitAddCircle) :
     #(discretization p A) / p ≤ volume.real (cthickening (p : ℝ)⁻¹ A) :=
   measureReal_biUnion_gridArc (discretization p A) ▸
     measureReal_mono (biUnion_gridArc_discretization_subset A)
 
 /-- The arcs of `discretization p A + D` lie in the closed `2 * p⁻¹`-thickening of the translates
 of `A` by points `g k` of the arcs of `D`. -/
-lemma biUnion_gridArc_discretization_add_subset (A : Set UnitAddCircle) (D : Finset (ZMod p))
-    {g : ZMod p → UnitAddCircle} (hg : ∀ k ∈ D, g k ∈ gridArc p k) :
+private lemma biUnion_gridArc_discretization_add_subset (A : Set UnitAddCircle)
+    (D : Finset (ZMod p)) {g : ZMod p → UnitAddCircle} (hg : ∀ k ∈ D, g k ∈ gridArc p k) :
     ⋃ m ∈ discretization p A + D, gridArc p m ⊆ cthickening (2 * (p : ℝ)⁻¹) (A + ↑(D.image g)) := by
   classical
   simp only [iUnion_subset_iff, Finset.mem_add]
@@ -142,7 +142,7 @@ lemma biUnion_gridArc_discretization_add_subset (A : Set UnitAddCircle) (D : Fin
     dist_comm (ZMod.toAddCircle k) a, dist_comm (ZMod.toAddCircle d) (g d),
     (by ring : (2 * (p : ℝ))⁻¹ = (p : ℝ)⁻¹ / 2)]
 
-/-- **Transfer from `ZMod p` to the circle.** Suppose that every pair of sets in `ZMod p` in the
+/-- Transfer from `ZMod p` to the circle. Suppose that every pair of sets in `ZMod p` in the
 range of the theorem on sums in `ZMod p` has a set `D` of at most `c` translates with
 `#A + #B - 1 ≤ #(A + D)`. If the closed `p⁻¹`-thickenings of nonempty sets `A` and `B` in the
 circle satisfy `α * volume.real (cthickening p⁻¹ B) ≤ 2 * volume.real A` and have total measure at
@@ -173,12 +173,12 @@ lemma exists_finset_le_measureReal_cthickening_add {α β : ℝ} (hα : 0 ≤ α
   choose! g hg hgB using fun k (hk : k ∈ discretization p B) ↦ mem_discretization.1 hk
   refine ⟨D.image g, by simpa [Set.subset_def] using fun k hk ↦ hgB k (hDB hk),
     card_image_le.trans hDc, ?_⟩
-  refine le_trans ?_ (measureReal_mono (biUnion_gridArc_discretization_add_subset A D
-    fun k hk ↦ hg k (hDB hk)) (measure_ne_top _ _))
+  grw [← measureReal_mono (biUnion_gridArc_discretization_add_subset A D
+    fun k hk ↦ hg k (hDB hk)) (measure_ne_top _ _)]
   rw [measureReal_biUnion_gridArc, le_div_iff₀ hp, sub_mul, inv_mul_cancel₀ hp.ne']
   have hD' : (#(discretization p A) + #(discretization p B) : ℝ) ≤
       #(discretization p A + D) + 1 := by
-    exact_mod_cast (by omega : #(discretization p A) + #(discretization p B) ≤
+    exact_mod_cast (by grind : #(discretization p A) + #(discretization p B) ≤
       #(discretization p A + D) + 1)
   linarith
 

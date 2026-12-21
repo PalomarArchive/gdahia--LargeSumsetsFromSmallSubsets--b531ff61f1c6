@@ -11,15 +11,18 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
-
 # The almost-all Balog–Szemerédi–Gowers theorem, the arithmetic removal lemma and the cleanup lemma.
 [[require]]
 name = "AlmostAllBSG"
-path = "../AlmostAllBSG"
+git = "https://github.com/gdahia/AlmostAllBSG"
+rev = "main"
+
+# Required last: Lake lets later requires shadow earlier ones, so Mathlib's own manifest pins its
+# dependencies rather than the manifest of the repository above.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

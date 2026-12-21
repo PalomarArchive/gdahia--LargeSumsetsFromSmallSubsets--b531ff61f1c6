@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-public import Mathlib.Data.Int.Cast.Lemmas
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
@@ -65,7 +64,7 @@ lemma mem_add_singleton_iff_sub_mem {X : Finset G} {u b : G} : u ∈ X + {b} ↔
   · intro h
     exact ⟨u - b, h, sub_add_cancel u b⟩
 
-lemma add_three_eq_union (X : Finset G) (a b c : G) :
+private lemma add_three_eq_union (X : Finset G) (a b c : G) :
     X + {a, b, c} = X + {a} ∪ (X + {b}) ∪ (X + {c}) := by
   rw [insert_eq, insert_eq, add_union, add_union, union_assoc]
 
@@ -73,7 +72,7 @@ lemma mem_add_three_iff {X : Finset G} {u a b c : G} :
     u ∈ X + {a, b, c} ↔ u - a ∈ X ∨ u - b ∈ X ∨ u - c ∈ X := by
   simp only [add_three_eq_union, mem_union, mem_add_singleton_iff_sub_mem, or_assoc]
 
-lemma card_filter_add_singleton (P : G → Prop) [DecidablePred P] (X : Finset G) (b : G) :
+private lemma card_filter_add_singleton (P : G → Prop) [DecidablePred P] (X : Finset G) (b : G) :
     #{y ∈ X + {b} | P y} = #{x ∈ X | P (x + b)} := by
   rw [add_singleton_eq_image, filter_image, card_image_of_injective _ (add_left_injective b)]
 
@@ -94,15 +93,16 @@ lemma card_add_card_le_card_add_card_filter (P : G → Prop) [DecidablePred P] {
     refine union_subset hZV ?_
     intro y hy
     rw [mem_filter, mem_add_singleton_iff_sub_mem] at hy
-    simpa using hXV (y - b) hy.1 (by simpa using hy.2)
+    obtain ⟨hyX, hyP⟩ := hy
+    simpa using hXV (y - b) hyX (by simpa using hyP)
   have := card_le_card hV
   rw [card_union_of_disjoint (disjoint_left.2 (by grind))] at this
-  omega
+  grind
 
 /-- Adding a translate `X + {b}` to a set `Z` on which `P` holds adds every point `x + b` with
 `¬P (x + b)`. -/
-lemma card_add_card_le_card_union_add_singleton_add_card_filter (P : G → Prop) [DecidablePred P]
-    {Z : Finset G} (hZ : ∀ z ∈ Z, P z) (X : Finset G) (b : G) :
+private lemma card_add_card_le_card_union_add_singleton_add_card_filter (P : G → Prop)
+    [DecidablePred P] {Z : Finset G} (hZ : ∀ z ∈ Z, P z) (X : Finset G) (b : G) :
     #Z + #X ≤ #(Z ∪ (X + {b})) + #{x ∈ X | P (x + b)} := by
   refine card_add_card_le_card_add_card_filter P hZ subset_union_left ?_
   intro x _ _
@@ -111,7 +111,7 @@ lemma card_add_card_le_card_union_add_singleton_add_card_filter (P : G → Prop)
 omit [DecidableEq G] in
 /-- If `π` is injective on `B`, then for each `x` at most `#T` elements `b ∈ B` have
 `π (x + b) ∈ T`. -/
-lemma sum_card_filter_map_add_mem_le (π : G →+ H) {B : Finset G} (hπ : Set.InjOn π B)
+private lemma sum_card_filter_map_add_mem_le (π : G →+ H) {B : Finset G} (hπ : Set.InjOn π B)
     (X : Finset G) (T : Finset H) : ∑ b ∈ B, #{x ∈ X | π (x + b) ∈ T} ≤ #X * #T := by
   have := sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := B) (t := X)
     (fun b x ↦ π (x + b) ∈ T)
@@ -121,10 +121,13 @@ lemma sum_card_filter_map_add_mem_le (π : G →+ H) {B : Finset G} (hπ : Set.I
   intro x _
   apply card_le_card_of_injOn (π <| x + ·)
   · intro b hb
-    simpa using (mem_filter.1 hb).2
+    obtain ⟨-, hb⟩ := mem_filter.1 hb
+    simpa using hb
   · intro b hb c hc h
     simp only [map_add, add_right_inj] at h
-    exact hπ (mem_filter.1 hb).1 (mem_filter.1 hc).1 h
+    obtain ⟨hb, -⟩ := mem_filter.1 hb
+    obtain ⟨hc, -⟩ := mem_filter.1 hc
+    exact hπ hb hc h
 
 omit [DecidableEq H] in
 /-- For each `x`, at most `#T` elements `b ∈ B` have `x + b ∈ T`. -/
@@ -132,7 +135,7 @@ lemma sum_card_filter_add_mem_le (B X T : Finset G) :
     ∑ b ∈ B, #{x ∈ X | x + b ∈ T} ≤ #X * #T :=
   sum_card_filter_map_add_mem_le (AddMonoidHom.id G) (Set.injOn_id _) X T
 
-/-- **Two random translates.** If `π` is injective on `B`, then for `b₂, b₃` uniform in `B` the
+/-- Two random translates: if `π` is injective on `B`, then for `b₂, b₃` uniform in `B` the
 expected size of `X + {0, b₂, b₃}` is at least `#X * (3 - 3 * #(X.image π) / #B)`. -/
 lemma three_mul_sq_mul_le_sum_sum_card_add_of_injOn (π : G →+ H) {B : Finset G}
     (hπ : Set.InjOn π B) (X : Finset G) :
@@ -144,7 +147,7 @@ lemma three_mul_sq_mul_le_sum_sum_card_add_of_injOn (π : G →+ H) {B : Finset 
     have h₂ := card_add_card_le_card_union_add_singleton_add_card_filter
       (π · ∈ (X ∪ (X + {b₂})).image π) (Z := X ∪ (X + {b₂})) (by grind) X b₃
     rw [add_three_eq_union, singleton_zero, add_zero]
-    omega
+    grind
   have h₃ (b₂ : G) : ∑ b₃ ∈ B, #{x ∈ X | π (x + b₃) ∈ (X ∪ (X + {b₂})).image π} ≤
       #X * (2 * #(X.image π)) := by
     grw [sum_card_filter_map_add_mem_le π hπ, image_union, image_add, image_singleton, two_mul,
@@ -187,23 +190,23 @@ variable {H : Type*} [AddCommGroup H] [DecidableEq H]
 
 /-- In each residue class met by `X`, the largest element `z` of `X` gives a point `z + m` of
 `(X + {m}) \ X`. -/
-lemma card_image_le_card_add_singleton_sdiff (π : ℤ →+ H) {m : ℤ} (hm : 0 < m) (hπm : π m = 0)
-    (X : Finset ℤ) : #(X.image π) ≤ #((X + {m}) \ X) := by
+private lemma card_image_le_card_add_singleton_sdiff (π : ℤ →+ H) {m : ℤ} (hm : 0 < m)
+    (hπm : π m = 0) (X : Finset ℤ) : #(X.image π) ≤ #((X + {m}) \ X) := by
   refine (card_le_card ?_).trans (card_image_le (s := (X + {m}) \ X) (f := π))
   intro u hu
   obtain ⟨x, hx, rfl⟩ := mem_image.1 hu
   obtain ⟨z, hz, hmax⟩ := exists_max_image {y ∈ X | π y = π x} id ⟨x, by simp [hx]⟩
-  rw [mem_filter] at hz
-  refine mem_image.2 ⟨z + m, mem_sdiff.2 ⟨by simp [add_singleton_eq_image, hz.1], ?_⟩, ?_⟩
+  obtain ⟨hzX, hzπ⟩ := mem_filter.1 hz
+  refine mem_image.2 ⟨z + m, mem_sdiff.2 ⟨by simp [add_singleton_eq_image, hzX], ?_⟩, ?_⟩
   · intro h
-    have := hmax (z + m) (by simp [h, hπm, hz.2])
+    have := hmax (z + m) (by simp [h, hπm, hzπ])
     simp only [id_eq, add_le_iff_nonpos_right] at this
-    omega
-  · simp [hπm, hz.2]
+    grind
+  · simp [hπm, hzπ]
 
-/-- **One random translate**, for an additive map `π` with `π m = 0` that is injective on `B`. -/
-lemma card_mul_add_add_mul_sub_le_sum_card_add_of_map_eq_zero (π : ℤ →+ H) {m : ℤ} (hm : 0 < m)
-    (hπm : π m = 0) {B : Finset ℤ} (hπ : Set.InjOn π B) (X : Finset ℤ) :
+/-- One random translate, for an additive map `π` with `π m = 0` that is injective on `B`. -/
+private lemma card_mul_add_add_mul_sub_le_sum_card_add_of_map_eq_zero (π : ℤ →+ H) {m : ℤ}
+    (hm : 0 < m) (hπm : π m = 0) {B : Finset ℤ} (hπ : Set.InjOn π B) (X : Finset ℤ) :
     #B * (#X + #(X.image π)) + #X * (#B - #(X.image π)) ≤ ∑ b ∈ B, #(X + {0, b, m}) := by
   have key (b : ℤ) : #X + #(X.image π) ≤ #(X + {0, b, m}) ∧
       2 * #X + #(X.image π) ≤ #(X + {0, b, m}) + #{x ∈ X | π (x + b) ∈ X.image π} := by
@@ -218,9 +221,9 @@ lemma card_mul_add_add_mul_sub_le_sum_card_add_of_map_eq_zero (π : ℤ →+ H) 
       rw [← card_union_of_disjoint disjoint_sdiff, union_sdiff_self_eq_union]
     have := card_le_card (union_subset_left (subset_of_eq h₃))
     rw [h₀, h₃] at h₁
-    omega
-  have h₁ := sum_le_sum fun b (_ : b ∈ B) ↦ (key b).1
-  have h₂ := sum_le_sum fun b (_ : b ∈ B) ↦ (key b).2
+    grind
+  have h₁ := sum_le_sum fun b (_ : b ∈ B) ↦ (key b).left
+  have h₂ := sum_le_sum fun b (_ : b ∈ B) ↦ (key b).right
   have h₃ := sum_card_filter_map_add_mem_le π hπ X (X.image π)
   simp only [sum_add_distrib, sum_const, smul_eq_mul] at h₁ h₂
   obtain h | h := le_total #B #(X.image π)
@@ -233,11 +236,11 @@ lemma card_mul_add_add_mul_sub_le_sum_card_add_of_map_eq_zero (π : ℤ →+ H) 
 
 variable {m : ℕ} {B : Finset ℤ}
 
-lemma injOn_intCast_of_subset_Ico (hB : B ⊆ Ico 0 (m : ℤ)) :
+private lemma injOn_intCast_of_subset_Ico (hB : B ⊆ Ico 0 (m : ℤ)) :
     Set.InjOn (Int.castAddHom (ZMod m)) B :=
   (CharP.intCast_injOn_Ico (ZMod m) m).mono fun _ hb ↦ by simpa using hB hb
 
-/-- **The integer lemma, first bound.** Let `B ⊆ [0, m - 1]` and let `t` be the number of residue
+/-- The integer lemma, first bound. Let `B ⊆ [0, m - 1]` and let `t` be the number of residue
 classes modulo `m` met by `X`. For `b` uniform in `B`, the expected size of `X + {0, b, m}` is at
 least `#X + t + #X * max 0 (1 - t / #B)`. -/
 lemma card_mul_add_add_mul_sub_le_sum_card_add (hB : B ⊆ Ico 0 (m : ℤ)) (X : Finset ℤ) :
@@ -254,16 +257,16 @@ when `X` meets at least `#B` residue classes modulo `m`. -/
 lemma card_mul_add_card_le_sum_card_add (hB : B ⊆ Ico 0 (m : ℤ)) {X : Finset ℤ}
     (h : #B ≤ #X ∨ #B ≤ #(X.image ((↑) : ℤ → ZMod m))) :
     #B * (#X + #B) ≤ ∑ b ∈ B, #(X + {0, b, (m : ℤ)}) := by
-  refine le_trans ?_ (card_mul_add_add_mul_sub_le_sum_card_add hB X)
+  grw [← card_mul_add_add_mul_sub_le_sum_card_add hB X]
   obtain h' | h' := le_total #B #(X.image ((↑) : ℤ → ZMod m))
   · grw [← h']
-    omega
+    grind
   · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le h'
     rw [hd, Nat.add_sub_cancel_left]
     rw [hd] at h
     obtain h | h := h <;> nlinarith
 
-/-- **The integer lemma, second bound.** Let `B ⊆ [0, m - 1]` and let `t` be the number of
+/-- The integer lemma, second bound. Let `B ⊆ [0, m - 1]` and let `t` be the number of
 residue classes modulo `m` met by `X`. For `b₂, b₃` uniform in `B`, the expected size of
 `X + {0, b₂, b₃}` is at least `#X * (3 - 3 * t / #B)`. -/
 lemma three_mul_sq_mul_le_sum_sum_card_add (hB : B ⊆ Ico 0 (m : ℤ)) (X : Finset ℤ) :
@@ -287,9 +290,9 @@ lemma exists_le_card_add_three_of_subset_Icc {A : Finset ℤ} (hB : B ⊆ Icc 0 
     have := hB (mem_of_mem_erase hb)
     grind
   have hcard := card_erase_of_mem hBm
-  obtain ⟨b, hb, h⟩ := exists_le_of_card_mul_le_sum ⟨0, mem_erase.2 ⟨by omega, hB0⟩⟩
-    (card_mul_add_card_le_sum_card_add hB' (X := A) (.inl (by omega)))
-  exact ⟨0, hB0, b, mem_of_mem_erase hb, m, hBm, by omega⟩
+  obtain ⟨b, hb, h⟩ := exists_le_of_card_mul_le_sum ⟨0, mem_erase.2 ⟨by grind, hB0⟩⟩
+    (card_mul_add_card_le_sum_card_add hB' (X := A) (.inl (by grind)))
+  exact ⟨0, hB0, b, mem_of_mem_erase hb, m, hBm, by grind⟩
 
 end Int
 

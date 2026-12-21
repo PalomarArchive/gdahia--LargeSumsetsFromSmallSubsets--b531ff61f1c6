@@ -80,12 +80,12 @@ lemma exists_subset_two_mul_card_sub_one_le_card_add {A : Finset (ZMod p)} {b e 
   have := (Fact.out : p.Prime).two_le
   obtain ⟨V, hV, rfl⟩ := exists_subset_Icc_image_eq (c := 0)
     (hAL.trans (by simpa using arithProg_subset_image_Icc b e L))
-  rw [card_image_affine b he hV (by omega)] at hA ⊢
-  have hV₀ : V.Nonempty := card_pos.1 (by omega)
+  rw [card_image_affine b he hV (by grind)] at hA ⊢
+  have hV₀ : V.Nonempty := card_pos.1 (by grind)
   have hDV : {V.min' hV₀, V.max' hV₀} ⊆ V := by simp [insert_subset_iff, min'_mem, max'_mem]
   refine ⟨({V.min' hV₀, V.max' hV₀} : Finset ℤ).image fun z : ℤ ↦ b + (z : ZMod p) * e,
     image_subset_image hDV, card_image_le.trans card_le_two, ?_⟩
-  rw [card_image_add_image b b he hV (hDV.trans hV) (by omega)]
+  rw [card_image_add_image b b he hV (hDV.trans hV) (by grind)]
   exact two_mul_card_sub_one_le_card_add_min'_max' hV₀
 
 end LargeSumsetsFromSmallSubsets.FewTranslates

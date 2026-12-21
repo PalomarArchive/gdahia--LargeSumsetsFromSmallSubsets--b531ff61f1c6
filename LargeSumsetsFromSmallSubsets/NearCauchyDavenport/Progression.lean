@@ -10,7 +10,6 @@ public import Mathlib.Algebra.Order.Ring.Nat
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring.RingNF
 
 /-!
@@ -62,7 +61,7 @@ def arithProg (a d : R) (L : ℕ) : Finset R :=
 lemma mem_arithProg : u ∈ arithProg a d L ↔ ∃ i < L, a + i * d = u := by
   simp [arithProg]
 
-lemma add_mul_mem_arithProg {i : ℕ} (hi : i < L) : a + i * d ∈ arithProg a d L :=
+private lemma add_mul_mem_arithProg {i : ℕ} (hi : i < L) : a + i * d ∈ arithProg a d L :=
   mem_arithProg.2 ⟨i, hi, rfl⟩
 
 lemma card_arithProg_le (a d : R) (L : ℕ) : #(arithProg a d L) ≤ L :=
@@ -87,14 +86,15 @@ lemma arithProg_add_one (hL : L ≠ 0) :
   · rintro ⟨i, hi, rfl⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact Or.inl ⟨i, hi, rfl⟩
-    · refine Or.inr ⟨i - 1, by omega, ?_⟩
-      rw [Nat.cast_sub (by omega)]
+    · refine Or.inr ⟨i - 1, by grind, ?_⟩
+      rw [Nat.cast_sub (by grind)]
       ring
   · rintro (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)
-    · exact ⟨i, by omega, rfl⟩
-    · exact ⟨i + 1, by omega, by push_cast; ring⟩
+    · exact ⟨i, by grind, rfl⟩
+    · exact ⟨i + 1, by grind, by push_cast; ring⟩
 
-lemma image_arithProg (f : R →+* S) : (arithProg a d L).image f = arithProg (f a) (f d) L := by
+private lemma image_arithProg (f : R →+* S) :
+    (arithProg a d L).image f = arithProg (f a) (f d) L := by
   simp [arithProg, image_image, Function.comp_def]
 
 lemma image_add_mul_arithProg (c u : R) :
@@ -109,14 +109,14 @@ lemma arithProg_add_arithProg_subset :
   obtain ⟨_, hx, _, hy, rfl⟩ := mem_add.1 hu
   obtain ⟨i, hi, rfl⟩ := mem_arithProg.1 hx
   obtain ⟨j, hj, rfl⟩ := mem_arithProg.1 hy
-  exact mem_arithProg.2 ⟨i + j, by omega, by push_cast; ring⟩
+  exact mem_arithProg.2 ⟨i + j, by grind, by push_cast; ring⟩
 
-lemma neg_arithProg_subset : -arithProg a d L ⊆ arithProg (-a - (L - 1 : ℕ) * d) d L := by
+private lemma neg_arithProg_subset : -arithProg a d L ⊆ arithProg (-a - (L - 1 : ℕ) * d) d L := by
   intro u hu
   obtain ⟨_, hx, rfl⟩ := mem_neg.1 hu
   obtain ⟨i, hi, rfl⟩ := mem_arithProg.1 hx
-  refine mem_arithProg.2 ⟨L - 1 - i, by omega, ?_⟩
-  push_cast [Nat.cast_sub (by omega : i ≤ L - 1), Nat.cast_sub (by omega : 1 ≤ L)]
+  refine mem_arithProg.2 ⟨L - 1 - i, by grind, ?_⟩
+  push_cast [Nat.cast_sub (by grind : i ≤ L - 1), Nat.cast_sub (by grind : 1 ≤ L)]
   ring
 
 lemma arithProg_add_arithProg_sub_arithProg_subset :
@@ -126,7 +126,7 @@ lemma arithProg_add_arithProg_sub_arithProg_subset :
   convert (add_subset_add arithProg_add_arithProg_subset neg_arithProg_subset).trans
     arithProg_add_arithProg_subset using 2
   · ring
-  · omega
+  · grind
 
 end CommRing
 
@@ -134,7 +134,7 @@ section ZMod
 
 variable {p : ℕ} [Fact p.Prime]
 
-lemma natCast_mul_injOn {d : ZMod p} (hd : d ≠ 0) :
+private lemma natCast_mul_injOn {d : ZMod p} (hd : d ≠ 0) :
     Set.InjOn (fun i : ℕ ↦ (i : ZMod p) * d) (Set.Iio p) := by
   intro i hi j hj h
   have := congrArg ZMod.val (mul_right_cancel₀ hd h)
@@ -176,6 +176,54 @@ lemma eq_univ_of_card_union_le {B : Finset (ZMod p)} {d : ZMod p} (hd : d ≠ 0)
     union_eq_left.1 (eq_of_subset_of_card_le (s := B) subset_union_left h).symm
   exact eq_univ_of_add_singleton_eq hd hB (eq_of_subset_of_card_le hsub (card_add_singleton B d).ge)
 
+/-- If adding the translate `B + {d}` adds at most one point to `B`, then at most one point `u` of
+`B` has `u - d ∉ B`. -/
+private lemma card_sdiff_add_singleton_le_one {G : Type*} [AddGroup G] [DecidableEq G]
+    {B : Finset G} {d : G} (h : #(B ∪ (B + {d})) ≤ #B + 1) : #(B \ (B + {d})) ≤ 1 := by
+  have := card_union_add_card_inter B (B + {d})
+  have := card_sdiff_add_card_inter B (B + {d})
+  rw [card_add_singleton] at *
+  grind
+
+/-- A nonempty proper subset `B` of `ZMod p` has a point `a` with `a - d ∉ B`, where `d ≠ 0`. -/
+private lemma exists_mem_sub_notMem {B : Finset (ZMod p)} {d : ZMod p} (hd : d ≠ 0)
+    (hB : B.Nonempty) (hBu : B ≠ univ) : ∃ a ∈ B, a - d ∉ B := by
+  by_contra! hall
+  refine hBu (eq_univ_of_card_union_le (neg_ne_zero.2 hd) hB ?_)
+  refine card_le_card (union_subset subset_rfl ?_)
+  intro u hu
+  rw [mem_add_singleton_iff, sub_neg_eq_add] at hu
+  simpa using hall _ hu
+
+/-- If `a ∈ B` and `a - d ∉ B` is the only point of `B` with its predecessor outside `B`, then `B`
+lies in the progression from `a` up to a term `a + j * d ∉ B` with `j < p`. -/
+private lemma subset_arithProg_of_card_sdiff_le_one {B : Finset (ZMod p)} {a d : ZMod p} {j : ℕ}
+    (hd : d ≠ 0) (ha : a ∈ B) (had : a - d ∉ B) (hjB : a + j * d ∉ B)
+    (h : #(B \ (B + {d})) ≤ 1) : B ⊆ arithProg a d j := by
+  intro z hz
+  obtain ⟨i, hip, rfl⟩ := exists_lt_add_mul_eq a hd z
+  refine mem_arithProg.2 ⟨i, ?_, rfl⟩
+  by_contra! hji
+  classical
+  have hex : ∃ i', j < i' ∧ a + i' * d ∈ B :=
+    ⟨i, lt_of_le_of_ne hji (by rintro rfl; exact hjB hz), hz⟩
+  obtain ⟨hji', hi'B⟩ := Nat.find_spec hex
+  have hi'p : Nat.find hex < p := (Nat.find_min' hex ⟨by grind, hz⟩).trans_lt hip
+  have hprev : a + ((Nat.find hex - 1 : ℕ) : ZMod p) * d ∉ B := by
+    rcases Nat.lt_or_ge j (Nat.find hex - 1) with hlt | hle
+    · exact fun hmem ↦ Nat.find_min hex (by grind) ⟨hlt, hmem⟩
+    · rwa [(by grind : Nat.find hex - 1 = j)]
+  refine absurd h (not_le.2 (one_lt_card.2 ⟨a, ?_, a + Nat.find hex * d, ?_, ?_⟩))
+  · exact mem_sdiff.2 ⟨ha, by rwa [mem_add_singleton_iff]⟩
+  · refine mem_sdiff.2 ⟨hi'B, ?_⟩
+    rw [mem_add_singleton_iff]
+    push_cast [Nat.cast_sub (by grind : 1 ≤ Nat.find hex)] at hprev
+    convert hprev using 2
+    ring
+  · intro heq
+    have := natCast_mul_injOn hd (Fact.out : p.Prime).pos hi'p (by simpa using heq)
+    grind
+
 /-- **The run lemma.** A nonempty set `B` with `#(B ∪ (B + {d})) ≤ #B + 1`, where `d ≠ 0`, is an
 arithmetic progression of difference `d`. -/
 lemma exists_eq_arithProg_of_card_union_le {B : Finset (ZMod p)} {d : ZMod p} (hd : d ≠ 0)
@@ -184,73 +232,18 @@ lemma exists_eq_arithProg_of_card_union_le {B : Finset (ZMod p)} {d : ZMod p} (h
   · refine ⟨0, ?_⟩
     rw [hBu, card_univ, ZMod.card]
     exact (eq_univ_of_card _ (by rw [card_arithProg hd le_rfl, ZMod.card])).symm
-  have hsd : #(B \ (B + {d})) ≤ 1 := by
-    have := card_union_add_card_inter B (B + {d})
-    have := card_sdiff_add_card_inter B (B + {d})
-    rw [card_add_singleton] at *
-    omega
-  obtain ⟨a, ha, had⟩ : ∃ a ∈ B, a - d ∉ B := by
-    by_contra! hall
-    refine hBu (eq_univ_of_card_union_le (neg_ne_zero.2 hd) hB ?_)
-    refine card_le_card (union_subset subset_rfl ?_)
-    intro u hu
-    obtain ⟨b, hb, c, hc, rfl⟩ := mem_add.1 hu
-    rw [mem_singleton] at hc
-    subst hc
-    simpa [sub_eq_add_neg] using hall b hb
-  have hex : ∃ j : ℕ, a + j * d ∉ B := by
-    obtain ⟨y, hy⟩ := not_forall.1 fun h' ↦ hBu (eq_univ_of_forall h')
-    obtain ⟨i, -, rfl⟩ := exists_lt_add_mul_eq a hd y
-    exact ⟨i, by simpa using hy⟩
+  obtain ⟨a, ha, had⟩ := exists_mem_sub_notMem hd hB hBu
+  obtain ⟨y, hy⟩ := not_forall.1 fun h' ↦ hBu (eq_univ_of_forall h')
+  obtain ⟨i, hi, rfl⟩ := exists_lt_add_mul_eq a hd y
   classical
-  set j := Nat.find hex with hj
-  have hjB : a + j * d ∉ B := Nat.find_spec hex
-  have hlt : ∀ i < j, a + i * d ∈ B := fun i hi ↦ by simpa using Nat.find_min hex hi
-  have hjp : j < p := by
-    obtain ⟨y, hy⟩ := not_forall.1 fun h' ↦ hBu (eq_univ_of_forall h')
-    obtain ⟨i, hi, rfl⟩ := exists_lt_add_mul_eq a hd y
-    exact (Nat.find_min' hex hy).trans_lt hi
-  have hsub : B ⊆ arithProg a d j := by
-    intro z hz
-    obtain ⟨i, hip, rfl⟩ := exists_lt_add_mul_eq a hd z
-    rw [mem_arithProg]
-    refine ⟨i, ?_, rfl⟩
-    by_contra! hji
-    have hji' : j < i := lt_of_le_of_ne hji (by rintro rfl; exact hjB hz)
-    have hex' : ∃ i', j < i' ∧ a + i' * d ∈ B := ⟨i, hji', hz⟩
-    set i' := Nat.find hex' with hi'
-    obtain ⟨hji'', hi'B⟩ := Nat.find_spec hex'
-    have hi'i : i' ≤ i := Nat.find_min' hex' ⟨hji', hz⟩
-    have hprev : a + ((i' - 1 : ℕ) : ZMod p) * d ∉ B := by
-      rcases Nat.lt_or_ge j (i' - 1) with hlt' | hle
-      · intro hmem
-        exact Nat.find_min hex' (by omega : i' - 1 < i') ⟨hlt', hmem⟩
-      · rwa [(by omega : i' - 1 = j)]
-    have h2 : 2 ≤ #(B \ (B + {d})) := by
-      refine one_lt_card.2 ⟨a, ?_, a + i' * d, ?_, ?_⟩
-      · refine mem_sdiff.2 ⟨ha, fun hm ↦ had ?_⟩
-        obtain ⟨b, hb, c, hc, hbc⟩ := mem_add.1 hm
-        rw [mem_singleton] at hc
-        subst hc
-        rwa [← hbc, add_sub_cancel_right]
-      · refine mem_sdiff.2 ⟨hi'B, fun hm ↦ hprev ?_⟩
-        obtain ⟨b, hb, c, hc, hbc⟩ := mem_add.1 hm
-        rw [mem_singleton] at hc
-        subst hc
-        have : b = a + ((i' - 1 : ℕ) : ZMod p) * c := by
-          rw [Nat.cast_sub (by omega)]
-          linear_combination hbc
-        rwa [← this]
-      · intro heq
-        have := natCast_mul_injOn hd (Fact.out : p.Prime).pos (by omega : i' < p)
-          (by simpa using heq)
-        omega
-    omega
-  have hEq : B = arithProg a d j := by
-    refine eq_of_subset_of_card_le hsub (card_le_card ?_)
+  have hex : ∃ j : ℕ, a + j * d ∉ B := ⟨i, hy⟩
+  have hjp : Nat.find hex < p := (Nat.find_min' hex hy).trans_lt hi
+  have hEq : B = arithProg a d (Nat.find hex) := by
+    refine eq_of_subset_of_card_le (subset_arithProg_of_card_sdiff_le_one hd ha had
+      (Nat.find_spec hex) (card_sdiff_add_singleton_le_one h)) (card_le_card ?_)
     intro u hu
-    obtain ⟨i, hi, rfl⟩ := mem_arithProg.1 hu
-    exact hlt i hi
+    obtain ⟨k, hk, rfl⟩ := mem_arithProg.1 hu
+    simpa using Nat.find_min hex hk
   refine ⟨a, ?_⟩
   rw [hEq, card_arithProg hd hjp.le]
 

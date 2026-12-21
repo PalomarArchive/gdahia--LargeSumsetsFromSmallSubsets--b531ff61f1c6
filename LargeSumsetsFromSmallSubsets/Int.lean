@@ -51,25 +51,28 @@ theorem exists_le_card_add_three_of_card_le {A B : Finset ℤ} (hB : B.Nonempty)
 
 /-- A finite set of integers maps injectively to `ZMod p` when `p` exceeds twice the largest
 absolute value of its elements. -/
-lemma injOn_intCast_of_natAbs_le {s : Finset ℤ} {N p : ℕ} (hs : ∀ x ∈ s, x.natAbs ≤ N)
-    (hp : 2 * N < p) : Set.InjOn (fun x : ℤ ↦ (x : ZMod p)) s := by
+private lemma injOn_intCast_of_natAbs_le {s : Finset ℤ} {N p : ℕ}
+    (hs : ∀ x ∈ s, x.natAbs ≤ N) (hp : 2 * N < p) : Set.InjOn (fun x : ℤ ↦ (x : ZMod p)) s := by
   intro x hx y hy hxy
   rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at hxy
   have := hs x hx
   have := hs y hy
-  have := Int.eq_zero_of_abs_lt_dvd hxy (by rw [abs_lt]; omega)
-  omega
+  have := Int.eq_zero_of_abs_lt_dvd hxy (by grind [abs_lt])
+  grind
+
+/-- Some prime `p ≥ 2 * (#A + #B)` makes the reduction modulo `p` injective on `A ∪ B`. -/
+private lemma exists_prime_injOn_intCast (A B : Finset ℤ) :
+    ∃ p, p.Prime ∧ 2 * (#A + #B) ≤ p ∧ Set.InjOn (Int.castAddHom (ZMod p)) ↑(A ∪ B) := by
+  obtain ⟨p, hpN, hp⟩ := Nat.exists_infinite_primes (2 * (A ∪ B).sup Int.natAbs + 2 * (#A + #B) + 1)
+  exact ⟨p, hp, by grind, injOn_intCast_of_natAbs_le (fun x hx ↦ le_sup (f := Int.natAbs) hx)
+    (by grind)⟩
 
 /-- Theorem 2 when `#A < #B`: reduce `A` and `B` modulo a large prime and apply Theorem 4. -/
-lemma exists_subset_card_le_add_le_card_add_of_card_lt {α : ℝ} (hα : 0 < α) {A B : Finset ℤ}
-    (hAB : α * #B ≤ #A) (hAB' : #A < #B) :
+private lemma exists_subset_card_le_add_le_card_add_of_card_lt {α : ℝ} (hα : 0 < α)
+    {A B : Finset ℤ} (hAB : α * #B ≤ #A) (hAB' : #A < #B) :
     ∃ D ⊆ B, #D ≤ FewTranslates.c α (1 / 2) ∧ #A + #B - 1 ≤ #(A + D) := by
-  set N := (A ∪ B).sup Int.natAbs
-  have hN : ∀ x ∈ A ∪ B, x.natAbs ≤ N := fun x hx ↦ le_sup (f := Int.natAbs) hx
-  obtain ⟨p, hpN, hp⟩ := Nat.exists_infinite_primes (2 * N + 2 * (#A + #B) + 1)
+  obtain ⟨p, hp, hpAB, hinj⟩ := exists_prime_injOn_intCast A B
   have : Fact p.Prime := ⟨hp⟩
-  have hinj : Set.InjOn (Int.castAddHom (ZMod p)) ↑(A ∪ B) :=
-    injOn_intCast_of_natAbs_le (p := p) hN (by omega)
   have hA : #(A.image (Int.castAddHom (ZMod p))) = #A :=
     card_image_of_injOn (hinj.mono (coe_subset.2 subset_union_left))
   have hB : #(B.image (Int.castAddHom (ZMod p))) = #B :=
@@ -78,7 +81,7 @@ lemma exists_subset_card_le_add_le_card_add_of_card_lt {α : ℝ} (hα : 0 < α)
   have hα₁ : α ≤ 1 := by
     by_contra! h
     linarith [mul_le_mul_of_nonneg_right h.le (Nat.cast_nonneg (α := ℝ) #B)]
-  have : (2 * (#A + #B) : ℝ) ≤ p := by exact_mod_cast (by omega : 2 * (#A + #B) ≤ p)
+  have : (2 * (#A + #B) : ℝ) ≤ p := by exact_mod_cast hpAB
   obtain ⟨D', hD'B, hD', hAD'⟩ := exists_subset_card_le_add_le_card_add (p := p) hα
     (by norm_num : (0 : ℝ) < 1 / 2) (A := A.image (Int.castAddHom (ZMod p)))
     (B := B.image (Int.castAddHom (ZMod p))) (by rwa [hA, hB])
@@ -99,8 +102,7 @@ theorem exists_subset_card_le_add_le_card_add_of_mul_card_le_int {α : ℝ} (hα
   · obtain ⟨b₁, hb₁, b₂, hb₂, b₃, hb₃, h⟩ := exists_le_card_add_three_of_card_le hB hBA
     refine ⟨{b₁, b₂, b₃}, by grind [insert_subset_iff], ?_, h⟩
     grw [card_le_three]
-    rw [FewTranslates.c_eq]
-    omega
+    grind [FewTranslates.c_eq]
   exact exists_subset_card_le_add_le_card_add_of_card_lt hα hAB hAB'
 
 end LargeSumsetsFromSmallSubsets

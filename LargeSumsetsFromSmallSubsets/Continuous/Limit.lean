@@ -48,8 +48,8 @@ lemma tendsto_measureReal_cthickening_of_isCompact {X : Type*} [MetricSpace X] [
 
 /-- A finite set of at most `c` points is contained in the range of a tuple indexed by `Fin c`
 whose other values equal a given point. -/
-lemma exists_fin_subset_range_subset_insert {X : Type*} (E : Finset X) {c : ℕ} (hE : #E ≤ c)
-    (b : X) : ∃ x : Fin c → X, ↑E ⊆ range x ∧ range x ⊆ insert b ↑E := by
+private lemma exists_fin_subset_range_subset_insert {X : Type*} (E : Finset X) {c : ℕ}
+    (hE : #E ≤ c) (b : X) : ∃ x : Fin c → X, ↑E ⊆ range x ∧ range x ⊆ insert b ↑E := by
   refine ⟨Function.extend (Fin.castLE hE) (fun j ↦ (E.equivFin.symm j : X)) fun _ ↦ b, ?_, ?_⟩
   · intro e he
     exact ⟨Fin.castLE hE (E.equivFin ⟨e, he⟩), by simp [(Fin.castLE_injective hE).extend_apply]⟩
@@ -60,7 +60,8 @@ variable {G : Type*} [NormedAddCommGroup G]
 
 /-- Moving each point of a tuple `x` to the corresponding point of `y` moves `A + range x` by at
 most `dist x y`. -/
-lemma add_range_subset_cthickening_add_range {ι : Type*} [Fintype ι] (A : Set G) (x y : ι → G) :
+private lemma add_range_subset_cthickening_add_range {ι : Type*} [Fintype ι] (A : Set G)
+    (x y : ι → G) :
     A + range x ⊆ cthickening (dist x y) (A + range y) := by
   rintro _ ⟨a, ha, _, ⟨i, rfl⟩, rfl⟩
   apply mem_cthickening_of_dist_le _ (a + y i) _ _ (add_mem_add ha (mem_range_self i))

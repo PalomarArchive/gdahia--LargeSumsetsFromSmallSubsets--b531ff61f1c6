@@ -5,10 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Data.ZMod.Defs
 import LargeSumsetsFromSmallSubsets.ThreeTranslates.Residues
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Action.Defs
@@ -56,7 +54,7 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G] {E W : Finset G}
 
 /-- A point of `(E + {0, b₂, b₃}) ∩ (W + {0, b₂, b₃})` is `e + u = w + v` for two different
 summands `u, v` of `{0, b₂, b₃}`. -/
-lemma card_add_three_inter_le (hEW : Disjoint E W) (b₂ b₃ : G) :
+private lemma card_add_three_inter_le (hEW : Disjoint E W) (b₂ b₃ : G) :
     #((E + {0, b₂, b₃}) ∩ (W + {0, b₂, b₃})) ≤ #((W + {b₂}) ∩ E) + #((E + {b₂}) ∩ W) +
       (#((W + {b₃}) ∩ E) + #((E + {b₃}) ∩ W) + #((W + {b₃}) ∩ (E + {b₂})) +
         #((E + {b₃}) ∩ (W + {b₂}))) := by
@@ -70,10 +68,10 @@ lemma card_add_three_inter_le (hEW : Disjoint E W) (b₂ b₃ : G) :
   grw [card_le_card hsub, card_union_le, card_union_le, card_union_le, card_union_le,
     card_union_le]
 
-/-- **Two random translates of a sparse set.** If `E` and `W` are disjoint, then for `b₂, b₃`
+/-- Two random translates of a sparse set: if `E` and `W` are disjoint, then for `b₂, b₃`
 uniform in `B` the expected size of `(E + {0, b₂, b₃}) \ (W + {0, b₂, b₃})` is at least
 `#E * (3 - 3 * #E / #B - 6 * #W / #B)`. -/
-lemma three_mul_sq_mul_le_sum_sum_card_add_sdiff (hEW : Disjoint E W) (B : Finset G) :
+private lemma three_mul_sq_mul_le_sum_sum_card_add_sdiff (hEW : Disjoint E W) (B : Finset G) :
     3 * #B ^ 2 * #E ≤ ∑ b₂ ∈ B, ∑ b₃ ∈ B, #((E + {0, b₂, b₃}) \ (W + {0, b₂, b₃})) +
       3 * #B * #E ^ 2 + 6 * #B * #E * #W := by
   have hZb := three_mul_sq_mul_le_sum_sum_card_add_of_injOn (AddMonoidHom.id G) (B := B)
@@ -98,7 +96,7 @@ lemma three_mul_sq_mul_le_sum_sum_card_add_sdiff (hEW : Disjoint E W) (B : Finse
         #((W + {b₃}) ∩ (E + {b₂})) + #((E + {b₃}) ∩ (W + {b₂}))) := by
     rw [← card_sdiff_add_card_inter _ (W + {0, b₂, b₃})]
     grw [card_add_three_inter_le hEW]
-    omega
+    grind
   have h₄ (b₂ : G) : ∑ b₃ ∈ B, #(E + {0, b₂, b₃}) ≤
       ∑ b₃ ∈ B, #((E + {0, b₂, b₃}) \ (W + {0, b₂, b₃})) +
         #B * (#((W + {b₂}) ∩ E) + #((E + {b₂}) ∩ W)) + 4 * (#E * #W) := by
@@ -113,25 +111,25 @@ end Group
 
 variable {m : ℕ} {B E W X : Finset ℤ}
 
-/-- **Choice of a window.** Split `[0, 4 * m - 1]` into four windows of length `m`, and take a
+/-- Choice of a window. Split `[0, 4 * m - 1]` into four windows of length `m`, and take a
 window with at most `#E / 4` points of `E`. The points of `E` left of the window, moved by `m`, and
 the points of `E` right of the window form a set `Y ⊆ [m, 4 * m - 1]` with `3 * #E ≤ 4 * #Y`. -/
-lemma exists_subset_Ico_three_mul_card_le_four_mul_card (hm : m ≠ 0)
+private lemma exists_subset_Ico_three_mul_card_le_four_mul_card (hm : m ≠ 0)
     (hE : E ⊆ Ico 0 (4 * m : ℤ)) :
     ∃ Y ⊆ E ∪ (E + {(m : ℤ)}), Y ⊆ Ico (m : ℤ) (4 * m) ∧ 3 * #E ≤ 4 * #Y ∧ #Y ≤ #E := by
-  have hm' : (0 : ℤ) < m := by omega
+  have hm' : (0 : ℤ) < m := by grind
   obtain ⟨k, hk, hkE⟩ : ∃ k ∈ Ico (0 : ℤ) 4, 4 * #{e ∈ E | e / m = k} ≤ #E := by
     refine exists_le_of_sum_le (by simp) ?_
     rw [← mul_sum, ← card_eq_sum_card_fiberwise, sum_const, Int.card_Ico, smul_eq_mul]
     · simp [mul_comm]
     · intro e he
-      have := mem_Ico.1 (hE he)
-      exact mem_Ico.2 ⟨Int.ediv_nonneg this.1 hm'.le, (Int.ediv_lt_iff_lt_mul hm').2 this.2⟩
+      obtain ⟨he₀, he₁⟩ := mem_Ico.1 (hE he)
+      exact mem_Ico.2 ⟨Int.ediv_nonneg he₀ hm'.le, (Int.ediv_lt_iff_lt_mul hm').2 he₁⟩
   rw [mem_Ico] at hk
   have hL (e : ℤ) : e / m < k ↔ e < k * m := Int.ediv_lt_iff_lt_mul hm'
   have hR (e : ℤ) : k < e / m ↔ (k + 1) * m ≤ e := by
     rw [← Int.le_ediv_iff_mul_le hm']
-    omega
+    grind
   have hk₁ : 0 ≤ k * m := by nlinarith
   have hk₂ : k * m ≤ 3 * m := by nlinarith
   have hpart : #{e ∈ E | e / m < k} + #{e ∈ E | e / m = k} + #{e ∈ E | k < e / m} = #E := by
@@ -153,12 +151,12 @@ lemma exists_subset_Ico_three_mul_card_le_four_mul_card (hm : m ≠ 0)
     rw [mem_Ico]
     obtain ⟨hy, hy'⟩ | ⟨hy, hy'⟩ := hy <;> have := mem_Ico.1 (hE hy) <;> constructor <;> linarith
   · rw [card_union_of_disjoint hdisj, card_add_singleton]
-    omega
+    grind
 
-/-- **One random translate of the middle part.** Let `E ⊆ [0, 4 * m - 1]` and
+/-- One random translate of the middle part. Let `E ⊆ [0, 4 * m - 1]` and
 `W ⊆ [-m, -1] ∪ [4 * m, 5 * m - 1]`. For `b` uniform in `B ⊆ [0, m - 1]`, the expected size of
 `(E + {0, b, m}) \ (W + {0, b, m})` is at least `(7 / 4 - (#E + #W) / #B) * #E`. -/
-lemma seven_mul_card_mul_card_le_four_mul_sum_card_add_sdiff (hm : m ≠ 0)
+private lemma seven_mul_card_mul_card_le_four_mul_sum_card_add_sdiff (hm : m ≠ 0)
     (hB : B ⊆ Ico 0 (m : ℤ)) (hE : E ⊆ Ico 0 (4 * m : ℤ))
     (hW : W ⊆ Ico (-m : ℤ) 0 ∪ Ico (4 * m : ℤ) (5 * m)) :
     7 * #B * #E ≤
@@ -189,15 +187,13 @@ lemma seven_mul_card_mul_card_le_four_mul_sum_card_add_sdiff (hm : m ≠ 0)
   have h₁ := sum_le_sum key
   have h₂ := sum_card_filter_add_mem_le B E (Y ∪ W.image fun w ↦ if w < 0 then w + m else w)
   simp only [sum_add_distrib, sum_const, smul_eq_mul] at h₁
-  have := Nat.mul_le_mul_left #B hY₁
-  have := Nat.mul_le_mul_left #E hT
-  nlinarith
+  nlinarith [Nat.mul_le_mul_left #B hY₁, Nat.mul_le_mul_left #E hT]
 
-/-- **Cases 1 and 2 of the cutting lemma.** If `#B + 4 * (#E + #W) ≤ 4 * t`, where `t` is the
+/-- Cases 1 and 2 of the cutting lemma: if `#B + 4 * (#E + #W) ≤ 4 * t`, where `t` is the
 number of residue classes modulo `m` met by `X`, then for `b` uniform in `B ⊆ [0, m - 1]` the
 expected value of `#(X + {0, b, m}) + #((E + {0, b, m}) \ (W + {0, b, m}))` is at least
 `#X + #E + #B`. -/
-lemma card_mul_le_sum_card_add_add_card_add_sdiff (hm : m ≠ 0) (hB : B ⊆ Ico 0 (m : ℤ))
+private lemma card_mul_le_sum_card_add_add_card_add_sdiff (hm : m ≠ 0) (hB : B ⊆ Ico 0 (m : ℤ))
     (hE : E ⊆ Ico 0 (4 * m : ℤ)) (hW : W ⊆ Ico (-m : ℤ) 0 ∪ Ico (4 * m : ℤ) (5 * m))
     (hBA : #B < #X + #E) (hs : 12 * (#E + #W) ≤ #B)
     (ht : #B + 4 * (#E + #W) ≤ 4 * #(X.image ((↑) : ℤ → ZMod m))) :
@@ -210,17 +206,18 @@ lemma card_mul_le_sum_card_add_add_card_add_sdiff (hm : m ≠ 0) (hB : B ⊆ Ico
   · have := card_mul_add_card_le_sum_card_add hB h
     nlinarith
   push Not at h
+  obtain ⟨hX, hXm⟩ := h
   have hZa := card_mul_add_add_mul_sub_le_sum_card_add hB X
-  zify [h.2.le] at hZa hc hs' ht hBA hs h ⊢
-  nlinarith [mul_nonneg (sub_nonneg.2 ht) (sub_nonneg.2 h.1.le),
+  zify [hXm.le] at hZa hc hs' ht hBA hs hX hXm ⊢
+  nlinarith [mul_nonneg (sub_nonneg.2 ht) (sub_nonneg.2 hX.le),
     mul_nonneg (sub_nonneg.2 (by linarith : 4 * ((#E : ℤ) + #W) ≤ 3 * #B))
       (sub_nonneg.2 hBA.le)]
 
-/-- **Case 3 of the cutting lemma.** If `4 * t < #B + 4 * (#E + #W)`, where `t` is the number of
+/-- Case 3 of the cutting lemma: if `4 * t < #B + 4 * (#E + #W)`, where `t` is the number of
 residue classes modulo `m` met by `X`, then for `b₂, b₃` uniform in `B ⊆ [0, m - 1]` the expected
 value of `#(X + {0, b₂, b₃}) + #((E + {0, b₂, b₃}) \ (W + {0, b₂, b₃}))` is at least
 `#X + #E + #B`. -/
-lemma card_sq_mul_le_sum_sum_card_add_add_card_add_sdiff (hB : B ⊆ Ico 0 (m : ℤ))
+private lemma card_sq_mul_le_sum_sum_card_add_add_card_add_sdiff (hB : B ⊆ Ico 0 (m : ℤ))
     (hEW : Disjoint E W) (hBA : #B < #X + #E) (hs : 12 * (#E + #W) ≤ #B)
     (ht : 4 * #(X.image ((↑) : ℤ → ZMod m)) < #B + 4 * (#E + #W)) :
     #B ^ 2 * (#X + #E + #B) ≤ ∑ b₂ ∈ B, ∑ b₃ ∈ B,
@@ -230,12 +227,10 @@ lemma card_sq_mul_le_sum_sum_card_add_add_card_add_sdiff (hB : B ⊆ Ico 0 (m : 
   simp only [sum_add_distrib]
   have h₁ : 3 * #X * #(X.image ((↑) : ℤ → ZMod m)) ≤ #B * #X := by nlinarith
   have h₂ : 2 * (3 * #E ^ 2 + 6 * #E * #W) ≤ #B * #E := by nlinarith
-  have h₃ := Nat.mul_le_mul_left #B h₁
-  have h₄ := Nat.mul_le_mul_left #B h₂
-  have h₅ := Nat.mul_le_mul_left (#B ^ 2) hBA.le
-  nlinarith
+  nlinarith [Nat.mul_le_mul_left #B h₁, Nat.mul_le_mul_left #B h₂,
+    Nat.mul_le_mul_left (#B ^ 2) hBA.le]
 
-/-- **The cutting lemma in the integers.** Let `B ⊆ [0, m]` contain `0` and `m`, let
+/-- The cutting lemma in the integers. Let `B ⊆ [0, m]` contain `0` and `m`, let
 `E ⊆ [0, 4 * m - 1]` and `W ⊆ [-m, -1] ∪ [4 * m, 5 * m - 1]` with `12 * (#E + #W) ≤ #B - 1`, and
 let `#B ≤ #X + #E`. Then some `b₁, b₂, b₃ ∈ B` have
 `#X + #E + #B - 1 ≤ #(X + B') + #((E + B') \ (W + B'))` for `B' = {b₁, b₂, b₃}`. -/
@@ -250,7 +245,7 @@ lemma exists_le_card_add_three_add_card_sdiff (hm : m ≠ 0) (hB : B ⊆ Icc 0 (
     have := hB (mem_of_mem_erase hb)
     grind
   have hcard := card_erase_of_mem hBm
-  have hne : (B.erase (m : ℤ)).Nonempty := ⟨0, mem_erase.2 ⟨by omega, hB0⟩⟩
+  have hne : (B.erase (m : ℤ)).Nonempty := ⟨0, mem_erase.2 ⟨by grind, hB0⟩⟩
   have hEW : Disjoint E W := by
     rw [disjoint_left]
     intro e he hw
@@ -259,14 +254,14 @@ lemma exists_le_card_add_three_add_card_sdiff (hm : m ≠ 0) (hB : B ⊆ Icc 0 (
     grind
   have hBA' : #(B.erase (m : ℤ)) < #X + #E := by
     have := card_pos.2 ⟨0, hB0⟩
-    omega
-  have hs' : 12 * (#E + #W) ≤ #(B.erase (m : ℤ)) := by omega
+    grind
+  have hs' : 12 * (#E + #W) ≤ #(B.erase (m : ℤ)) := by grind
   by_cases ht : 4 * #(X.image ((↑) : ℤ → ZMod m)) < #(B.erase (m : ℤ)) + 4 * (#E + #W)
   · obtain ⟨b₂, hb₂, b₃, hb₃, h⟩ := exists_le_of_card_sq_mul_le_sum_sum hne
       (card_sq_mul_le_sum_sum_card_add_add_card_add_sdiff hB' hEW hBA' hs' ht)
-    exact ⟨0, hB0, b₂, mem_of_mem_erase hb₂, b₃, mem_of_mem_erase hb₃, by omega⟩
+    exact ⟨0, hB0, b₂, mem_of_mem_erase hb₂, b₃, mem_of_mem_erase hb₃, by grind⟩
   · obtain ⟨b, hb, h⟩ := exists_le_of_card_mul_le_sum hne
-      (card_mul_le_sum_card_add_add_card_add_sdiff hm hB' hE hW hBA' hs' (by omega))
-    exact ⟨0, hB0, b, mem_of_mem_erase hb, m, hBm, by omega⟩
+      (card_mul_le_sum_card_add_add_card_add_sdiff hm hB' hE hW hBA' hs' (by grind))
+    exact ⟨0, hB0, b, mem_of_mem_erase hb, m, hBm, by grind⟩
 
 end LargeSumsetsFromSmallSubsets.ThreeTranslates

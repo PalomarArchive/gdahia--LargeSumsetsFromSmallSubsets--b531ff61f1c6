@@ -107,7 +107,7 @@ theorem exists_subset_min_le_expectCardAdd (hK : 1 ≤ K) (hε : 0 < ε) (hε₁
   refine ⟨A', hA', B', hB', ?_, ?_, ?_⟩
   · nlinarith [sub_mul_le_card_of_card_sdiff_le hA' hAd]
   · nlinarith [sub_mul_le_card_of_card_sdiff_le hB' hBd]
-  · refine (min_le_left _ _).trans ((min_le_left _ _).trans ?_)
+  · grw [min_le_left, min_le_left]
     have hm := min_le_left (#A : ℝ) #B
     have := one_sub_half_mul_le hε (by linarith) (by linarith) (by nlinarith) hS
     nlinarith [Nat.cast_nonneg (α := ℝ) #(A' + B')]
@@ -138,7 +138,7 @@ theorem exists_subset_min_le_expectCardAdd_subset (hK : 1 ≤ K) (hε : 0 < ε) 
   have hNm : (1 - ε / 2) * min (#A : ℝ) #B ≤ min (#X : ℝ) #Y := by
     rw [mul_min_of_nonneg _ _ (by linarith)]
     exact min_le_min hX hY
-  refine (min_le_left _ _).trans ((min_le_left _ _).trans ?_)
+  grw [min_le_left, min_le_left]
   exact one_sub_mul_le_of_min_le hK hε hε₁ hNm
     (min_le_min (by exact_mod_cast card_le_card hXA) (by exact_mod_cast card_le_card hYB))
     ((min_le_left _ _).trans hXE) (not_le.1 hE) (by positivity)
@@ -150,10 +150,7 @@ Theorems 8 and 8'. -/
 private lemma min_le_of_max_min {a x y E : ℝ} (ha : 0 ≤ a) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : min (min ((1 - min ε (1 / 2)) * a) (max K 1 * x)) (max K 1 * y) ≤ E) :
     min (min ((1 - ε) * a) (K * x)) (K * y) ≤ E := by
-  refine le_trans (min_le_min (min_le_min ?_ ?_) ?_) h
-  · exact mul_le_mul_of_nonneg_right (by linarith [min_le_left ε (1 / 2)]) ha
-  · exact mul_le_mul_of_nonneg_right (le_max_left _ _) hx
-  · exact mul_le_mul_of_nonneg_right (le_max_left _ _) hy
+  grw [← h, min_le_left ε (1 / 2), ← le_max_left K 1]
 
 /-- **Theorem 8** of Bollobás, Leader and Tiba. For all `K` and `ε > 0` there is `c` such that
 for all finite nonempty subsets `A` and `B` of an abelian group there are `A' ⊆ A` and `B' ⊆ B`

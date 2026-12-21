@@ -48,7 +48,7 @@ namespace LargeSumsetsFromSmallSubsets
 `k`. -/
 def periodization (A : Set ℝ) (m : ℝ) : Set ℝ := ⋃ k : ℤ, (· + k * m) ⁻¹' A
 
-lemma mem_periodization {A : Set ℝ} {m x : ℝ} :
+private lemma mem_periodization {A : Set ℝ} {m x : ℝ} :
     x ∈ periodization A m ↔ ∃ k : ℤ, x + k * m ∈ A := by
   simp [periodization]
 
@@ -56,15 +56,16 @@ lemma _root_.MeasurableSet.periodization {A : Set ℝ} (hA : MeasurableSet A) (m
     MeasurableSet (periodization A m) :=
   .iUnion fun _ ↦ measurable_add_const _ hA
 
-lemma subset_periodization (A : Set ℝ) (m : ℝ) : A ⊆ periodization A m :=
+private lemma subset_periodization (A : Set ℝ) (m : ℝ) : A ⊆ periodization A m :=
   fun _ hx ↦ mem_periodization.2 ⟨0, by simpa⟩
 
-lemma add_singleton_subset_periodization (A : Set ℝ) (m : ℝ) : A + {m} ⊆ periodization A m := by
+private lemma add_singleton_subset_periodization (A : Set ℝ) (m : ℝ) :
+    A + {m} ⊆ periodization A m := by
   rintro _ ⟨a, ha, _, rfl, rfl⟩
   exact mem_periodization.2 ⟨-1, by simpa⟩
 
 /-- The periodization with period `m` is invariant under translation by multiples of `m`. -/
-lemma preimage_vadd_periodization (A : Set ℝ) (m : ℝ) (g : AddSubgroup.zmultiples m) :
+private lemma preimage_vadd_periodization (A : Set ℝ) (m : ℝ) (g : AddSubgroup.zmultiples m) :
     (g +ᵥ ·) ⁻¹' periodization A m = periodization A m := by
   obtain ⟨_, j, rfl⟩ := g
   ext x
@@ -74,7 +75,7 @@ lemma preimage_vadd_periodization (A : Set ℝ) (m : ℝ) (g : AddSubgroup.zmult
 
 /-- If `A` is bounded and `m > 0`, then every residue class modulo `m` met by `A` has a largest
 point in `A`. -/
-lemma exists_add_mul_mem_add_one_mul_notMem {A : Set ℝ} (hA : IsBounded A) {m x : ℝ}
+private lemma exists_add_mul_mem_add_one_mul_notMem {A : Set ℝ} (hA : IsBounded A) {m x : ℝ}
     (hm : 0 < m) (hx : x ∈ periodization A m) :
     ∃ k : ℤ, x + k * m ∈ A ∧ x + (k + 1) * m ∉ A := by
   obtain ⟨R, hR⟩ := hA.bddAbove
@@ -90,7 +91,8 @@ lemma exists_add_mul_mem_add_one_mul_notMem {A : Set ℝ} (hA : IsBounded A) {m 
 
 /-- If `A` is bounded and `m > 0`, then every point of the periodization of `A` is a translate by
 a multiple of `m` of a point of `(A + {m}) \ A`. -/
-lemma periodization_subset_iUnion_vadd {A : Set ℝ} (hA : IsBounded A) {m : ℝ} (hm : 0 < m) :
+private lemma periodization_subset_iUnion_vadd {A : Set ℝ} (hA : IsBounded A) {m : ℝ}
+    (hm : 0 < m) :
     periodization A m ⊆ ⋃ g : AddSubgroup.zmultiples m, g +ᵥ ((A + {m}) \ A) := by
   intro x hx
   obtain ⟨k, hk, hk'⟩ := exists_add_mul_mem_add_one_mul_notMem hA hm hx
@@ -99,7 +101,7 @@ lemma periodization_subset_iUnion_vadd {A : Set ℝ} (hA : IsBounded A) {m : ℝ
   · simp [vadd_eq_add]
     ring
 
-/-- **Step 1.** If `A` is bounded and `m > 0`, then the periodization of `A` has measure at most
+/-- Step 1: if `A` is bounded and `m > 0`, then the periodization of `A` has measure at most
 `volume ((A + {m}) \ A)` in `Ioc 0 m`. -/
 lemma volume_periodization_inter_Ioc_le {A : Set ℝ} (hA : IsBounded A) {m : ℝ} (hm : 0 < m) :
     volume (periodization A m ∩ Ioc 0 m) ≤ volume ((A + {m}) \ A) := by
@@ -110,7 +112,7 @@ lemma volume_periodization_inter_Ioc_le {A : Set ℝ} (hA : IsBounded A) {m : �
   exact measure_iUnion_le _
 
 /-- The periodization with period `m` has the same measure in every interval of length `m`. -/
-lemma volume_Icc_inter_preimage_periodization {A : Set ℝ} (hA : MeasurableSet A) {m : ℝ}
+private lemma volume_Icc_inter_preimage_periodization {A : Set ℝ} (hA : MeasurableSet A) {m : ℝ}
     (hm : 0 < m) (a : ℝ) :
     volume (Icc 0 m ∩ (a + ·) ⁻¹' periodization A m) = volume (periodization A m ∩ Ioc 0 m) := by
   rw [← measure_congr (Ioc_ae_eq_Icc.inter .rfl),
@@ -122,15 +124,15 @@ lemma volume_Icc_inter_preimage_periodization {A : Set ℝ} (hA : MeasurableSet 
 
 /-- If `B ⊆ Icc 0 m`, then all but at most `volume (periodization A m ∩ Ioc 0 m)` of `B` is sent
 outside the periodization of `A` by `b ↦ a + b`. -/
-lemma volume_sub_le_volume_sdiff_preimage_periodization {A B : Set ℝ} (hA : MeasurableSet A)
-    {m : ℝ} (hm : 0 < m) (hBm : B ⊆ Icc 0 m) (a : ℝ) :
+private lemma volume_sub_le_volume_sdiff_preimage_periodization {A B : Set ℝ}
+    (hA : MeasurableSet A) {m : ℝ} (hm : 0 < m) (hBm : B ⊆ Icc 0 m) (a : ℝ) :
     volume B - volume (periodization A m ∩ Ioc 0 m) ≤
       volume (B \ (a + ·) ⁻¹' periodization A m) := by
   rw [tsub_le_iff_right, ← volume_Icc_inter_preimage_periodization hA hm a, add_comm]
   grw [← hBm]
   exact measure_le_inter_add_sdiff _ _ _
 
-lemma volume_add_singleton_sdiff (A C : Set ℝ) (b : ℝ) :
+private lemma volume_add_singleton_sdiff (A C : Set ℝ) (b : ℝ) :
     volume ((A + {b}) \ C) = volume (A \ (· + b) ⁻¹' C) := by
   rw [← measure_preimage_add_right volume (-b) (A \ _), add_singleton, image_add_right,
     preimage_sdiff]
@@ -138,14 +140,14 @@ lemma volume_add_singleton_sdiff (A C : Set ℝ) (b : ℝ) :
   ext
   simp
 
-/-- **Step 2.** If `B ⊆ Icc 0 m`, then on average over `b ∈ B` the translate `A + {b}` has
+/-- Step 2: if `B ⊆ Icc 0 m`, then on average over `b ∈ B` the translate `A + {b}` has
 measure at least `(volume B - volume (periodization A m ∩ Ioc 0 m)) * volume A / volume B`
 outside the periodization of `A`. -/
 lemma volume_sub_mul_le_setLIntegral_volume_sdiff_periodization {A B : Set ℝ}
     (hA : MeasurableSet A) (hB : MeasurableSet B) {m : ℝ} (hm : 0 < m) (hBm : B ⊆ Icc 0 m) :
     (volume B - volume (periodization A m ∩ Ioc 0 m)) * volume A ≤
       ∫⁻ b in B, volume ((A + {b}) \ periodization A m) := by
-  have hE : MeasurableSet {p : ℝ × ℝ | p.1 + p.2 ∉ periodization A m} :=
+  have hE : MeasurableSet {(a, b) : ℝ × ℝ | a + b ∉ periodization A m} :=
     ((hA.periodization m).preimage measurable_add).compl
   calc (volume B - volume (periodization A m ∩ Ioc 0 m)) * volume A
       = ∫⁻ _ in A, (volume B - volume (periodization A m ∩ Ioc 0 m)) :=
@@ -154,7 +156,7 @@ lemma volume_sub_mul_le_setLIntegral_volume_sdiff_periodization {A B : Set ℝ}
         gcongr with a
         rw [Measure.restrict_apply' hB, inter_comm _ B]
         exact volume_sub_le_volume_sdiff_preimage_periodization hA hm hBm a
-    _ = ((volume.restrict A).prod (volume.restrict B)) {p | p.1 + p.2 ∉ periodization A m} :=
+    _ = ((volume.restrict A).prod (volume.restrict B)) {(a, b) | a + b ∉ periodization A m} :=
         (Measure.prod_apply hE).symm
     _ = ∫⁻ b in B, volume.restrict A {a | a + b ∉ periodization A m} := Measure.prod_apply_symm hE
     _ = ∫⁻ b in B, volume ((A + {b}) \ periodization A m) := by
@@ -162,7 +164,7 @@ lemma volume_sub_mul_le_setLIntegral_volume_sdiff_periodization {A B : Set ℝ}
         rw [Measure.restrict_apply' hA, inter_comm, volume_add_singleton_sdiff]
         rfl
 
-/-- **Step 3.** The sets `A`, `(A + {m}) \ A` and `(A + {b}) \ periodization A m` are disjoint
+/-- Step 3: the sets `A`, `(A + {m}) \ A` and `(A + {b}) \ periodization A m` are disjoint
 parts of `A + {0, b, m}`. -/
 lemma volume_add_volume_sdiff_add_volume_sdiff_periodization_le {A : Set ℝ}
     (hA : MeasurableSet A) (m b : ℝ) :
