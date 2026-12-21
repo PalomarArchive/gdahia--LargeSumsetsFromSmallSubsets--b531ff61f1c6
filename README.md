@@ -9,128 +9,103 @@ subsets*](simplified_proofs.tex), which explains where they differ from the pape
 
 ## Results
 
-**Theorem 1** (`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd`, Theorem 8 of the
-paper). Let $A$ and $B$ be finite nonempty subsets of an abelian group, $K \ge 1$ and
-$0 < \varepsilon \le 1/2$. Then there are $A' \subseteq A$ and $B' \subseteq B$ with
-$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
-$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ such that
+For a finite set $Y$, $\mathbb{E}\left\lvert X + \lbrace b_1, \dots, b_c\rbrace\right\rvert$ denotes
+the expected size of $X + \lbrace b_1, \dots, b_c\rbrace$ for points $b_1, \dots, b_c$ chosen
+independently and uniformly at random from $Y$.
 
-$$F_c(A, B) \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
-\ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace, \qquad
-c = \mathcal{C}(K, \varepsilon, \varepsilon/4),$$
+**Theorem 1** (`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd`,
+Theorem 8 of the paper). Let $K$ be real and $\varepsilon > 0$. Then there is $c$ such that for all
+finite nonempty subsets $A$ and $B$ of an abelian group there are $A' \subseteq A$ and
+$B' \subseteq B$ with $\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$
+and $\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ and
 
-where $F_c(X, Y)$ is the expected size of $X + \lbrace b_1, \dots, b_c\rbrace$ for points
-$b_1, \dots, b_c$ chosen independently and uniformly at random from $Y$,
+$$\mathbb{E}\left\lvert A + \lbrace b_1, \dots, b_c\rbrace\right\rvert \ge
+\min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace,$$
 
-$$\mathcal{C}(K, \varepsilon, \eta) = \left\lceil \frac{4K}{\Delta(2K, \eta)}
-\log \frac{4}{\varepsilon} \right\rceil, \qquad
-\Delta(L, \eta) = \min\left\lbrace\frac{\eta}{16},\ \frac{1}{4}\thinspace
-R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace,$$
+where $b_1, \dots, b_c$ are chosen from $B$.
 
-$R(K, \varepsilon) = \tau(\varepsilon / (36 (1 + K)^2)) / 2$, and $\tau$ is the bound
-`SimpleGraph.triangleRemovalBound` of the triangle removal lemma in Mathlib. In Lean these are
-`C`, `AlmostAllBSG.delta` and `AlmostAllBSG.ArithmeticRemoval.removalConst`; the last two come
-from the AlmostAllBSG library.
-
-**Theorem 2** (`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset`, Theorem 8'
-of the paper). Under the hypotheses of Theorem 1, there are $A' \subseteq A$ and $B' \subseteq B$
+**Theorem 2**
+(`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset`, Theorem 8'
+of the paper). Let $K$ be real and $\varepsilon > 0$. Then there is $c$ such that for all finite
+nonempty subsets $A$ and $B$ of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$
 with $\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
-$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ such that
-
-$$F_c(A', B') \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
-\ K\left\lvert A'\right\rvert,\ K\left\lvert B'\right\rvert\rbrace, \qquad
-c = \mathcal{C}\left(K, \varepsilon, \frac{\varepsilon^2}{100K}\right).$$
-
-**Theorem 3** (`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd`). Let
-$K$ be real and $\varepsilon > 0$. Then there is $c$ such that for all finite nonempty subsets $A$
-and $B$ of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$ with
-$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
 $\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ and
 
-$$F_c(A, B) \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
-\ K\left\lvert A\right\rvert,\ K\left\lvert B\right\rvert\rbrace.$$
+$$\mathbb{E}\left\lvert A' + \lbrace b_1, \dots, b_c\rbrace\right\rvert \ge
+\min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
+\ K\left\lvert A'\right\rvert,\ K\left\lvert B'\right\rvert\rbrace,$$
 
-This is Theorem 8 as stated in the paper.
+where $b_1, \dots, b_c$ are chosen from $B'$.
 
-**Theorem 4**
-(`LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset`). Let $K$ be
-real and $\varepsilon > 0$. Then there is $c$ such that for all finite nonempty subsets $A$ and $B$
-of an abelian group there are $A' \subseteq A$ and $B' \subseteq B$ with
-$\left\lvert A'\right\rvert \ge (1 - \varepsilon)\left\lvert A\right\rvert$ and
-$\left\lvert B'\right\rvert \ge (1 - \varepsilon)\left\lvert B\right\rvert$ and
+The library also proves both theorems with an explicit $c$, as
+`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd` and
+`LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset`.
 
-$$F_c(A', B') \ge \min\lbrace(1 - \varepsilon)\left\lvert A' + B'\right\rvert,
-\ K\left\lvert A'\right\rvert,\ K\left\lvert B'\right\rvert\rbrace.$$
-
-This is Theorem 8' as stated in the paper.
-
-The almost-all Balog–Szemerédi–Gowers theorem behind Theorems 1 to 4, with the modulus
-$\Delta(L, \eta)$, comes from the [AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG) library
+The almost-all Balog–Szemerédi–Gowers theorem behind Theorems 1 and 2 comes from the
+[AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG) library
 (`AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le`), together with the arithmetic
 removal lemma in a set of small doubling and the cleanup lemma it rests on. That library states and
 certifies these results itself.
 
-In the rest of this section, $p$ is a prime.
+In the rest of this section, $p$ is a prime, and the $c$ and $\varepsilon$ that a theorem provides
+depend only on the parameters it names before them, not on $p$ or on the sets. The Lean theorems
+give $c$ and $\varepsilon$ explicitly.
 
-**Theorem 5** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add`, Theorem 4 of
-the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with
+**Theorem 3** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add`, Theorem 4 of
+the paper). Let $\alpha, \beta > 0$. Then there is $c$ such that for all
+$A, B \subseteq \mathbb{Z}\_p$ with
 $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$,
 $\alpha \left\lvert A\right\rvert \le \left\lvert B\right\rvert$ and
-$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$. Then there is
-$D \subseteq B$ with $\left\lvert D\right\rvert \le c(\alpha, \beta)$ and
-
-$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1,$$
-
-where
-
-$$c(\alpha, \beta) = \mathcal{C}\left(\frac{4}{\alpha}, \mu, \frac{\alpha \mu^2}{400}\right) +
-\left\lceil \frac{64}{\alpha} \right\rceil^2 + 2 \left\lceil \frac{32}{\alpha\beta} \right\rceil +
-11, \qquad \mu = \frac{\alpha\thinspace \varepsilon(\beta)}{100}, \qquad
-\varepsilon(\beta) = \frac{\beta}{10^7}.$$
-
-In Lean these are `FewTranslates.c` and `FewTranslates.epsilon`.
-
-**Theorem 6** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq`,
-Theorem 3 of the paper). Let $A, B \subseteq \mathbb{Z}\_p$ with
-$\left\lvert A\right\rvert = \left\lvert B\right\rvert$ and $3\left\lvert B\right\rvert \le p$. Then
-there is $D \subseteq B$ with $\left\lvert D\right\rvert \le c(1, 1/3)$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$ there is $D \subseteq B$
+with $\left\lvert D\right\rvert \le c$ and
 
 $$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 7**
+**Theorem 4** (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq`,
+Theorem 3 of the paper). There is $c$ such that for all $A, B \subseteq \mathbb{Z}\_p$ with
+$\left\lvert A\right\rvert = \left\lvert B\right\rvert$ and $3\left\lvert B\right\rvert \le p$ there
+is $D \subseteq B$ with $\left\lvert D\right\rvert \le c$ and
+
+$$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
+
+**Theorem 5**
 (`LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card`, Theorem 7 of
-the paper). Let $\alpha, \beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with
+the paper). Let $\alpha, \beta > 0$. Then there are $c$ and $\varepsilon > 0$ such that the
+following holds. Let $A, B \subseteq \mathbb{Z}\_p$ with
 $\left\lvert A\right\rvert, \left\lvert B\right\rvert \ge 2$,
 $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$,
 $\alpha \left\lvert A\right\rvert \le \left\lvert B\right\rvert$ and
 $\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$, and let $r$ be an integer
-with $r \le \alpha\thinspace \varepsilon(\beta) \left\lvert B\right\rvert$. If every $D \subseteq B$
-with $\left\lvert D\right\rvert \le c(\alpha, \beta)$ has
+with $r \le \varepsilon \left\lvert B\right\rvert$. If every $D \subseteq B$ with
+$\left\lvert D\right\rvert \le c$ has
 
 $$\left\lvert A + D\right\rvert \le \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1 + r,$$
 
 then $B$ lies in an arithmetic progression of $\left\lvert B\right\rvert + r$ terms.
 
-**Theorem 8**
+**Theorem 6**
 (`LargeSumsetsFromSmallSubsets.two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset`, Theorem
-9 of the paper). Let $\beta > 0$, let $d \ge 0$ be an integer and let $A \subseteq \mathbb{Z}\_p$
-with $2\left\lvert A\right\rvert \le (1 - \beta) p$ and
-$c(1, \beta)\thinspace d + 1 \le \varepsilon(\beta) \left\lvert A\right\rvert$. Suppose that for
-each $a \in A$ a set $F(a)$ of at most $d$ elements is forbidden. Then
+9 of the paper). Let $\beta > 0$. Then there are $c$ and $\varepsilon > 0$ such that the following
+holds. Let $d \ge 0$ be an integer and let $A \subseteq \mathbb{Z}\_p$ with
+$2\left\lvert A\right\rvert \le (1 - \beta) p$ and
+$c d + 1 \le \varepsilon \left\lvert A\right\rvert$. Suppose that for each $a \in A$ a set $F(a)$ of
+at most $d$ elements is forbidden. Then
 
 $$\left\lvert \lbrace a + b : a, b \in A,\ b \notin F(a)\rbrace\right\rvert \ge
 2\left\lvert A\right\rvert - 1 - 2d.$$
 
-**Theorem 9** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le`, Theorem 5 of
-the paper). Let $\beta > 0$ and let $A, B \subseteq \mathbb{Z}\_p$ with $B$ nonempty,
-$2 \cdot 10^7 \left\lvert B\right\rvert \le \beta \left\lvert A\right\rvert$ and
-$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$. Then there are
+**Theorem 7** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_mul_card_le`, Theorem 5 of
+the paper). Let $\beta > 0$. Then there is $\varepsilon > 0$ such that for all
+$A, B \subseteq \mathbb{Z}\_p$ with $B$ nonempty,
+$\left\lvert B\right\rvert \le \varepsilon \left\lvert A\right\rvert$ and
+$\left\lvert A\right\rvert + \left\lvert B\right\rvert \le (1 - \beta) p$ there are
 $b_1, b_2, b_3 \in B$ with
 
 $$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
 \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 10** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range`, Theorem 6
+**Theorem 8** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_eq_image_range`, Theorem 6
 of the paper). Let $B = \lbrace x, x + 1, \dots, x + n - 1\rbrace \subseteq \mathbb{Z}\_p$ with
 $n \ge 1$, and let $A \subseteq \mathbb{Z}\_p$ with
 $\left\lvert B\right\rvert \le \left\lvert A\right\rvert$ and $72\left\lvert A\right\rvert \le p$.
@@ -139,22 +114,22 @@ Then there are $b_1, b_2, b_3 \in B$ with
 $$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
 \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 11** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le`, Theorem 1 of
+**Theorem 9** (`LargeSumsetsFromSmallSubsets.exists_le_card_add_three_of_card_le`, Theorem 1 of
 the paper). Let $A$ and $B$ be finite subsets of $\mathbb{Z}$ with $B$ nonempty and
 $\left\lvert B\right\rvert \le \left\lvert A\right\rvert$. Then there are $b_1, b_2, b_3 \in B$ with
 
 $$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
 \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 12**
+**Theorem 10**
 (`LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int`, Theorem 2
-of the paper). Let $\alpha > 0$ and let $A$ and $B$ be finite subsets of $\mathbb{Z}$ with $B$
-nonempty and $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$. Then there is
-$D \subseteq B$ with $\left\lvert D\right\rvert \le c(\alpha, 1/2)$ and
+of the paper). Let $\alpha > 0$. Then there is $c$ such that for all finite subsets $A$ and $B$ of
+$\mathbb{Z}$ with $B$ nonempty and $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$
+there is $D \subseteq B$ with $\left\lvert D\right\rvert \le c$ and
 
 $$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
-**Theorem 13** (`LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le`, Corollary 10
+**Theorem 11** (`LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le`, Corollary 10
 of the paper). Let $A \subseteq \mathbb{R}$ be bounded and measurable and $B \subseteq \mathbb{R}$
 compact and nonempty, with $\left\lvert B\right\rvert \le \left\lvert A\right\rvert$ for the
 Lebesgue measure. Then there are $b_1, b_2, b_3 \in B$ with
@@ -162,13 +137,12 @@ Lebesgue measure. Then there are $b_1, b_2, b_3 \in B$ with
 $$\left\lvert A + \lbrace b_1, b_2, b_3\rbrace\right\rvert \ge
 \left\lvert A\right\rvert + \left\lvert B\right\rvert.$$
 
-**Theorem 14** (`LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add`, Corollary 11 of the
-paper). Let $\alpha, \beta > 0$ and let $A$ and $B$ be compact subsets of the circle
-$\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with $B$ nonempty,
+**Theorem 12** (`LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add`, Corollary 11 of the
+paper). Let $\alpha, \beta > 0$. Then there is $c$ such that for all compact subsets $A$ and $B$ of
+the circle $\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with $B$ nonempty,
 $\alpha \left\lvert B\right\rvert \le \left\lvert A\right\rvert$ and
 $\left\lvert A\right\rvert + \left\lvert B\right\rvert \le 1 - \beta$ for the Haar probability
-measure. Then there is a finite $D \subseteq B$ with
-$\left\lvert D\right\rvert \le c(\min(\alpha/2, \beta/(4 \cdot 10^7)), \beta/2)$ and
+measure there is a finite $D \subseteq B$ with $\left\lvert D\right\rvert \le c$ and
 
 $$\left\lvert A + D\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert.$$
 
@@ -180,10 +154,10 @@ with a prime, by the library theorems.
 
 | Files in `LargeSumsetsFromSmallSubsets/` | Contents |
 | --- | --- |
-| `Sampling.lean` | The expected size $F_c(X, Y)$ as a sum over $X + Y$ of the probability that a sum is seen, and the bounds on popular and unpopular sums |
-| `PopularSums.lean` | $\mathcal{C}(K, \varepsilon, \eta)$ and the application of the almost-all Balog–Szemerédi–Gowers theorem to the popular sums |
-| `Potential.lean` | The minimization of a capped sumset size with a deletion penalty, used for Theorem 2 |
-| `AbelianGroup.lean` | Theorems 1, 2, 3 and 4 |
+| `Sampling.lean` | The expected size of $X + \lbrace b_1, \dots, b_c\rbrace$ as a sum over $X + Y$ of the probability that a sum is seen, and the bounds on popular and unpopular sums |
+| `PopularSums.lean` | The number of translates and the application of the almost-all Balog–Szemerédi–Gowers theorem to the popular sums |
+| `Potential.lean` | The minimization of a capped sumset size with a deletion penalty, used for the explicit form of Theorem 2 |
+| `AbelianGroup.lean` | Theorems 1 and 2, and their explicit forms |
 | `NearCauchyDavenport/Progression.lean` | Arithmetic progressions in a commutative ring and the run lemma in $\mathbb{Z}\_p$ |
 | `NearCauchyDavenport/Atom.lean` | Atoms of a set in a finite abelian group |
 | `NearCauchyDavenport/Vosper.lean` | Atoms in $\mathbb{Z}\_p$ and Vosper's theorem |
@@ -194,25 +168,25 @@ with a prime, by the library theorems.
 | `NearCauchyDavenport/Rectification.lean` | Rectification of a sparse set with doubling close to two |
 | `NearCauchyDavenport/Transfer.lean` | Transferring the direction of a progression |
 | `NearCauchyDavenport.lean` | Near equality in the Cauchy–Davenport theorem |
-| `FewTranslates/Approximation.lean` | Approximation of $A$ and $B$ by progressions from one application of Theorem 2 |
+| `FewTranslates/Approximation.lean` | Approximation of $A$ and $B$ by progressions from one application of the explicit form of Theorem 2 |
 | `FewTranslates/ResidueClass.lean` | Sums of a set of integers with residue classes |
 | `FewTranslates/ThreeBlocks.lean` | Sums of sets of integers close to intervals |
 | `FewTranslates/Exterior.lean` | Sums falling outside the sum of two intervals |
 | `FewTranslates/NearInterval.lean` | Sums with sets of residues close to progressions |
-| `FewTranslates/RestrictedSum.lean` | The counting steps of Theorem 8 |
+| `FewTranslates/RestrictedSum.lean` | The counting steps of Theorem 6 |
 | `ThreeTranslates/Residues.lean` | Sums of a set of integers with three translates, counted by residue classes |
 | `ThreeTranslates/Window.lean` | The sparse window lemma in the integers |
 | `ThreeTranslates/Cutting.lean` | The sparse window lemma in $\mathbb{Z}\_p$ |
 | `ThreeTranslates/DifferenceSet.lean` | Translates of a set and the difference set lemma |
 | `ThreeTranslates/SparseInterval.lean` | The sparse interval lemma |
-| `ThreeTranslates/Structure.lean` | The reduction of Theorem 9 to the sparse window lemma |
-| `ZMod.lean` | $\varepsilon(\beta)$, $c(\alpha, \beta)$ and Theorems 5 to 10 |
-| `Int.lean` | Theorems 11 and 12 |
+| `ThreeTranslates/Structure.lean` | The reduction of Theorem 7 to the sparse window lemma |
+| `ZMod.lean` | The explicit constants of Theorems 3 to 8, and those theorems |
+| `Int.lean` | Theorems 9 and 10 |
 | `Continuous/Periodization.lean` | The periodization of a set of reals |
-| `Real.lean` | Theorem 13 |
+| `Real.lean` | Theorem 11 |
 | `Continuous/Discretization.lean` | Discretization of sets in the circle by arcs of length $1/p$ |
 | `Continuous/Limit.lean` | Limits of thickened translates of compact sets |
-| `AddCircle.lean` | Theorem 14 |
+| `AddCircle.lean` | Theorem 12 |
 
 [formalization.yaml](formalization.yaml) records the sources, the differences from them, the scope,
 and the use of AI coding agents.
@@ -237,10 +211,11 @@ statements, with the expected `sorry` warnings.
 `Mathlib.Combinatorics.SimpleGraph.Triangle.Removal` and
 `Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic`. It repeats the definitions
 `AlmostAllBSG.ArithmeticRemoval.removalConst` and `AlmostAllBSG.delta` of the AlmostAllBSG library
-and the library definitions of `C`, `FewTranslates.epsilon` and `FewTranslates.c`, writes $F_c$ as a
-`Finset.expect`, the progression of Theorem 7 and the interval of Theorem 10 as images of a range,
-and the restricted sumset of Theorem 8 as the image of a filtered product. It states Theorems 1 to
-14 as `exists_subset_min_le_expectCardAdd'`, `exists_subset_min_le_expectCardAdd_subset'`,
+and the library definitions of `C`, `FewTranslates.epsilon` and `FewTranslates.c`, writes the
+expected size as a `Finset.expect`, the progression of Theorem 5 and the interval of Theorem 8 as
+images of a range, and the restricted sumset of Theorem 6 as the image of a filtered product. It
+states the explicit forms of Theorems 1 and 2 as `exists_subset_min_le_expectCardAdd'` and
+`exists_subset_min_le_expectCardAdd_subset'`, and Theorems 1 to 12 as
 `exists_forall_exists_subset_min_le_expectCardAdd'`,
 `exists_forall_exists_subset_min_le_expectCardAdd_subset'`,
 `exists_subset_card_le_add_le_card_add'`, `exists_subset_card_le_add_le_card_add_of_card_eq'`,
@@ -248,8 +223,9 @@ and the restricted sumset of Theorem 8 as the image of a filtered product. It st
 `two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset'`,
 `exists_le_card_add_three_of_mul_card_le'`, `exists_le_card_add_three_of_eq_image_range'`,
 `exists_le_card_add_three_of_card_le'`, `exists_subset_card_le_add_le_card_add_of_mul_card_le_int'`,
-`exists_le_volume_add_three_of_volume_le'` and `exists_finset_le_volume_add'` with `sorry`. The
-measures of Theorems 13 and 14 are `MeasureTheory.volume` on `ℝ` and on `UnitAddCircle`.
+`exists_le_volume_add_three_of_volume_le'` and `exists_finset_le_volume_add'`, all with `sorry`;
+Theorems 3 to 12 are stated there with explicit constants. The measures of Theorems 11 and 12 are
+`MeasureTheory.volume` on `ℝ` and on `UnitAddCircle`.
 `comparator.json` names these theorems, `LargeSumsetsFromSmallSubsetsPalomar.Challenge` and
 `LargeSumsetsFromSmallSubsetsPalomar.Solution` as the modules to compare, and `propext`,
 `Classical.choice` and `Quot.sound` as the permitted axioms. The two modules sit in
