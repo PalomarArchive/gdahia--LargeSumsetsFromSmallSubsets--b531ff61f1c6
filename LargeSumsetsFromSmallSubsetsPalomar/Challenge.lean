@@ -41,18 +41,15 @@ namespace AlmostAllBSG
 namespace ArithmeticRemoval
 
 /-- The threshold of the arithmetic removal lemma of the `AlmostAllBSG` library. It is a fixed
-multiple of the triangle removal bound. The numerals are natural numbers, so that the definition
-contains no proofs. -/
+multiple of the triangle removal bound. -/
 noncomputable def removalConst (K ε : ℝ) : ℝ :=
-  SimpleGraph.triangleRemovalBound (ε / ((36 : ℕ) * (1 + K) ^ 2)) / (2 : ℕ)
+  SimpleGraph.triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2
 
 end ArithmeticRemoval
 
-/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)` of the `AlmostAllBSG` library. The
-numerals are natural numbers, so that the definition contains no proofs. -/
+/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)` of the `AlmostAllBSG` library. -/
 noncomputable def delta (L η : ℝ) : ℝ :=
-  min (η / (16 : ℕ)) (ArithmeticRemoval.removalConst ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7)
-    (η / ((8 : ℕ) * L ^ 3)) / (4 : ℕ))
+  min (η / 16) (ArithmeticRemoval.removalConst (16 * (4 * L ^ 3) ^ 7) (η / (8 * L ^ 3)) / 4)
 
 end AlmostAllBSG
 
