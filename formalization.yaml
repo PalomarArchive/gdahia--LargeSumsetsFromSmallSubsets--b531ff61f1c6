@@ -4,17 +4,8 @@ version: "v0.4"
 project:
   name: "Large sumsets from small subsets"
   description: >-
-    Lean 4 formalization of all the main results of Bollobás, Leader and Tiba, Large sumsets from
-    small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1.
-    Theorem 8 is proved in abelian groups. For K real and ε > 0 there is c such that for all
-    finite nonempty sets A and B there are A' ⊆ A and B' ⊆ B containing all but an ε proportion of
-    A and B for which c random points b₁, …, b_c of B satisfy
-    E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|).
-    The project also proves the other results of Section 1 of the paper: Theorems 1 and 2 in Z,
-    Theorems 3 to 7 in Z_p (for instance, for α, β > 0 there is c such that if α|B| ≤ |A|,
-    α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c points has
-    |A + D| ≥ |A| + |B| - 1), Theorem 9 on restricted sums in Z_p, Corollary 10 in R and
-    Corollary 11 in the circle.
+    Lean 4 formalization of the results in Section 1 of Bollobás, Leader and Tiba, Large sumsets
+    from small subsets, Israel J. Math. 268 (2025), 253-314.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -37,11 +28,10 @@ sources:
     relationship: "formalizes"
     note: >-
       Posted at https://arxiv.org/abs/2204.07559 and published in Israel J. Math. 268 (2025),
-      253-314. The project proves Theorem 8 for finite subsets of an abelian group. The paper
-      derives it from the almost-all Balog–Szemerédi–Gowers theorem, its Theorem 12, by an
-      iteration. The Lean proof follows the write-up below instead. The project also proves
-      the other results of Section 1: Theorems 3, 4 and 7, on few translates in Z_p, following
-      the write-up's replacement of Section 6; Theorems 1, 5 and 6, on three translates, through
+      253-314. The paper derives Theorem 8 from the almost-all Balog–Szemerédi–Gowers theorem,
+      its Theorem 12, by an iteration. The Lean proof follows the write-up below instead. The
+      project also proves the other results of Section 1: Theorems 3, 4 and 7, on few translates
+      in Z_p, following the write-up's replacement of Section 6; Theorems 1, 5 and 6, on three translates, through
       the write-up's lemma on residue classes and sparse window lemma; Theorem 2 by reduction
       modulo a large prime and Theorem 4; Theorem 9 from Theorem 7 as in the paper; Corollary 10
       by a periodization argument in R instead of a reduction to Theorem 1; and Corollary 11 by a
@@ -122,10 +112,10 @@ related_formalizations:
 
 status:
   scope: >-
-    The project proves Theorem 8 of Bollobás, Leader and Tiba for finite subsets of an abelian
-    group with an explicit number of translates. The almost-all Balog–Szemerédi–Gowers theorem
-    with an explicit modulus that it uses, with the arithmetic removal lemma and the cleanup lemma
-    behind it, comes from the AlmostAllBSG library.
+    The project proves Theorem 8 of Bollobás, Leader and Tiba with an explicit number of
+    translates. The almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus that it
+    uses, with the arithmetic removal lemma and the cleanup lemma behind it, comes from the
+    AlmostAllBSG library.
     The project also proves the other results of Section 1 of the paper with explicit constants:
     Theorems 1 and 2 in Z, Theorems 3 to 7 and 9 in Z_p, Corollary 10 in R and Corollary 11 in the
     circle, together with the stability result for the Cauchy–Davenport theorem they use. Results
@@ -257,9 +247,12 @@ fidelity:
     uses c = c(min(α/2, β/(4·10^7)), β/2).
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia reviewed all the statements in
+    LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean for correctness and for matching the paper.
 
 alignment:
   namespace: "LargeSumsetsFromSmallSubsets"
