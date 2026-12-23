@@ -3,9 +3,6 @@
   "solution_module": "LargeSumsetsFromSmallSubsetsPalomar.Solution",
   "theorem_names": [
     "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd'",
-    "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset'",
-    "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd'",
-    "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset'",
     "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add'",
     "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_card_eq'",
     "LargeSumsetsFromSmallSubsets.exists_subset_arithProg_of_forall_card_add_le_mul_card'",

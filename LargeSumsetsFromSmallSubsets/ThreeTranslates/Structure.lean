@@ -135,7 +135,7 @@ private lemma exists_affine_image_subset_image_range_of_card_sub_lt {B : Finset 
       B.image (fun x ↦ u * x + v) ⊆ (range (m + 1)).image (fun i : ℕ ↦ (i : ZMod p)) ∧
       0 ∈ B.image (fun x ↦ u * x + v) ∧ (m : ZMod p) ∈ B.image (fun x ↦ u * x + v) ∧
       20 * (m + 1) ≤ 21 * #B := by
-  have hε : epsilon (1 / 2) (1 / 20) = 1 / 10 ^ 6 := by norm_num [epsilon]
+  have hε : ε₀ (1 / 2) (1 / 20) = 1 / 10 ^ 6 := by norm_num [ε₀]
   have hBp' : (4 * #B : ℝ) ≤ p := by exact_mod_cast hBp
   obtain ⟨a, -, d, L, -, hd, hBP, -, hholes, -⟩ :=
     exists_subset_arithProg_of_card_add_le (β := 1 / 2) (γ := 1 / 20) (by norm_num) (by norm_num)

@@ -23,7 +23,7 @@ Theorems 27, 3, 4, 5, 6, 7 and 9 of Bollobás, Leader and Tiba, *Large sumsets f
 subsets*.
 Let `A, B ⊆ ZMod p` with `α * #B ≤ #A`, `α * #A ≤ #B` and `#A + #B ≤ (1 - β) * p`. If every set
 `D ⊆ B` of at most `c α β` points has `#(A + D) ≤ #A + #B - 1 + r`, where
-`r ≤ epsilon β * min #A #B`, then `B` lies in a progression of `#B + r` terms. In particular some
+`r ≤ ε₀ β * min #A #B`, then `B` lies in a progression of `#B + r` terms. In particular some
 `D ⊆ B` of at most `c α β` points has `#(A + D) ≥ #A + #B - 1`. If `A` is large and at most `d`
 partners are forbidden for each `a ∈ A`, then the restricted sumset of `A` has at least
 `2 * #A - 1 - 2 * d` points. Three points of `B` suffice when `B` is much smaller than `A`
@@ -32,7 +32,7 @@ is an interval and `A` is small (Theorem 6, from the cutting lemma and averaging
 
 ## Main definitions
 
-* `LargeSumsetsFromSmallSubsets.FewTranslates.epsilon`: the constant `ε = β / 10 ^ 7`.
+* `LargeSumsetsFromSmallSubsets.FewTranslates.ε₀`: the constant `ε = β / 10 ^ 7`.
 * `LargeSumsetsFromSmallSubsets.FewTranslates.c`: the number of points `c(α, β)`.
 
 ## Main statements
@@ -62,27 +62,48 @@ namespace FewTranslates
 
 /-- The constant `ε = β / 10 ^ 7` of Theorem 27 of Bollobás, Leader and Tiba. It depends only on
 `β`. The numerals are natural numbers, so that the definition contains no proofs. -/
-noncomputable def epsilon (β : ℝ) : ℝ := β / (10 : ℕ) ^ 7
+noncomputable def ε₀ (β : ℝ) : ℝ := β / (10 : ℕ) ^ 7
 
-private lemma epsilon_eq (β : ℝ) : epsilon β = β / 10 ^ 7 := by
-  simp [epsilon]
+private lemma ε₀_eq (β : ℝ) : ε₀ β = β / 10 ^ 7 := by
+  simp [ε₀]
 
-lemma epsilon_pos {β : ℝ} (hβ : 0 < β) : 0 < epsilon β := by
-  rw [epsilon_eq]
+lemma ε₀_pos {β : ℝ} (hβ : 0 < β) : 0 < ε₀ β := by
+  rw [ε₀_eq]
   positivity
 
-/-- The number `c(α, β)` of points of Theorem 27 of Bollobás, Leader and Tiba: one more than the
-number of translates of Theorem 8' for `K = 4 / α` and `μ = α * epsilon β / 100`, plus the
-number of points used for sets close to progressions. -/
-noncomputable def c (α β : ℝ) : ℕ :=
-  C ((4 : ℕ) / α) (α * epsilon β / (100 : ℕ))
-      ((α * epsilon β / (100 : ℕ)) ^ 2 / ((100 : ℕ) * ((4 : ℕ) / α))) +
-    ⌈(64 : ℕ) / α⌉₊ ^ 2 + 2 * ⌈(32 : ℕ) / (α * β)⌉₊ + 11
+/-- The number `c(α, β)` of points of Theorem 27 of Bollobás, Leader and Tiba: twice the number of
+translates of Theorem 8' for `K = 4 / α` and `μ = α * β / 10 ^ 9`. -/
+noncomputable def c (α β : ℝ) : ℕ := 2 * C ((4 : ℕ) / α) (α * β / (10 : ℕ) ^ 9)
 
-lemma c_eq (α β : ℝ) :
-    c α β = C (4 / α) (α * epsilon β / 100) ((α * epsilon β / 100) ^ 2 / (100 * (4 / α))) +
-      ⌈64 / α⌉₊ ^ 2 + 2 * ⌈32 / (α * β)⌉₊ + 11 := by
-  simp only [c, Nat.cast_ofNat]
+/-- `c(α, β)` points are enough for the translates of Theorem 8' with `K = 4 / α` and
+`μ = α * ε₀ β / 100`, together with the points used for sets close to progressions. -/
+lemma le_c {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    C (4 / α) (α * ε₀ β / 100) + ⌈64 / α⌉₊ ^ 2 + 2 * ⌈32 / (α * β)⌉₊ + 11 ≤ c α β := by
+  rw [c, (by rw [ε₀_eq]; ring : α * ε₀ β / 100 = α * β / 10 ^ 9)]
+  push_cast
+  set t := max (4 / α) 1 / min (α * β / 10 ^ 9) (1 / 2) with ht
+  have hm : 0 < min (α * β / 10 ^ 9) (1 / 2) := lt_min (by positivity) (by norm_num)
+  have h64 : 4 / α / (1 / 2) ≤ t :=
+    div_le_div₀ (by positivity) (le_max_left _ _) hm (min_le_right _ _)
+  have h32 : 1 / (α * β / 10 ^ 9) ≤ t :=
+    div_le_div₀ (by positivity) (le_max_right _ _) hm (min_le_left _ _)
+  have ht2 : 2 ≤ t := by
+    rw [ht, le_div_iff₀ hm]
+    linarith [le_max_right (4 / α) 1, min_le_right (α * β / 10 ^ 9) (1 / 2)]
+  have hn : (⌈64 / α⌉₊ : ℝ) ≤ 8 * t + 1 := (Nat.ceil_lt_add_one (by positivity)).le.trans
+    (by linarith [(by ring : 64 / α = 8 * (4 / α / (1 / 2)))])
+  have hk : (⌈32 / (α * β)⌉₊ : ℝ) ≤ t + 1 := by
+    grw [(Nat.ceil_lt_add_one (by positivity)).le, ← h32, one_div_div]
+    gcongr
+    norm_num
+  have hsum : (⌈64 / α⌉₊ ^ 2 + 2 * ⌈32 / (α * β)⌉₊ + 11 : ℝ) ≤ C (4 / α) (α * β / 10 ^ 9) := by
+    refine le_trans ?_ (pow_le_C (4 / α) (by positivity))
+    rw [← ht, pow_add t 98 2]
+    grw [hn, hk, ← ht2]
+    nlinarith
+  have : ⌈64 / α⌉₊ ^ 2 + 2 * ⌈32 / (α * β)⌉₊ + 11 ≤ C (4 / α) (α * β / 10 ^ 9) := by
+    exact_mod_cast hsum
+  grind
 
 end FewTranslates
 
@@ -104,19 +125,19 @@ private lemma mul_card_le_min {α : ℝ} {A B : Finset (ZMod p)} (hA : 0 < #A)
       mul_le_mul_of_nonneg_right hα₁ (Nat.cast_nonneg (α := ℝ) #B)]
 
 /-- The approximation step of Theorem 27: under its hypotheses, Theorem 8' with `K = 4 / α` and
-`μ = α * epsilon β / 100` places `A` and `B` close to progressions `P` and `J` of a common
-difference, up to `β / 400 * min #A #B` and `5 * (β / 400) * min #A #B` points. -/
+`μ = α * ε₀ β / 100` places `A` and `B` close to progressions `P` and `J` of a common difference, up
+to `β / 400 * min #A #B` and `5 * (β / 400) * min #A #B` points. -/
 private lemma exists_arithProg_card_sdiff_le_of_forall_card_add_le {α β : ℝ} (hα : 0 < α)
     (hβ : 0 < β) {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B) (hAB : α * #B ≤ #A)
     (hBA : α * #A ≤ #B) (hp : #A + #B ≤ (1 - β) * p) {r : ℤ}
-    (hr : r ≤ FewTranslates.epsilon β * min #A #B)
+    (hr : r ≤ FewTranslates.ε₀ β * min #A #B)
     (h : ∀ D ⊆ B, #D ≤ FewTranslates.c α β → #(A + D) ≤ #A + #B - 1 + r) :
     ∃ a b d : ZMod p, ∃ i j : ℕ, d ≠ 0 ∧ b ∈ B ∧ b + (j - 1 : ℤ) * d ∈ B ∧ B ⊆ arithProg b d j ∧
       #(arithProg a d i \ A) ≤ β / 400 * min #A #B ∧
       #(A \ arithProg a d i) ≤ β / 400 * min #A #B ∧
       #(arithProg b d j \ B) ≤ 5 * (β / 400) * min #A #B ∧ i ≤ #A + β / 400 * min #A #B ∧
       j ≤ #B + 5 * (β / 400) * min #A #B := by
-  have hε := FewTranslates.epsilon_eq β
+  have hε := FewTranslates.ε₀_eq β
   have hm2 : (2 : ℝ) ≤ min #A #B := by exact_mod_cast le_min hA hB
   obtain ⟨hα₁, -, hαm₂⟩ := mul_card_le_min (by grind) hAB hBA
   have hβ₁ : β < 1 := by
@@ -124,36 +145,36 @@ private lemma exists_arithProg_card_sdiff_le_of_forall_card_add_le {α β : ℝ}
     have hA2 : (2 : ℝ) ≤ #A := by exact_mod_cast hA
     linarith [mul_nonneg (sub_nonneg.2 hb) (Nat.cast_nonneg (α := ℝ) p),
       (Nat.cast_nonneg (α := ℝ) #B)]
-  have hεm : 0 ≤ FewTranslates.epsilon β * min #A #B := by
+  have hεm : 0 ≤ FewTranslates.ε₀ β * min #A #B := by
     rw [hε]
     positivity
   exact FewTranslates.exists_arithProg_card_sdiff_le (δ := β / 400)
-    (μ := α * FewTranslates.epsilon β / 100) (K := 4 / α) hβ (by positivity) (by linarith)
+    (μ := α * FewTranslates.ε₀ β / 100) (K := 4 / α) hβ (by positivity) (by linarith)
     (by
-      rw [hε, epsilon, le_div_iff₀ (by norm_num)]
+      rw [hε, ε₀, le_div_iff₀ (by norm_num)]
       refine le_min ?_ (le_min ?_ ?_) <;> linarith)
     (by rw [hε]; positivity) (by rw [hε]; nlinarith) (by rw [le_div_iff₀ hα]; linarith)
-    hA hB hp (by linarith [mul_le_mul_of_nonneg_left hαm₂ (FewTranslates.epsilon_pos hβ).le])
+    hA hB hp (by linarith [mul_le_mul_of_nonneg_left hαm₂ (FewTranslates.ε₀_pos hβ).le])
     (by
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div, lt_div_iff₀ hα]
       nlinarith [mul_le_mul_of_nonneg_left hα₁ hεm])
-    hr (fun D hD hDc ↦ h D hD (by grind [FewTranslates.c_eq]))
+    hr (fun D hD hDc ↦ h D hD (by grind [FewTranslates.le_c hα hβ]))
 
 /-- **Theorem 27** of Bollobás, Leader and Tiba. Let `α, β > 0` and let `A, B ⊆ ZMod p` with
 `2 ≤ #A`, `2 ≤ #B`, `α * #B ≤ #A`, `α * #A ≤ #B` and `#A + #B ≤ (1 - β) * p`. If every
 `D ⊆ B` of at most `c α β` points has `#(A + D) ≤ #A + #B - 1 + r`, where
-`r ≤ epsilon β * min #A #B`, then `B` lies in a progression of `#B + r` terms. -/
+`r ≤ ε₀ β * min #A #B`, then `B` lies in a progression of `#B + r` terms. -/
 lemma exists_subset_arithProg_of_forall_card_add_le {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B) (hAB : α * #B ≤ #A)
     (hBA : α * #A ≤ #B) (hp : #A + #B ≤ (1 - β) * p) {r : ℤ}
-    (hr : r ≤ FewTranslates.epsilon β * min #A #B)
+    (hr : r ≤ FewTranslates.ε₀ β * min #A #B)
     (h : ∀ D ⊆ B, #D ≤ FewTranslates.c α β → #(A + D) ≤ #A + #B - 1 + r) :
     ∃ b d : ZMod p, B ⊆ arithProg b d (#B + r).toNat := by
   obtain ⟨a₀, b₀, d, i, j, hd, hb, hb', hBJ, hPA, hAP, hJB, hi, hj⟩ :=
     exists_arithProg_card_sdiff_le_of_forall_card_add_le hα hβ hA hB hAB hBA hp hr h
   obtain ⟨F, hF, hFc, hFA⟩ := FewTranslates.exists_subset_card_le_add_le_card_add_of_card_sdiff_le
     hα hβ le_rfl hd hA hB (mul_card_le_min (by grind) hAB hBA).2.1 hp hb hb' hBJ hPA hAP hJB hi hj
-  have := h F hF (by grind [FewTranslates.c_eq])
+  have := h F hF (by grind [FewTranslates.le_c hα hβ])
   exact ⟨b₀, d, hBJ.trans (arithProg_mono (by grind))⟩
 
 /-- **Theorem 4** of Bollobás, Leader and Tiba. Let `α, β > 0` and let `A, B ⊆ ZMod p` with
@@ -179,15 +200,14 @@ theorem exists_subset_card_le_add_le_card_add {α β : ℝ} (hα : 0 < α) (hβ 
         (#A + #B : ℝ) ≤ p)
     grind
   have hn : ⌈64 / α⌉₊ ≤ #B := by
-    rw [FewTranslates.c_eq] at hBc
-    linarith [Nat.le_self_pow two_ne_zero ⌈64 / α⌉₊]
+    linarith [Nat.le_self_pow two_ne_zero ⌈64 / α⌉₊, FewTranslates.le_c hα hβ]
   have hA : (64 : ℝ) ≤ #A := by
     linarith [(div_le_iff₀' hα).1 (Nat.le_ceil (64 / α)),
       mul_le_mul_of_nonneg_left (Nat.cast_le.2 hn : (⌈64 / α⌉₊ : ℝ) ≤ #B) hα.le]
-  have hεm := mul_nonneg (FewTranslates.epsilon_pos hβ).le (Nat.cast_nonneg (α := ℝ) (min #A #B))
+  have hεm := mul_nonneg (FewTranslates.ε₀_pos hβ).le (Nat.cast_nonneg (α := ℝ) (min #A #B))
   by_contra! hcon
   obtain ⟨b, d, hBd⟩ := exists_subset_arithProg_of_forall_card_add_le hα hβ (r := -1)
-    (by exact_mod_cast (by linarith : (2 : ℝ) ≤ #A)) (by grind [FewTranslates.c_eq])
+    (by exact_mod_cast (by linarith : (2 : ℝ) ≤ #A)) (by grind [FewTranslates.le_c hα hβ])
     hAB hBA hp (by rw [Int.cast_neg, Int.cast_one]; linarith) (fun D hD hDc ↦ by grind)
   have := (card_le_card hBd).trans (card_arithProg_le _ _ _)
   grind
@@ -203,14 +223,14 @@ theorem exists_subset_card_le_add_le_card_add_of_card_eq {A B : Finset (ZMod p)}
     (by simp [hAB]) (by rw [hAB]; linarith)
 
 /-- **Theorem 7** of Bollobás, Leader and Tiba. Let `α, β > 0` and let `A, B ⊆ ZMod p` with
-`2 ≤ #A`, `2 ≤ #B`, `α * #B ≤ #A`, `α * #A ≤ #B` and `#A + #B ≤ (1 - β) * p`. If every
-`D ⊆ B` of at most `c α β` points has `#(A + D) ≤ #A + #B - 1 + r`, where
-`r ≤ α * epsilon β * #B`, then `B` lies in an arithmetic progression of `#B + r` terms. The
-progression is written out, so that the statement uses only Mathlib definitions. -/
+`2 ≤ #A`, `2 ≤ #B`, `α * #B ≤ #A`, `α * #A ≤ #B` and `#A + #B ≤ (1 - β) * p`. If every `D ⊆ B` of at
+most `c α β` points has `#(A + D) ≤ #A + #B - 1 + r`, where `r ≤ α * ε₀ β * #B`, then `B` lies in an
+arithmetic progression of `#B + r` terms. The progression is written out, so that the statement uses
+only Mathlib definitions. -/
 theorem exists_subset_arithProg_of_forall_card_add_le_mul_card {α β : ℝ} (hα : 0 < α)
     (hβ : 0 < β) {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B) (hAB : α * #B ≤ #A)
     (hBA : α * #A ≤ #B) (hp : #A + #B ≤ (1 - β) * p) {r : ℤ}
-    (hr : r ≤ α * FewTranslates.epsilon β * #B)
+    (hr : r ≤ α * FewTranslates.ε₀ β * #B)
     (h : ∀ D ⊆ B, #D ≤ FewTranslates.c α β → #(A + D) ≤ #A + #B - 1 + r) :
     ∃ b d : ZMod p, B ⊆ (range (#B + r).toNat).image fun i : ℕ ↦ b + i * d := by
   refine exists_subset_arithProg_of_forall_card_add_le hα hβ hA hB hAB hBA hp ?_ h
@@ -221,18 +241,18 @@ theorem exists_subset_arithProg_of_forall_card_add_le_mul_card {α β : ℝ} (h�
     rcases min_choice #A #B with hm | hm <;> rw [hm]
     · exact hAB
     · linarith [mul_le_mul_of_nonneg_right hα₁ (Nat.cast_nonneg (α := ℝ) #B)]
-  linarith [mul_le_mul_of_nonneg_left this (FewTranslates.epsilon_pos hβ).le]
+  linarith [mul_le_mul_of_nonneg_left this (FewTranslates.ε₀_pos hβ).le]
 
 /-- **Theorem 9** of Bollobás, Leader and Tiba. Let `β > 0` and let `A ⊆ ZMod p` with
-`2 * #A ≤ (1 - β) * p` and `c 1 β * d + 1 ≤ epsilon β * #A`. If at most `d` partners `b ∈ F a`
-are forbidden for each `a ∈ A`, then the restricted sumset of the sums `a + b` with `a, b ∈ A`
-and `b ∉ F a` has at least `2 * #A - 1 - 2 * d` points. -/
+`2 * #A ≤ (1 - β) * p` and `c 1 β * d + 1 ≤ ε₀ β * #A`. If at most `d` partners `b ∈ F a` are
+forbidden for each `a ∈ A`, then the restricted sumset of the sums `a + b` with `a, b ∈ A` and
+`b ∉ F a` has at least `2 * #A - 1 - 2 * d` points. -/
 theorem two_mul_card_sub_one_sub_two_mul_le_card_restricted_sumset {β : ℝ} (hβ : 0 < β)
     {A : Finset (ZMod p)} {F : ZMod p → Finset (ZMod p)} {d : ℕ} (hF : ∀ a ∈ A, #(F a) ≤ d)
-    (hA : FewTranslates.c 1 β * d + 1 ≤ FewTranslates.epsilon β * #A)
+    (hA : FewTranslates.c 1 β * d + 1 ≤ FewTranslates.ε₀ β * #A)
     (hp : 2 * #A ≤ (1 - β) * p) :
     2 * #A - 1 - 2 * d ≤ #(((A ×ˢ A).filter fun (a, b) ↦ b ∉ F a).image fun (a, b) ↦ a + b) := by
-  have hε := FewTranslates.epsilon_eq β
+  have hε := FewTranslates.ε₀_eq β
   have hcd := mul_nonneg (Nat.cast_nonneg (α := ℝ) (FewTranslates.c 1 β)) (Nat.cast_nonneg d)
   have hβ₁ : β < 1 := by
     by_contra! hb
@@ -294,7 +314,7 @@ lemma exists_subset_card_le_add_le_card_add_of_mul_card_le {α β : ℝ} (hα : 
   · obtain ⟨b₁, hb₁, b₂, hb₂, b₃, hb₃, h⟩ := exists_le_card_add_three_of_mul_card_le hβ hB h5 hp
     refine ⟨{b₁, b₂, b₃}, by grind [insert_subset_iff], ?_, h⟩
     grw [card_le_three]
-    grind [FewTranslates.c_eq]
+    grind [FewTranslates.le_c (by positivity : 0 < min α (β / (2 * 10 ^ 7))) hβ]
   refine exists_subset_card_le_add_le_card_add (by positivity) hβ
     (hAB.trans' (by grw [min_le_left])) ?_ hp
   grw [min_le_right]

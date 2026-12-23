@@ -102,7 +102,7 @@ theorem exists_subset_card_le_add_le_card_add_of_mul_card_le_int {α : ℝ} (hα
   · obtain ⟨b₁, hb₁, b₂, hb₂, b₃, hb₃, h⟩ := exists_le_card_add_three_of_card_le hB hBA
     refine ⟨{b₁, b₂, b₃}, by grind [insert_subset_iff], ?_, h⟩
     grw [card_le_three]
-    grind [FewTranslates.c_eq]
+    grind [FewTranslates.le_c hα (by norm_num : (0 : ℝ) < 1 / 2)]
   exact exists_subset_card_le_add_le_card_add_of_card_lt hα hAB hAB'
 
 end LargeSumsetsFromSmallSubsets

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith.Frontend
 Corollary 24 of Bollobás, Leader and Tiba: for `β, γ > 0` there is `ε > 0` such that if
 `A, B ⊆ ZMod p` have at least two elements, `#A + #B ≤ (1 - β) * p` and
 `#(A + B) ≤ #A + #B - 1 + ε * min #A #B`, then `A` and `B` lie in arithmetic progressions of a
-common difference with at most `γ * min #A #B` holes each. Here `ε = epsilon β γ`.
+common difference with at most `γ * min #A #B` holes each. Here `ε = ε₀ β γ`.
 
 The proof follows a quantitative assertion: if `#(A + B) = #A + #B - 1 + t` with `t ≥ 1`,
 `#B ≤ #A`, `#B ≥ 10 ^ 6 * t` and `p - #(A + B) ≥ 100 * t`, then `A` and `B` lie in progressions
@@ -31,7 +31,7 @@ carry its direction to `A` and then to `B`.
 
 ## Main definitions
 
-* `LargeSumsetsFromSmallSubsets.NearCauchyDavenport.epsilon β γ`: the constant
+* `LargeSumsetsFromSmallSubsets.NearCauchyDavenport.ε₀ β γ`: the constant
   `min (10⁻⁶) (min (β / 1000) (γ / 63))`.
 
 ## Main statements
@@ -136,19 +136,19 @@ lemma exists_subset_arithProg_of_card_add_eq {p : ℕ} [Fact p.Prime] {A B : Fin
     hB₂.trans (arithProg_mono (by grind))⟩
 
 /-- The constant `ε = min (10⁻⁶) (min (β / 1000) (γ / 63))` of Corollary 24. -/
-noncomputable def epsilon (β γ : ℝ) : ℝ :=
+noncomputable def ε₀ (β γ : ℝ) : ℝ :=
   min (1 / 1000000) (min (β / 1000) (γ / 63))
 
-lemma epsilon_pos {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) : 0 < epsilon β γ := by
-  unfold epsilon
+lemma ε₀_pos {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) : 0 < ε₀ β γ := by
+  unfold ε₀
   positivity
 
-lemma epsilon_le_one_div (β γ : ℝ) : epsilon β γ ≤ 1 / 1000000 := min_le_left _ _
+lemma ε₀_le_one_div (β γ : ℝ) : ε₀ β γ ≤ 1 / 1000000 := min_le_left _ _
 
-private lemma epsilon_le_div_left (β γ : ℝ) : epsilon β γ ≤ β / 1000 :=
+private lemma ε₀_le_div_left (β γ : ℝ) : ε₀ β γ ≤ β / 1000 :=
   (min_le_right _ _).trans (min_le_left _ _)
 
-lemma epsilon_le_div_right (β γ : ℝ) : epsilon β γ ≤ γ / 63 :=
+lemma ε₀_le_div_right (β γ : ℝ) : ε₀ β γ ≤ γ / 63 :=
   (min_le_right _ _).trans (min_le_right _ _)
 
 /-- A set `S` in a progression of `#S + k` terms leaves at most `k` holes. -/
@@ -161,7 +161,7 @@ private lemma card_arithProg_sdiff_le {p : ℕ} {S : Finset (ZMod p)} {a d : ZMo
 with `10 ^ 6 * t ≤ #B`, `#(A + B) + 100 * t ≤ p` and `63 * t ≤ γ * #B`, and `#A + #B < p`. -/
 private lemma exists_card_add_add_one_eq {p : ℕ} [Fact p.Prime] {β γ : ℝ} (hβ : 0 < β)
     {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B)
-    (hAB : #A + #B ≤ (1 - β) * p) (h : #(A + B) ≤ #A + #B - 1 + epsilon β γ * #B) :
+    (hAB : #A + #B ≤ (1 - β) * p) (h : #(A + B) ≤ #A + #B - 1 + ε₀ β γ * #B) :
     ∃ t : ℕ, #A + #B < p ∧ #(A + B) + 1 = #A + #B + t ∧ 1000000 * t ≤ #B ∧
       #(A + B) + 100 * t ≤ p ∧ 63 * t ≤ γ * #B := by
   have hp : #A + #B < p := by
@@ -175,19 +175,19 @@ private lemma exists_card_add_add_one_eq {p : ℕ} [Fact p.Prime] {β γ : ℝ} 
   have hβB : β * #B ≤ β * p :=
     mul_le_mul_of_nonneg_left (by exact_mod_cast (by grind : #B ≤ p)) hβ.le
   refine ⟨t, hp, ht, ?_, ?_,
-    by nlinarith [mul_le_mul_of_nonneg_right (epsilon_le_div_right β γ) (#B).cast_nonneg]⟩
+    by nlinarith [mul_le_mul_of_nonneg_right (ε₀_le_div_right β γ) (#B).cast_nonneg]⟩
   · exact_mod_cast (by
-      nlinarith [mul_le_mul_of_nonneg_right (epsilon_le_one_div β γ) (#B).cast_nonneg] :
+      nlinarith [mul_le_mul_of_nonneg_right (ε₀_le_one_div β γ) (#B).cast_nonneg] :
       (1000000 * t : ℝ) ≤ #B)
   · exact_mod_cast (by
-      nlinarith [mul_le_mul_of_nonneg_right (epsilon_le_div_left β γ) (#B).cast_nonneg] :
+      nlinarith [mul_le_mul_of_nonneg_right (ε₀_le_div_left β γ) (#B).cast_nonneg] :
       (#(A + B) + 100 * t : ℝ) ≤ p)
 
 /-- Corollary 24 with `#B ≤ #A`. -/
 private lemma exists_subset_arithProg_of_card_add_le_of_le {p : ℕ} [Fact p.Prime] {β γ : ℝ}
     (hβ : 0 < β) (hγ : 0 < γ) {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B)
     (hBA : #B ≤ #A) (hAB : #A + #B ≤ (1 - β) * p)
-    (h : #(A + B) ≤ #A + #B - 1 + epsilon β γ * #B) :
+    (h : #(A + B) ≤ #A + #B - 1 + ε₀ β γ * #B) :
     ∃ a b d : ZMod p, ∃ L M : ℕ, d ≠ 0 ∧ A ⊆ arithProg a d L ∧ B ⊆ arithProg b d M ∧
       #(arithProg a d L \ A) ≤ γ * #B ∧ #(arithProg b d M \ B) ≤ γ * #B := by
   obtain ⟨t, hp', ht, hB₁, hc, hγt⟩ := exists_card_add_add_one_eq hβ hA hB hAB h
@@ -208,13 +208,13 @@ private lemma exists_subset_arithProg_of_card_add_le_of_le {p : ℕ} [Fact p.Pri
     push_cast
     linarith
 
-/-- **Corollary 24 of Bollobás, Leader and Tiba.** Let `β, γ > 0`. If `A, B ⊆ ZMod p` have at
-least two elements, `#A + #B ≤ (1 - β) * p` and
-`#(A + B) ≤ #A + #B - 1 + epsilon β γ * min #A #B`, then `A` and `B` lie in arithmetic
-progressions of a common difference `d ≠ 0` with at most `γ * min #A #B` holes each. -/
+/-- **Corollary 24 of Bollobás, Leader and Tiba.** Let `β, γ > 0`. If `A, B ⊆ ZMod p` have at least
+two elements, `#A + #B ≤ (1 - β) * p` and `#(A + B) ≤ #A + #B - 1 + ε₀ β γ * min #A #B`, then `A`
+and `B` lie in arithmetic progressions of a common difference `d ≠ 0` with at most `γ * min #A #B`
+holes each. -/
 lemma exists_subset_arithProg_of_card_add_le {p : ℕ} [Fact p.Prime] {β γ : ℝ} (hβ : 0 < β)
     (hγ : 0 < γ) {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B)
-    (hAB : #A + #B ≤ (1 - β) * p) (h : #(A + B) ≤ #A + #B - 1 + epsilon β γ * min #A #B) :
+    (hAB : #A + #B ≤ (1 - β) * p) (h : #(A + B) ≤ #A + #B - 1 + ε₀ β γ * min #A #B) :
     ∃ a b d : ZMod p, ∃ L M : ℕ, d ≠ 0 ∧ A ⊆ arithProg a d L ∧ B ⊆ arithProg b d M ∧
       #(arithProg a d L \ A) ≤ γ * min #A #B ∧ #(arithProg b d M \ B) ≤ γ * min #A #B := by
   rcases le_total #B #A with hBA | hAB'

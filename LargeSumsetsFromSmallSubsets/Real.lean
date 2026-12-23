@@ -13,10 +13,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Three translates in `ℝ`
 
-Corollary 10 of Bollobás, Leader and Tiba, *Large sumsets from small subsets*, with `A` bounded
-and measurable instead of compact. Let `A ⊆ ℝ` be bounded and measurable and `B ⊆ ℝ` compact and
-nonempty with `volume B ≤ volume A`. Then `volume A + volume B ≤ volume (A + {b₁, b₂, b₃})` for
-some `b₁, b₂, b₃ ∈ B`.
+Corollary 10 of Bollobás, Leader and Tiba, *Large sumsets from small subsets*. Let `A, B ⊆ ℝ` be
+compact and nonempty with `volume B ≤ volume A`. Then
+`volume A + volume B ≤ volume (A + {b₁, b₂, b₃})` for some `b₁, b₂, b₃ ∈ B`. This holds more
+generally for `A` bounded and measurable.
 
 After a translation, `B ⊆ Icc 0 m` with `0, m ∈ B`. The translates `A`, `A + {m}` and `A + {b}`
 cover the periodization of `A` in `Ioc 0 m` and, on average over `b ∈ B`, enough outside it
@@ -26,6 +26,8 @@ average.
 ## Main statements
 
 * `LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le`: Corollary 10.
+* `LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_isBounded`: the same for `A` bounded
+  and measurable.
 -/
 
 @[expose] public section
@@ -61,10 +63,10 @@ private lemma volume_add_add_singleton (A C : Set ℝ) (c : ℝ) :
     volume (A + (C + {c})) = volume (A + C) := by
   rw [← add_assoc, add_singleton, image_add_right, measure_preimage_add_right]
 
-/-- **Corollary 10** of Bollobás, Leader and Tiba. If `A ⊆ ℝ` is bounded and measurable, `B ⊆ ℝ`
-is compact and nonempty and `volume B ≤ volume A`, then
+/-- Corollary 10 of Bollobás, Leader and Tiba for a set `A` which is only bounded and measurable,
+and possibly empty. If `B ⊆ ℝ` is compact and nonempty and `volume B ≤ volume A`, then
 `volume A + volume B ≤ volume (A + {b₁, b₂, b₃})` for some `b₁, b₂, b₃ ∈ B`. -/
-theorem exists_le_volume_add_three_of_volume_le {A B : Set ℝ} (hA : MeasurableSet A)
+lemma exists_le_volume_add_three_of_isBounded {A B : Set ℝ} (hA : MeasurableSet A)
     (hAb : IsBounded A) (hB : IsCompact B) (hBne : B.Nonempty) (hBA : volume B ≤ volume A) :
     ∃ b₁ ∈ B, ∃ b₂ ∈ B, ∃ b₃ ∈ B, volume A + volume B ≤ volume (A + {b₁, b₂, b₃}) := by
   have hlo := hB.sInf_mem hBne
@@ -81,5 +83,13 @@ theorem exists_le_volume_add_three_of_volume_le {A B : Set ℝ} (hA : Measurable
   rwa [measure_preimage_add_right, ← volume_add_add_singleton A _ (sInf B),
     (by simp [add_singleton, image_insert_eq] :
       ({0, b, sSup B - sInf B} + {sInf B} : Set ℝ) = {sInf B, b + sInf B, sSup B})] at hle
+
+/-- **Corollary 10** of Bollobás, Leader and Tiba. If `A, B ⊆ ℝ` are compact and nonempty and
+`volume B ≤ volume A`, then `volume A + volume B ≤ volume (A + {b₁, b₂, b₃})` for some
+`b₁, b₂, b₃ ∈ B`. -/
+theorem exists_le_volume_add_three_of_volume_le {A B : Set ℝ} (hA : IsCompact A)
+    (_hAne : A.Nonempty) (hB : IsCompact B) (hBne : B.Nonempty) (hBA : volume B ≤ volume A) :
+    ∃ b₁ ∈ B, ∃ b₂ ∈ B, ∃ b₃ ∈ B, volume A + volume B ≤ volume (A + {b₁, b₂, b₃}) :=
+  exists_le_volume_add_three_of_isBounded hA.measurableSet hA.isBounded hB hBne hBA
 
 end LargeSumsetsFromSmallSubsets

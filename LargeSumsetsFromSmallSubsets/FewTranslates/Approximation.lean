@@ -56,14 +56,13 @@ private lemma exists_subset_card_le_expectCardAdd_le (X : Finset G) {Y : Finset 
   obtain ⟨i, -, rfl⟩ := mem_image.1 hy
   exact (f i).prop
 
-/-- One sampling step: if every set of at most `C K μ (μ ^ 2 / (100 * K))` points of `B` has a
-sumset with `A` of size less than `K * (1 - μ) * min #A #B`, then Theorem 8' gives `A' ⊆ A` and
-`B' ⊆ B` of relative size at least `1 - μ` and such a set `D ⊆ B'` with
-`(1 - μ) * #(A' + B') ≤ #(A' + D)`. -/
+/-- One sampling step: if every set of at most `C K μ` points of `B` has a sumset with `A` of size
+less than `K * (1 - μ) * min #A #B`, then Theorem 8' gives `A' ⊆ A` and `B' ⊆ B` of relative size at
+least `1 - μ` and such a set `D ⊆ B'` with `(1 - μ) * #(A' + B') ≤ #(A' + D)`. -/
 private lemma exists_subset_one_sub_mul_card_add_le_card_add {K μ : ℝ} (hK : 1 ≤ K)
     (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 2) {A B : Finset G} (hA : A.Nonempty) (hB : B.Nonempty)
-    (h : ∀ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) → #(A + D) < K * (1 - μ) * min #A #B) :
-    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ D ⊆ B', #D ≤ C K μ (μ ^ 2 / (100 * K)) ∧ (1 - μ) * #A ≤ #A' ∧
+    (h : ∀ D ⊆ B, #D ≤ C K μ → #(A + D) < K * (1 - μ) * min #A #B) :
+    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ D ⊆ B', #D ≤ C K μ ∧ (1 - μ) * #A ≤ #A' ∧
       (1 - μ) * #B ≤ #B' ∧ (1 - μ) * #(A' + B') ≤ #(A' + D) := by
   obtain ⟨A', hA', B', hB', ha, hb, hmin⟩ :=
     exists_subset_min_le_expectCardAdd_subset hK hμ hμ₁ hA hB
@@ -87,19 +86,19 @@ private lemma exists_subset_one_sub_mul_card_add_le_card_add {K μ : ℝ} (hK : 
   · linarith
 
 /-- The cores have small doubling. Let `A' ⊆ A` and `B' ⊆ B` have relative size at least `1 - μ`,
-where `0 < μ ≤ 1 / 100`, and write `m = min #A #B`. If `ε ≤ epsilon β δ / 4`,
+where `0 < μ ≤ 1 / 100`, and write `m = min #A #B`. If `ε ≤ ε₀ β δ / 4`,
 `μ * (#A + #B) ≤ ε * m / 50` and `(1 - μ) * #(A' + B') ≤ #A + #B - 1 + ε * m`, then
-`#(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B'`. -/
+`#(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B'`. -/
 private lemma card_add_le_of_one_sub_mul_card_add_le {β δ ε μ : ℝ} (hβ : 0 < β) (hδ : 0 < δ)
-    (hεδ : ε ≤ epsilon β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) {A B A' B' : Finset G}
+    (hεδ : ε ≤ ε₀ β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) {A B A' B' : Finset G}
     (ha' : (1 - μ) * #A ≤ #A') (hb' : (1 - μ) * #B ≤ #B')
     (hμA : μ * (#A + #B) ≤ ε * min #A #B / 50)
     (hX : (1 - μ) * #(A' + B') ≤ #A + #B - 1 + ε * min #A #B) :
-    #(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B' := by
+    #(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B' := by
   set m := min #A #B
   have hmA : (m : ℝ) ≤ #A := by exact_mod_cast min_le_left _ _
   have hmB : (m : ℝ) ≤ #B := by exact_mod_cast min_le_right _ _
-  have hεm := mul_le_mul_of_nonneg_right (by linarith [epsilon_le_one_div β δ] : ε ≤ 1)
+  have hεm := mul_le_mul_of_nonneg_right (by linarith [ε₀_le_one_div β δ] : ε ≤ 1)
     (Nat.cast_nonneg (α := ℝ) m)
   have hμa := mul_le_mul_of_nonneg_right hμ₁ (Nat.cast_nonneg (α := ℝ) #A)
   have hμb := mul_le_mul_of_nonneg_right hμ₁ (Nat.cast_nonneg (α := ℝ) #B)
@@ -108,8 +107,8 @@ private lemma card_add_le_of_one_sub_mul_card_add_le {β δ ε μ : ℝ} (hβ : 
   have hX3 : (#(A' + B') : ℝ) ≤ 3 * (#A + #B) := by
     linarith [mul_le_mul_of_nonneg_right hμ₁ (Nat.cast_nonneg (α := ℝ) #(A' + B'))]
   linarith [mul_le_mul_of_nonneg_left hX3 hμ.le,
-    mul_le_mul_of_nonneg_left hmin' (epsilon_pos hβ hδ).le,
-    mul_le_mul_of_nonneg_right (by linarith : 4 * ε ≤ epsilon β δ) (Nat.cast_nonneg (α := ℝ) m),
+    mul_le_mul_of_nonneg_left hmin' (ε₀_pos hβ hδ).le,
+    mul_le_mul_of_nonneg_right (by linarith : 4 * ε ≤ ε₀ β δ) (Nat.cast_nonneg (α := ℝ) m),
     mul_nonneg hμ.le (by positivity : (0 : ℝ) ≤ #A + #B)]
 
 /-- The sums of `A' + D ⊆ S` and the points of `P + {b}` outside `S`, up to the translates of the
@@ -248,14 +247,14 @@ private lemma sub_le_card_add_of_one_sub_mul_card_add_le {ε μ : ℝ} (hμ : 0 
   linarith [mul_le_mul_of_nonneg_left hCD' (by linarith : (0 : ℝ) ≤ 1 - μ),
     mul_le_mul_of_nonneg_left (by exact_mod_cast hAB' : (#A' + #B' : ℝ) ≤ #A + #B) hμ.le]
 
-/-- Corollary 24 on the cores. Let `A' ⊆ A` and `B' ⊆ B` have relative size at least `1 - μ`,
-where `μ ≤ 1 / 100`, with `2 ≤ #A`, `2 ≤ #B` and `#A + #B ≤ (1 - β) * p`. If
-`#(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B'`, then `A'` and `B'` lie in progressions
-of a common difference `d ≠ 0` with at most `δ * min #A #B` holes each. -/
+/-- Corollary 24 on the cores. Let `A' ⊆ A` and `B' ⊆ B` have relative size at least `1 - μ`, where
+`μ ≤ 1 / 100`, with `2 ≤ #A`, `2 ≤ #B` and `#A + #B ≤ (1 - β) * p`. If
+`#(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B'`, then `A'` and `B'` lie in progressions of a
+common difference `d ≠ 0` with at most `δ * min #A #B` holes each. -/
 private lemma exists_subset_arithProg_card_sdiff_le_of_subset {β δ μ : ℝ} (hβ : 0 < β)
     (hδ : 0 < δ) (hμ₁ : μ ≤ 1 / 100) {A B A' B' : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B)
     (hp : #A + #B ≤ (1 - β) * p) (hA' : A' ⊆ A) (hB' : B' ⊆ B) (ha' : (1 - μ) * #A ≤ #A')
-    (hb' : (1 - μ) * #B ≤ #B') (hX : #(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B') :
+    (hb' : (1 - μ) * #B ≤ #B') (hX : #(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B') :
     ∃ a b d : ZMod p, ∃ L M : ℕ, d ≠ 0 ∧ A' ⊆ arithProg a d L ∧ B' ⊆ arithProg b d M ∧
       #(arithProg a d L \ A') ≤ δ * min #A #B ∧ #(arithProg b d M \ B') ≤ δ * min #A #B := by
   have hA2 : (2 : ℝ) ≤ #A := by exact_mod_cast hA
@@ -312,20 +311,20 @@ private lemma card_sdiff_le_and_mul_lt_and_le (a b : ZMod p) (hd : d ≠ 0) {β 
       mul_le_mul_of_nonneg_right hμ₁ (Nat.cast_nonneg (α := ℝ) #A)]
 
 /-- Sampling the cores. Let `A, B ⊆ ZMod p` with `2 ≤ #A`, `2 ≤ #B` and `#A + #B ≤ p`, and
-write `m = min #A #B`. Let `ε ≤ epsilon β δ / 4`, `0 < μ ≤ 1 / 100` and `1 ≤ K` with
+write `m = min #A #B`. Let `ε ≤ ε₀ β δ / 4`, `0 < μ ≤ 1 / 100` and `1 ≤ K` with
 `μ * (#A + #B) ≤ ε * m / 50` and `#A + #B + ε * m < K * (1 - μ) * m`. If every `D ⊆ B` of at
-most `C K μ (μ ^ 2 / (100 * K))` points has `#(A + D) ≤ #A + #B - 1 + ε * m`, then there are
-`A' ⊆ A` and `B' ⊆ B` of relative size at least `1 - μ` with
-`#(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B'`, and such a set `D ⊆ B'` with
+most `C K μ` points has `#(A + D) ≤ #A + #B - 1 + ε * m`, then there are `A' ⊆ A` and `B' ⊆ B` of
+relative size at least `1 - μ` with
+`#(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B'`, and such a set `D ⊆ B'` with
 `#A + #B - 1 - ε * m / 25 ≤ #(A' + D)`. -/
 private lemma exists_subset_card_add_le_of_forall_card_add_le {β δ ε μ K : ℝ} (hβ : 0 < β)
-    (hδ : 0 < δ) (hεδ : ε ≤ epsilon β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) (hK : 1 ≤ K)
+    (hδ : 0 < δ) (hεδ : ε ≤ ε₀ β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) (hK : 1 ≤ K)
     {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B) (hp : #A + #B ≤ p)
     (hμA : μ * (#A + #B) ≤ ε * min #A #B / 50)
     (hKA : #A + #B + ε * min #A #B < K * (1 - μ) * min #A #B)
-    (h : ∀ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) → #(A + D) ≤ #A + #B - 1 + ε * min #A #B) :
-    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ D ⊆ B', #D ≤ C K μ (μ ^ 2 / (100 * K)) ∧ (1 - μ) * #A ≤ #A' ∧
-      (1 - μ) * #B ≤ #B' ∧ #(A' + B') ≤ #A' + #B' - 1 + epsilon β δ * min #A' #B' ∧
+    (h : ∀ D ⊆ B, #D ≤ C K μ → #(A + D) ≤ #A + #B - 1 + ε * min #A #B) :
+    ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ D ⊆ B', #D ≤ C K μ ∧ (1 - μ) * #A ≤ #A' ∧
+      (1 - μ) * #B ≤ #B' ∧ #(A' + B') ≤ #A' + #B' - 1 + ε₀ β δ * min #A' #B' ∧
       #A + #B - 1 - ε * min #A #B / 25 ≤ #(A' + D) := by
   obtain ⟨A', hA', B', hB', D, hDB', hDk, ha', hb', hcore⟩ :=
     exists_subset_one_sub_mul_card_add_le_card_add (A := A) (B := B) hK hμ (by linarith)
@@ -343,17 +342,17 @@ progressions `P` and `Q` of a common difference `d ≠ 0`, of lengths `L` and `M
 most `δ * m` holes in `A`, misses at most `δ * m` points of `A`, and
 `#A + #B - 1 + ε * m ≤ #(A' + D) + δ * m`. -/
 private lemma exists_add_subset_arithProg_add_arithProg {β δ ε μ K : ℝ} (hβ : 0 < β)
-    (hδ : 0 < δ) (hδβ : δ ≤ β / 100) (hεδ : ε ≤ epsilon β δ / 4) (hμ : 0 < μ)
+    (hδ : 0 < δ) (hδβ : δ ≤ β / 100) (hεδ : ε ≤ ε₀ β δ / 4) (hμ : 0 < μ)
     (hμ₁ : μ ≤ 1 / 100) (hK : 1 ≤ K) {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B)
     (hp : #A + #B ≤ (1 - β) * p) (hμA : μ * (#A + #B) ≤ ε * min #A #B / 50)
     (hKA : #A + #B + ε * min #A #B < K * (1 - μ) * min #A #B)
-    (h : ∀ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) → #(A + D) ≤ #A + #B - 1 + ε * min #A #B) :
-    ∃ A' ⊆ A, ∃ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) ∧ ∃ a b d : ZMod p, ∃ L M : ℕ, d ≠ 0 ∧
+    (h : ∀ D ⊆ B, #D ≤ C K μ → #(A + D) ≤ #A + #B - 1 + ε * min #A #B) :
+    ∃ A' ⊆ A, ∃ D ⊆ B, #D ≤ C K μ ∧ ∃ a b d : ZMod p, ∃ L M : ℕ, d ≠ 0 ∧
       A' + D ⊆ arithProg a d L + arithProg b d M ∧ #(arithProg a d L \ A) ≤ δ * min #A #B ∧
       #(A \ arithProg a d L) ≤ δ * min #A #B ∧ 2 * δ * min #A #B < L ∧
       L ≤ #A + δ * min #A #B ∧ M ≤ #B + δ * min #A #B ∧ L + M + 2 * δ * min #A #B ≤ p ∧
       #A + #B - 1 + ε * min #A #B ≤ #(A' + D) + δ * min #A #B := by
-  have hεm := mul_le_mul_of_nonneg_right (by linarith [epsilon_le_div_right β δ] : ε ≤ δ / 252)
+  have hεm := mul_le_mul_of_nonneg_right (by linarith [ε₀_le_div_right β δ] : ε ≤ δ / 252)
     (Nat.cast_nonneg (α := ℝ) (min #A #B))
   obtain ⟨A', hA', B', hB', D, hDB', hDk, ha', hb', hX, hlow⟩ :=
     exists_subset_card_add_le_of_forall_card_add_le hβ hδ hεδ hμ hμ₁ hK hA hB
@@ -362,7 +361,7 @@ private lemma exists_add_subset_arithProg_add_arithProg {β δ ε μ K : ℝ} (h
   obtain ⟨a, b, d, L, M, hd, hAP, hBQ, hP, hQ⟩ :=
     exists_subset_arithProg_card_sdiff_le_of_subset hβ hδ hμ₁ hA hB hp hA' hB' ha' hb' hX
   obtain ⟨hAP', hL, hLA, hMB, hLMp⟩ := card_sdiff_le_and_mul_lt_and_le a b hd hβ hδ hδβ
-    (by linarith [epsilon_le_div_right β δ]) hμ hμ₁ hA hB hp hμA hA' hB' ha' hAP hP hQ
+    (by linarith [ε₀_le_div_right β δ]) hμ hμ₁ hA hB hp hμA hA' hB' ha' hAP hP hQ
   refine ⟨A', hA', D, hDB'.trans hB', hDk, a, b, d, L, M, hd,
     add_subset_add hAP (hDB'.trans hBQ), ?_, hAP', hL, hLA, hMB, hLMp, by linarith⟩
   grw [card_le_card (sdiff_subset_sdiff subset_rfl hA')]
@@ -370,23 +369,23 @@ private lemma exists_add_subset_arithProg_add_arithProg {β δ ε μ K : ℝ} (h
 
 /-- Approximation by progressions. Let `A, B ⊆ ZMod p` with `2 ≤ #A`, `2 ≤ #B` and
 `#A + #B ≤ (1 - β) * p`, and write `m = min #A #B`. Let `0 < δ ≤ β / 100`,
-`ε ≤ epsilon β δ / 4`, `0 < μ ≤ 1 / 100` and `1 ≤ K` with `μ * (#A + #B) ≤ ε * m / 50` and
-`#A + #B + ε * m < K * (1 - μ) * m`. If every `D ⊆ B` of at most `C K μ (μ ^ 2 / (100 * K)) + 1`
+`ε ≤ ε₀ β δ / 4`, `0 < μ ≤ 1 / 100` and `1 ≤ K` with `μ * (#A + #B) ≤ ε * m / 50` and
+`#A + #B + ε * m < K * (1 - μ) * m`. If every `D ⊆ B` of at most `C K μ + 1`
 points has `#(A + D) ≤ #A + #B - 1 + r`, where `r ≤ ε * m`, then there are progressions `P` of
 length `i` and `J` of length `j` of a common difference such that `#(P \ A)` and `#(A \ P)` are at
 most `δ * m`, `B ⊆ J`, `#(J \ B) ≤ 5 * δ * m`, both ends of `J` lie in `B`, `i ≤ #A + δ * m` and
 `j ≤ #B + 5 * δ * m`. -/
 lemma exists_arithProg_card_sdiff_le {β δ ε μ K : ℝ} (hβ : 0 < β) (hδ : 0 < δ)
-    (hδβ : δ ≤ β / 100) (hεδ : ε ≤ epsilon β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) (hK : 1 ≤ K)
+    (hδβ : δ ≤ β / 100) (hεδ : ε ≤ ε₀ β δ / 4) (hμ : 0 < μ) (hμ₁ : μ ≤ 1 / 100) (hK : 1 ≤ K)
     {A B : Finset (ZMod p)} (hA : 2 ≤ #A) (hB : 2 ≤ #B) (hp : #A + #B ≤ (1 - β) * p)
     (hμA : μ * (#A + #B) ≤ ε * min #A #B / 50)
     (hKA : #A + #B + ε * min #A #B < K * (1 - μ) * min #A #B) {r : ℤ} (hr : r ≤ ε * min #A #B)
-    (h : ∀ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) + 1 → #(A + D) ≤ #A + #B - 1 + r) :
+    (h : ∀ D ⊆ B, #D ≤ C K μ + 1 → #(A + D) ≤ #A + #B - 1 + r) :
     ∃ a b d : ZMod p, ∃ i j : ℕ, d ≠ 0 ∧ b ∈ B ∧ b + (j - 1 : ℤ) * d ∈ B ∧ B ⊆ arithProg b d j ∧
       #(arithProg a d i \ A) ≤ δ * min #A #B ∧ #(A \ arithProg a d i) ≤ δ * min #A #B ∧
       #(arithProg b d j \ B) ≤ 5 * δ * min #A #B ∧ i ≤ #A + δ * min #A #B ∧
       j ≤ #B + 5 * δ * min #A #B := by
-  have h' : ∀ D ⊆ B, #D ≤ C K μ (μ ^ 2 / (100 * K)) + 1 →
+  have h' : ∀ D ⊆ B, #D ≤ C K μ + 1 →
       (#(A + D) : ℝ) ≤ #A + #B - 1 + ε * min #A #B := by
     intro D hD hDk
     have : (#(A + D) : ℝ) ≤ #A + #B - 1 + r := by exact_mod_cast h D hD hDk

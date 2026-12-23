@@ -6,11 +6,10 @@ project:
   description: >-
     Lean 4 formalization of all the main results of Bollobás, Leader and Tiba, Large sumsets from
     small subsets (arXiv:2204.07559): Theorems 1 to 9 and Corollaries 10 and 11 of Section 1.
-    Theorems 8 and 8' are proved in abelian groups. For K real and ε > 0 there is c such that for
-    all finite nonempty sets A and B there are A' ⊆ A and B' ⊆ B containing all but an ε
-    proportion of A and B for which c random points b₁, …, b_c of B satisfy
-    E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|), and there are such A' and B' for
-    which c random points of B' satisfy E|A' + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A'|, K|B'|).
+    Theorem 8 is proved in abelian groups. For K real and ε > 0 there is c such that for all
+    finite nonempty sets A and B there are A' ⊆ A and B' ⊆ B containing all but an ε proportion of
+    A and B for which c random points b₁, …, b_c of B satisfy
+    E|A + {b₁, …, b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|).
     The project also proves the other results of Section 1 of the paper: Theorems 1 and 2 in Z,
     Theorems 3 to 7 in Z_p (for instance, for α, β > 0 there is c such that if α|B| ≤ |A|,
     α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c points has
@@ -38,9 +37,9 @@ sources:
     relationship: "formalizes"
     note: >-
       Posted at https://arxiv.org/abs/2204.07559 and published in Israel J. Math. 268 (2025),
-      253-314. The project proves Theorems 8 and 8' for finite subsets of an abelian group. The
-      paper derives them from the almost-all Balog–Szemerédi–Gowers theorem, its Theorem 12, by
-      an iteration. The Lean proof follows the write-up below instead. The project also proves
+      253-314. The project proves Theorem 8 for finite subsets of an abelian group. The paper
+      derives it from the almost-all Balog–Szemerédi–Gowers theorem, its Theorem 12, by an
+      iteration. The Lean proof follows the write-up below instead. The project also proves
       the other results of Section 1: Theorems 3, 4 and 7, on few translates in Z_p, following
       the write-up's replacement of Section 6; Theorems 1, 5 and 6, on three translates, through
       the write-up's lemma on residue classes and sparse window lemma; Theorem 2 by reduction
@@ -57,11 +56,13 @@ sources:
       The write-up gives the proofs that the Lean code follows and explains where they differ
       from the paper. Theorems 8 and 8' use one application of an almost-all
       Balog–Szemerédi–Gowers theorem with modulus Δ, for the number of translates
-      C(K, ε, η) = ⌈4K/Δ(2K, η) log(4/ε)⌉, instead of the paper's iteration; Theorem 8' uses a
-      pair of subsets minimizing a capped sumset size with a deletion penalty. The almost-all
-      Balog–Szemerédi–Gowers theorem is proved through the cleanup lemma after an elementary
-      covering bound. Corollary 24 of the paper gets an elementary proof with explicit constants,
-      through atoms, a Fourier rectification and a transfer of the direction of a progression.
+      C(K, ε, η) = ⌈4K/Δ(2K, η) log(4/ε)⌉, instead of the paper's iteration; the Lean code takes a
+      larger number of translates with a simpler expression, and a larger c(α, β). Theorem 8'
+      uses a pair of subsets minimizing a capped sumset size with a deletion penalty. The
+      almost-all Balog–Szemerédi–Gowers theorem is proved through the cleanup lemma after an
+      elementary covering bound. Corollary 24 of the paper gets an elementary proof with explicit
+      constants, through atoms, a Fourier rectification and a transfer of the direction of a
+      progression.
       Theorem 27 of the paper, which gives Theorems 3, 4 and 7, is proved with one application of
       Theorem 8' and Corollary 24, which removes Lemmas 28 and 29 of the paper, and the proof of
       Theorem 31 (Lemmas 32 to 34 and Appendix 2) is replaced by a lemma on residue classes,
@@ -104,9 +105,9 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      The statements use finite sets, pointwise sumsets, Finset.expect, the natural logarithm, the
-      bound SimpleGraph.triangleRemovalBound of the triangle removal lemma, ZMod p, the Lebesgue
-      measure on R and the Haar probability measure on UnitAddCircle, from Mathlib. The proofs use
+      The statements use finite sets, pointwise sumsets, Finset.expect, the bound
+      SimpleGraph.triangleRemovalBound of the triangle removal lemma, ZMod p, the Lebesgue measure
+      on R and the Haar probability measure on UnitAddCircle, from Mathlib. The proofs use
       its triangle removal lemma, tripartite graphs, the Plünnecke–Ruzsa inequality, the
       Cauchy–Davenport theorem, and the continuity of measure under closed thickenings of compact
       sets. Mathlib has none of the theorems of the sources.
@@ -117,21 +118,21 @@ related_formalizations:
       maintainer. This project requires it as a Lake dependency and uses its modulus delta, its
       removal threshold removalConst and its almost-all Balog–Szemerédi–Gowers theorem with that
       modulus, which rests on the arithmetic removal lemma and the cleanup lemma. That repository
-      states and certifies these results; Challenge.lean here only repeats the two definitions.
+      states and certifies these results; the statements in Challenge.lean here do not use them.
 
 status:
   scope: >-
-    The project proves Theorems 8 and 8' of Bollobás, Leader and Tiba for finite subsets of an
-    abelian group, each with an explicit number of translates and in the form of the paper. The
-    almost-all Balog–Szemerédi–Gowers theorem with an explicit modulus that they use, with the
-    arithmetic removal lemma and the cleanup lemma behind it, comes from the AlmostAllBSG library.
+    The project proves Theorem 8 of Bollobás, Leader and Tiba for finite subsets of an abelian
+    group with an explicit number of translates. The almost-all Balog–Szemerédi–Gowers theorem
+    with an explicit modulus that it uses, with the arithmetic removal lemma and the cleanup lemma
+    behind it, comes from the AlmostAllBSG library.
     The project also proves the other results of Section 1 of the paper with explicit constants:
     Theorems 1 and 2 in Z, Theorems 3 to 7 and 9 in Z_p, Corollary 10 in R and Corollary 11 in the
     circle, together with the stability result for the Cauchy–Davenport theorem they use. Results
     of the later sections of the paper are formalized only in the forms these proofs need, and
     some are replaced by the write-up's arguments. The sorry counts refer to the library and
     LargeSumsetsFromSmallSubsetsPalomar/Solution.lean;
-    LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean has fourteen placeholders, one for each
+    LargeSumsetsFromSmallSubsetsPalomar/Challenge.lean has eleven placeholders, one for each
     statement.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -140,7 +141,7 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5"]
+      models: ["Claude Opus 5.5", "Claude Sonnet 5.6"]
       framework: "Claude Code"
       tool_setup: >-
         Lean 4, Mathlib and a shell. The agent read the paper and a note on Theorems 8 and 8',
@@ -161,7 +162,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eight instructions in turn. The first asked the agent to formalize Large sumsets from
+        Seventeen instructions in turn. The first asked the agent to formalize Large sumsets from
         small subsets for submission to Palomar, following the route of a note on Theorems 8 and
         8' and copying the machinery of a sibling repository instead of importing it. The
         maintainer chose Theorems 8 and 8' in abelian groups, explicit constants together with
@@ -180,7 +181,20 @@ automation:
         since that repository certifies them. The seventh asked to update the project to the
         latest stable Lean toolchain and to make it follow the maintainer's Lean and Palomar
         standards; the maintainer made the AlmostAllBSG repository public so that it could be a
-        git dependency. The eighth asked again to make the project follow those standards.
+        git dependency. The eighth asked again to make the project follow those standards. The
+        ninth asked to remove Theorem 8 in the form of the paper and both forms of Theorem 8' from
+        Challenge.lean and Solution.lean, and then to remove what became unused in the library. The
+        tenth asked to state Theorem 8 without the bounds on K and ε, moving them into the number
+        of translates, and to drop the corresponding divergence. The eleventh asked to write
+        epsilon as ε in the names of the constants, with a subscript or a prime to avoid shadowing.
+        The twelfth asked to do the same for delta, which the maintainer then chose to keep, since
+        it is defined in the AlmostAllBSG library. The thirteenth asked to replace the number of
+        translates by a much simpler one, even if a lot larger. The fourteenth asked to do the same
+        for c(α, β), in a way that still matches the paper. The fifteenth asked to order the
+        statements of Challenge.lean and Solution.lean as the theorems of the paper are numbered.
+        The sixteenth asked to follow that numbering in the README as well. The seventeenth asked
+        to state Corollary 10 for nonempty compact sets, as the paper does, keeping the more general
+        form public in the library and deducing the paper's statement from it.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
@@ -212,15 +226,26 @@ automation:
     the argument, so that each main proof combines named intermediate results, such as the atom
     bounds of Vosper's theorem, the run of a set in a progression, the cores in progressions of
     Theorem 8' and the dense part of the transfer lemma, and it turned the grid of multiples and
-    the residues missed by a set in the residue-class lemma into definitions. Every proof is
-    checked by Lean.
+    the residues missed by a set in the residue-class lemma into definitions. When the maintainer
+    narrowed the statements of the abelian group results to the explicit form of Theorem 8, the
+    agent removed the two forms of the paper from the library with the lemma that only they used,
+    and kept the explicit form of Theorem 8' as a lemma, since the proofs of Theorems 3, 4 and 7
+    apply it. It then stated Theorem 8 for every K and every ε > 0, with the number of translates
+    truncating its parameters to the range of the argument. It then renamed the two constants
+    spelled epsilon to ε₀, together with their lemmas. It then replaced the number of translates
+    by the square of the inverse triangle removal bound at (ε/K)^100, proving that Mathlib's bound
+    is monotone, so that Challenge.lean no longer repeats definitions of the AlmostAllBSG library.
+    It then replaced c(α, β) by twice that number for K = 4/α and μ = αβ/10^9, which still depends
+    only on α and β, as in the paper. It then put the statements of Challenge.lean and
+    Solution.lean in the order of the paper's numbering, and renumbered the theorems of the
+    README to match. It then stated Corollary 10 for nonempty compact sets, deducing it from the
+    lemma for A bounded and measurable. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    The explicit forms of Theorems 8 and 8' assume K ≥ 1 and ε ≤ 1/2, as the write-up does; the
-    forms of the paper hold for all K and ε > 0. The random points b₁, …, b_c are a function from
+    The random points b₁, …, b_c are a function from
     Fin c to B, and the expectation is the average over all such functions. The number of
-    translates is given by the modulus delta of the AlmostAllBSG library.
+    translates is explicit, through Mathlib's triangleRemovalBound.
     Theorems 3, 4 and 7 use the explicit constants ε(β) = β/10^7 and c(α, β) of the Lean code in
     place of constants that exist. Theorem 7 is stated with |A|, |B| ≥ 2 and ε = α ε(β), and
     writes the arithmetic progression as the image of a range. Theorem 2 uses c = c(α, 1/2).
@@ -228,8 +253,7 @@ fidelity:
     weaker hypothesis, and writes the interval B as the image of a range. Theorem 9 replaces
     n₀ by the explicit condition c(1, β) d + 1 ≤ ε(β)|A|, allows at most d forbidden values for
     each a (not necessarily in A), and assumes 2|A| ≤ (1 - β)p in place of a strict inequality.
-    Corollary 10 assumes A bounded and measurable in place of compact, and does not assume A
-    nonempty. Corollary 11 does not assume A nonempty, measures the sets with volume.real, and
+    Corollary 11 does not assume A nonempty, measures the sets with volume.real, and
     uses c = c(min(α/2, β/(4·10^7)), β/2).
 
 review:
@@ -240,26 +264,11 @@ review:
 alignment:
   namespace: "LargeSumsetsFromSmallSubsets"
   statements:
-    - source: "Bollobás, Leader and Tiba, Theorem 8, with c = C(K, ε, ε/4)"
+    - source: "Bollobás, Leader and Tiba, Theorem 8, with c = C(K, ε)"
       lean: "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd'"
       module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
       status: "proved"
       note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd in LargeSumsetsFromSmallSubsets.AbelianGroup."
-    - source: "Bollobás, Leader and Tiba, Theorem 8', with c = C(K, ε, ε²/(100K))"
-      lean: "LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset'"
-      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
-      status: "proved"
-      note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_min_le_expectCardAdd_subset in LargeSumsetsFromSmallSubsets.AbelianGroup."
-    - source: "Bollobás, Leader and Tiba, Theorem 8, as stated in the paper"
-      lean: "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd'"
-      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
-      status: "proved"
-      note: "Proved as LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd in LargeSumsetsFromSmallSubsets.AbelianGroup."
-    - source: "Bollobás, Leader and Tiba, Theorem 8', as stated in the paper"
-      lean: "LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset'"
-      module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
-      status: "proved"
-      note: "Proved as LargeSumsetsFromSmallSubsets.exists_forall_exists_subset_min_le_expectCardAdd_subset in LargeSumsetsFromSmallSubsets.AbelianGroup."
     - source: "Bollobás, Leader and Tiba, Theorem 4, with c = c(α, β)"
       lean: "LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add'"
       module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
@@ -300,7 +309,7 @@ alignment:
       module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
       status: "proved"
       note: "Proved as LargeSumsetsFromSmallSubsets.exists_subset_card_le_add_le_card_add_of_mul_card_le_int in LargeSumsetsFromSmallSubsets.Int."
-    - source: "Bollobás, Leader and Tiba, Corollary 10, with A bounded and measurable"
+    - source: "Bollobás, Leader and Tiba, Corollary 10"
       lean: "LargeSumsetsFromSmallSubsets.exists_le_volume_add_three_of_volume_le'"
       module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
       status: "proved"
@@ -310,17 +319,11 @@ alignment:
       module: "LargeSumsetsFromSmallSubsetsPalomar.Challenge"
       status: "proved"
       note: "Proved as LargeSumsetsFromSmallSubsets.exists_finset_le_volume_add in LargeSumsetsFromSmallSubsets.AddCircle."
-    - source: "The number of translates C(K, ε, η)"
+    - source: "The number of translates C(K, ε)"
       lean: "LargeSumsetsFromSmallSubsets.C"
       module: "LargeSumsetsFromSmallSubsets.PopularSums"
-    - source: "The almost-all Balog–Szemerédi–Gowers modulus Δ(L, η)"
-      lean: "AlmostAllBSG.delta"
-      module: "AlmostAllBSG.AbelianGroup"
-    - source: "The threshold of the arithmetic removal lemma"
-      lean: "AlmostAllBSG.ArithmeticRemoval.removalConst"
-      module: "AlmostAllBSG.ArithmeticRemoval"
     - source: "The constant ε(β) = β/10^7 of Theorems 7 and 27"
-      lean: "LargeSumsetsFromSmallSubsets.FewTranslates.epsilon"
+      lean: "LargeSumsetsFromSmallSubsets.FewTranslates.ε₀"
       module: "LargeSumsetsFromSmallSubsets.ZMod"
     - source: "The number of points c(α, β) of Theorems 4, 7 and 27"
       lean: "LargeSumsetsFromSmallSubsets.FewTranslates.c"

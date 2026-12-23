@@ -32,4 +32,5 @@ public import LargeSumsetsFromSmallSubsets.ThreeTranslates.Residues
 public import LargeSumsetsFromSmallSubsets.ThreeTranslates.SparseInterval
 public import LargeSumsetsFromSmallSubsets.ThreeTranslates.Structure
 public import LargeSumsetsFromSmallSubsets.ThreeTranslates.Window
+public import LargeSumsetsFromSmallSubsets.TriangleRemovalBound
 public import LargeSumsetsFromSmallSubsets.ZMod
