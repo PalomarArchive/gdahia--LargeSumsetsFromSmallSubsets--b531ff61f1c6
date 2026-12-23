@@ -5,7 +5,23 @@ project:
   name: "Large sumsets from small subsets"
   description: >-
     Lean 4 formalization of the results in Section 1 of Bollobás, Leader and Tiba, Large sumsets
-    from small subsets, Israel J. Math. 268 (2025), 253-314.
+    from small subsets, Israel J. Math. 268 (2025), 253-314. In what follows, each constant c and ε
+    depends only on the parameters named before it. In abelian groups, for K real and ε > 0 there is
+    c such that for all finite nonempty sets A and B there are A' ⊆ A and B' ⊆ B containing all but
+    an ε proportion of A and B for which c random points b₁, …, b_c of B satisfy E|A + {b₁, …,
+    b_c}| ≥ min((1 - ε)|A' + B'|, K|A|, K|B|). In Z, if B is nonempty and |B| ≤ |A|, some three
+    points b₁, b₂, b₃ of B have |A + {b₁, b₂, b₃}| ≥ |A| + |B| - 1, and the same holds in Z_p if
+    either |B| ≤ ε|A| and |A| + |B| ≤ (1 - β)p, for β > 0, or B is an interval, |B| ≤ |A| and
+    72|A| ≤ p. In Z_p, for α, β > 0 there is c such that if α|B| ≤ |A|, α|A| ≤ |B| and
+    |A| + |B| ≤ (1 - β)p, some D ⊆ B of at most c points has |A + D| ≥ |A| + |B| - 1. The
+    arithmetic-progression stability theorem adds that, for |A|, |B| ≥ 2, there is ε > 0 such that
+    if every such D has |A + D| ≤ |A| + |B| - 1 + r with r ≤ ε|B|, then B lies in an arithmetic
+    progression of |B| + r terms. The restricted-sumset bound says that for β > 0 there are c and ε
+    > 0 such that if A ⊆ Z_p has 2|A| ≤ (1 - β)p, at most d partners b are forbidden for each a in A
+    and cd + 1 ≤ ε|A|, then the sums a + b of the allowed pairs from A number at least 2|A| - 1 -
+    2d. The measure analogues, for compact sets A and B with B nonempty, give three points of B with
+    |A + {b₁, b₂, b₃}| ≥ |A| + |B| in R when |B| ≤ |A|, and in the circle, when α|B| ≤ |A| and
+    |A| + |B| ≤ 1 - β, a set D ⊆ B of at most c points with |A + D| ≥ |A| + |B|.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
