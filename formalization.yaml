@@ -233,18 +233,25 @@ automation:
 
 fidelity:
   divergences: >-
-    The random points b₁, …, b_c are a function from
-    Fin c to B, and the expectation is the average over all such functions. The number of
-    translates is explicit, through Mathlib's triangleRemovalBound.
-    Theorems 3, 4 and 7 use the explicit constants ε(β) = β/10^7 and c(α, β) of the Lean code in
-    place of constants that exist. Theorem 7 is stated with |A|, |B| ≥ 2 and ε = α ε(β), and
-    writes the arithmetic progression as the image of a range. Theorem 2 uses c = c(α, 1/2).
-    Theorem 5 takes α = β/(2·10^7). Theorem 6 assumes 72|A| ≤ p in place of |A| ≤ 2^-20 p, a
-    weaker hypothesis, and writes the interval B as the image of a range. Theorem 9 replaces
-    n₀ by the explicit condition c(1, β) d + 1 ≤ ε(β)|A|, allows at most d forbidden values for
-    each a (not necessarily in A), and assumes 2|A| ≤ (1 - β)p in place of a strict inequality.
-    Corollary 11 does not assume A nonempty, measures the sets with volume.real, and
-    uses c = c(min(α/2, β/(4·10^7)), β/2).
+    Proofs. The Lean code does not follow the proofs of the paper. It follows the alternative route
+    of notes produced by GPT, combined in simplified_proofs.tex. Theorem 8 is proved with one
+    application of the almost-all Balog–Szemerédi–Gowers theorem to the popular sums, instead of
+    being deduced from Theorem 8', which the paper proves by repeated applications. Corollary 24 is
+    proved without the 3k-4 theorems. Theorem 27 uses one application of Theorem 8' and Corollary
+    24, in place of Theorems 30 and 31, Lemmas 28, 29 and 32 to 34 and Appendix 2. Theorems 5 and 6
+    use a sparse window lemma, and Theorem 5 also a difference set lemma, in place of Theorems 19,
+    25 and 26 and Lemmas 20 and 21. Theorem 2 follows from Theorem 1 if |B| ≤ |A| and otherwise
+    from Theorem 4 modulo a large prime. Corollary 10 is proved by periodization, without reducing
+    to Theorem 1, and Corollary 11 by one discretization by arcs and a limit.
+
+    Statements. In Theorems 2, 3, 4 and 7 and Corollary 11, the points b₁, …, b_c are a set D ⊆ B
+    of at most c points. In Theorem 8 they are a function from Fin c to B, and the expectation is
+    the average over all such functions. Theorem 8 assumes A and B nonempty. Theorem 6 assumes
+    72|A| ≤ p in place of |A| ≤ 2^-20 p, a weaker hypothesis. The interval of Theorem 6 and the
+    progression of Theorem 7 are images of a range. Theorem 9 replaces n₀ by the condition
+    c(1, β) d + 1 ≤ ε(β)|A| with ε(β) = β/10^7, allows at most d forbidden values for each a, not
+    necessarily in A, and assumes 2|A| ≤ (1 - β)p in place of a strict inequality. Corollary 11
+    does not assume A nonempty and measures the sets with volume.real.
 
 review:
   status: "self-assessed"
