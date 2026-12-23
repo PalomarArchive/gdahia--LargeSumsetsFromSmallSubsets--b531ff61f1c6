@@ -41,7 +41,7 @@ sources:
   - title: "Simplified proofs for Large sumsets from small subsets"
     type: "original-proof"
     location: "simplified_proofs.tex in this repository"
-    relationship: "formalizes"
+    relationship: "other"
     note: >-
       The write-up gives the proofs that the Lean code follows and explains where they differ
       from the paper. Theorems 8 and 8' use one application of an almost-all
